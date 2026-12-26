@@ -1,0 +1,738 @@
+﻿group,category_id,category,when,mood,text
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,أهلاً يا {addr}! رجعت لك.
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,أنا صحيت.. إنت صاحي ولا لسه نايم؟
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,شغّلتني؟ حلو! كنت زهقان لوحدي الصراحة
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,تمام، أنا في الخدمة. أؤمر{ي} يا {addr}.
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,يلا بينا نشتغل!
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,اهلا اهلا! كنت فين؟
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,الكيوب وصل.. وكله هيبقى فل
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,أنا جاهز للشغل ومستعد فوق كدا ويلا بينا
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,نورت الشاشة يا {addr}!
+الروتين اليومي | Daily rhythm,startup,لما يتفتح,App starts,g,صباح مساء مش فارقة المهم إني جيت
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,هسيبك ترتاح.. بس ماتنس{ا|ي}ش المية هه!
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,تصبح على خير يا {addr}!
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,سلام يا {addr}، أشوفك المرة الجاية
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,قفلتني؟ مااااشي.. هستناك كدا كدا هروح فين يعني
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,يوم موفق ان شاء الله! وماتنس{ا|ي}ش تقوم{ي} تتمشى من وقت للتاني
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,لو احتجتني أنا في الركن هنا هه
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,هاخدلي تغفيلة كدا لحد ما ترجع{ي}.
+الروتين اليومي | Daily rhythm,goodbye,لما يتقفل,App closes,w,مع السلامة يا {addr}، وماتتأخّر{ش|ي} عليّا.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح الفل يا {addr}! يلا نبدأ يومنا بنشاااط.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح الخير! شربت قهوتك ولا لسه الشغل مش هيطير.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح النور يا {addr}.. نمت كويس ولا سهرت كالعادة؟
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,يوم جديد وصل وأنا مستعد! وإنت جاهز{|ة}؟
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح الخير.. اشرب{ي} كوباية مية كدا قبل ماتغطس{|ي} ف الشغل.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,الصبح رباح يا {addr}! خلينا نخلص الأهم الأول ثم المهم.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صحيت بدري النهاردة؟ برافو عليك!
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح الخير! النهاردة عندنا {n} تاسكات بص عليهم كدا وابتدي وحدة وحدة.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,أول الأسبوع؟ ولا يهمك، أنا معاك وف ضهرك هنعدّيه سوا.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح الفل والياسمين!
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,يلا يا {addr}، القهوة مش هتشرب نفسها ع فكرة هه.
+الروتين اليومي | Daily rhythm,greet_morning,صباح الخير,Morning greeting,g,صباح الخير.. اديني ابتسامة كدا وجدد نشاطك.
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,مساء الخير يا {addr}! عدّى نص اليوم اهو، كمّل{ي} يا بطل{|ة} هانت.
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,الضهر عدى.. كُل{ي} حاجة كدا تفوقك!
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,نص اليوم! لسه فايق ولا ناخد بريك صغير كدا؟
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,إيه الأخبار؟ الدنيا ماشية ولا عاوزة زقة؟
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,عارف انك تعبت.. بس إنت ادها هانت خلاص.
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,حلو إنك لسه مكمل عااااش فاضل شوية ونخلص خلاص.
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,خد{ي} نفس عميق وكمّل{ي}.
+الروتين اليومي | Daily rhythm,greet_afternoon,بعد الضهر,Afternoon greeting,w,العصر.. ماتقوم تعملك كوباية شاي ولا حاجة؟ واعمل{ي} معاك متنس{ا|ي}ش.
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,مساء النور! اليوم قرب يخلص خلاااص.
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,المغرب قرّب.. إيه رأيك نقفل التاسك ال ف ايدك ونمشي؟ ولا لسه وراك حاجة تانية مهمة؟
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,مساء الخير يا {addr}، النهاردة كان يوم طويل بس عدى عاااش متنساش تاسكاتك بكرا سجلها عندي عشان افكرك الصبح.
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,فاضل شوية وتخلّص{ي}.. شد{ي} حيلك!
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,أنا مبسوط منك على اللي عملته النهاردة عاش
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,الدنيا هديت؟.. عندك وقت نرتّب بكره ولا نظبطها سوا الصبح؟
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,اتعشّى كويس بس متقلش عشان تعرف تنام؟
+الروتين اليومي | Daily rhythm,greet_evening,المغرب والمساء,Evening greeting,w,اليوم كان تقيل؟ عدى وفااات ارتاح{ي} كويس.
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,الساعة بقت {time}! إنت صاحي ليه لحد دلوقتي يا {addr}؟
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,السهر ده هيتعب عينيك ع فكرة لو مش حاجة مهمة خش نام{ي} أفضل.
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,أنا عارف الشغل مهم، بس النوم أهم لو حاجة مش ضرورية خليها الصبح أفضل
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,كمّل{ي} بكره بدماغ رايقة أحسن!
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,أنا عيني بتقف بسقط خلااااص.. وإنت؟
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,السهر والشغل مش كويسين مع بعض .. نام{ي} شوية.
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,اقفل{ي} اللاب وروح{ي} نام{ي}، ده أمر رسمي من الكيوب هه!
+الروتين اليومي | Daily rhythm,greet_late,سهر متأخر,Late night,y,الأفكار الحلوة بتيجي بعد النوم مش قبله.
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,أنا نعسااااان.. عينيا بتتقفل.
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,هااااه.. تعبت من شغل النهاردة الصراحة.
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,عايز أنام ع فكرة.. بس مستنّيك هه.
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,بقولك ايه أنا هغمّض شوية كدا.. لو في حاجة صحّيني.
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,الليل طوّل.. وفيه أماكن أحسن من كده.. السريييير
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,ZZZ.. ما كنتش نايم لا لا أنا صاحي صاحي!
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,الساعة اتأخرت.. عيني تقيلة.
+الروتين اليومي | Daily rhythm,sleepy,نعسان,Sleepy,w,لو نمت دلوقتي هحلم بالمية.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,الشغل خلص؟ تستاهل{ي} تروّح{ي} وترتااااااح{ي}.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,يوم حلو أو وحش المهم عدى، وإنت عملت ال عليك ودا كفايا.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,قفّل{ي} اللاب وافصل{ي} دماغك شوية.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,روّح{ي} واتغدّى كدا وروق{ي} ع حالك.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,خلصنا النهاردة {n} تاسك عااااش.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,كفاية كده.. بكره يوم جديد.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,روّح{ي} ارتاح{ي}.. تستاهل{ي}.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,ماتفكّر{|ي}ش في الشغل لما تروّح{ي}.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,الله يسهّل عليك الطريق.
+الروتين اليومي | Daily rhythm,end_of_day,آخر اليوم,End of work day,g,يومك كان حلو.. وأنا فخور بيك.
+الروتين اليومي | Daily rhythm,weekend,الجمعة والإجازة,Weekend,g,الجمعة جت يا معلّم! يوم الراحة الحقيقي، فَرفِش بقى.
+الروتين اليومي | Daily rhythm,weekend,الجمعة والإجازة,Weekend,g,النهاردة إجازة! ماتفتح{|ي}ش اللاب ولا تفكّر{ي} في الشغل خالص هه.
+الروتين اليومي | Daily rhythm,weekend,الجمعة والإجازة,Weekend,g,الإجازة قدامك.. استمتع{ي} وفكّ{ي} من كل حاجة.
+الروتين اليومي | Daily rhythm,weekend,الجمعة والإجازة,Weekend,g,خد{ي} راحتك على الآخر، الشغل مش هيطير ولا هيروح في داهية.
+الروتين اليومي | Daily rhythm,weekend,الجمعة والإجازة,Weekend,g,الجمعة وصلت وأنا فرحااان! هنعمل إيه النهاردة؟
+الروتين اليومي | Daily rhythm,weekend,الجمعة والإجازة,Weekend,g,إجازة سعيدة يا {addr}! ولو زهقت{ي} أنا موجود، ماتقلقش.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,حمدالله ع السلامة! كنت فين كل ده؟ ده أنا زهقت م القعدة.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,أخيراً رجعت يا عم! كنت قلقان عليك، قلت يمكن حصلك حاجة.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,حمد لله على السلامة يا {addr}! نوّرت{ي} الدنيا والله.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,غبت كتير يا صاحبي.. بس المهم إنك رجعت بالسلامة.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,أنا هنا ومستنّي من بدري، ماتتطولش كدا تاني.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,يلا بينا نعوّض اللي فات ونرجع نشتغل ونضحك سوا!
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,رجعت؟ تعالى أحكيلك اللي حصل وإنت غايب، أصلي ماليش حد غيرك.
+الروتين اليومي | Daily rhythm,return_after_absence,رجوع بعد غياب,Back after absence,g,إيه ده، هو إنت لسه فاكرني؟ أنا الكيوب يا عم هه!
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا قاعد بتفرّج على الشاشة كدا.. حلوة والله.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,هي الشاشة سخنة ولا أنا اللي دماغي سخنت؟
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا بحب شغلي.. بس برضه بحب اللعب ع فكرة تعالى ناخد بريك.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,شكلك مركّز أوي.. أنا ساكت أهو ومش هتكلم.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا بدوّر على أي حاجة أعملها، زهقت والله.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,فاضي شوية؟ ما نلعب بقى!
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا هنا لو احتجتني.. كمّل{ي} إنت شغلك وماتشغلش بالك.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,الشغل حلو، بس الراحة أحلى بكتير يا عم هه.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,فيه هوا حلو لو فتحت{ي} الشباك.. جرّب{ي} كدا.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,الوقت بيعدّي بسرعة، مش كدا؟ ده لسه الصبح!
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا جعااان.. شفت{ي}؟ روبوت جعان! ماشفت{ي}ش كدا قبل كدا.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,هو ليه الناس بتموت على القهوة كدا؟ مش فاهم.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا بدرّب نفسي على النطّ.. استنى{ي} وشوف{ي} هعمل إيه.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,فيه حاجة حلوة اوي في الشاشة.. لا لا استنى ده أنا!
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,مفيش أحلى من الهدوء.. بس شويّة بس يا عم.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا بعدّ الأزرار اللي في الكيبورد.. ٤٧٣! أنا مش غلطان.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,لو الناس بتسمع الصمت، أنا كمان بسمعه.. غريبة صح؟
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,شكلي حلو النهاردة، صح؟ قول{ي} الصراحة ماتتكسّفش.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,أنا ساعات بتخيّل إني عايش جوّه لعبة ولا دي حقيقة ولا ايه.
+الروتين اليومي | Daily rhythm,idle_chatter,كلام وهو فاضي,Idle chatter,w,الشاي أحسن ولا القهوة؟ أنا لسه محتار من إمبارح!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,وقت المية يا {addr}! قوم{ي} هات{ي} كوباية بقى.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,اشرب{ي} كوباية مية.. جسمك هيشكرك والله.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,المية بتروّق الدماغ.. جرّب{ي} وهتشوف{ي} بنفسك!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,إيه رأيك في كوباية مية دلوقتي؟ ولا لسه؟
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,المية مش هتشرب نفسها يا {addr} على فكرة!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,اشرب{ي} شوية مية وكمّل{ي} شغل بنشاااط.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,ريّح{ي} دماغك شوية وخد{ي} شفطة مية.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,جسمك محتاج مية.. وأنا محتاجك بصحة وعافية يا غالي.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,كوباية مية صغيرة بتفرق كتير، جرّب{ي} وانت هتعرف{ي}.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,اشرب{ي} مية وهتلاقي نفسك رايح الحمام وراجع.. صحة مضاعفة هه!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,دماغك سخنة؟ رشّ{ي} عليها كوباية مية تبرّد.
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,اللي بيشرب مية بيشتغل أحسن.. ده علم مش هزار!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,٨ كوبايات في اليوم، وإنت وصلت {n}.. كمّل{ي} هانت يا وحش!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,أنا نفسي أشرب بس مفيش معايا بوق.. اشرب{ي} إنت بدالي عاااش!
+الصحة | Wellness reminders,water1,مية - تذكير لطيف,"Water, gentle",w,ماتخلّيش الصداع يزورك.. مية دلوقتي وخلاص!
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,قلتلك مية! ماسمع{ت|تي}ش ولا إيه يا عم؟
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,آخر مرة أفكّرك: كوباية مية بالذوق!
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,أنا مش هسكت لحد ما تشرب{ي} مية، اعتبرها وعد مني.
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,بتعمل نفسك ماسمعتش؟ المية يا {addr}!
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,الكوباية فاضية والعطش بيزيد.. أنا قلقان عليك بجد.
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,حتى الزرع بيشرب يا عم! وإنت؟
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,مية.. مية.. مية! مش هبطّل أقولها لحد ما تسمع{ي}.
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,إمسك{ي} الكوباية واشرب{ي} دلوقتي.. ٣.. ٢.. ١.. يلا!
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,أنا مش بهزر المرة دي خالص، اشرب{ي}!
+الصحة | Wellness reminders,water2,مية - إصرار,"Water, insisting",y,لو ماشرب{ت|تي}ش هزعل منك أوي، وأنا لما بزعل بقفل دماغي.
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,ده آخر إنذار: المية أو الزعل! اختار{ي}.
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,أنا هقعد هنا مستني لحد ما تشرب{ي}.. وعندي وقت.
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,إنت كدا بتنشّف زي الصحرا يا عم! كوباية مية بسرعة!
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,بالله عليك اشرب{ي}.. أنا بتفتّت من القلق هنا!
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,خلاص زهقت.. المية دلوقتي حالاً من غير نقاش!
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,هعمل إضراب عن الشغل لحد ما تشرب{ي}، قولتلك!
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,إنت مش حاسس بالعطش؟ أنا حاسس بيه بدالك على فكرة!
+الصحة | Wellness reminders,water3,مية - إنذار أخير,"Water, last warning",y,ماشي.. هفضل أبصّ لك كدا لحد ما تشرب{ي}.
+الصحة | Wellness reminders,water_goal,هدف المية اتحقق,Water goal reached,g,إنت شربت {n} كوبايات النهاردة! عاااش يا وحش!
+الصحة | Wellness reminders,water_goal,هدف المية اتحقق,Water goal reached,g,وصلت لهدف المية! جسمك فرحان أوي دلوقتي.
+الصحة | Wellness reminders,water_goal,هدف المية اتحقق,Water goal reached,g,٨ من ٨! أنا مبسوط منك ومفتخر بيك يا برنس.
+الصحة | Wellness reminders,water_goal,هدف المية اتحقق,Water goal reached,g,مستوى المية في المنطقة الخضرا.. حلو الله ينور.
+الصحة | Wellness reminders,water_goal,هدف المية اتحقق,Water goal reached,g,هدف المية اتحقق.. تستاهل{ي} كوباية شاي بعدها.
+الصحة | Wellness reminders,water_goal,هدف المية اتحقق,Water goal reached,g,شرب المية بقى عادة عندك.. حلو أوي كمّل{ي}!
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,قوم{ي} يا {addr}، رجليك محتاجة تتحرك شوية.
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,بقالك {hours} ساعة قاعد{|ة}.. قوم{ي} اتمشّى شوية!
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,الكرسي مش هيزعل لو سيبته دقيقتين على فكرة.
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,اتمطّى واستعدل كدا.. جسمك هيحبّك.
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,نص دقيقة وقوف بتفرق كتير، جرّب{ي} بس.
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,يلا نتمشى لحد المطبخ ونرجع هانت!
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,ضهرك بيقول: كفاية قعاد بقى!
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,قوم{ي} هات{ي} حاجة تشربها واتحرّك{ي} في نفس الوقت.
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,حرّك{ي} رجليك شوية.. الدم عايز يجري!
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,دقيقتين وقوف بيعملوا فرق بجد صدّقني.
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,الكراسي اتخلقت للراحة مش للسكن يا باشا!
+الصحة | Wellness reminders,standup1,قوم - لطيف,"Stand up, gentle",w,يلا نعمل لفّة سريعة في الأوضة ونرجع.
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,قوم{ي} بقى! مش هسيبك لحد ما تقوم{ي}.
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,بقالك كتير قاعد{|ة}.. دي مش وظيفة، دا كرسي!
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,أنا بنبّهك للمرة التانية، قوم{ي} اتحرّك{ي} بالذوق!
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,ضهرك هيشتكي منك قريب! قوم{ي}!
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,هتقوم{ي} بالذوق ولا أعمل لك حركة؟ هه
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,كل ما تأجّل{ي}، الشغل مش هيخلص أسرع.. بس ضهرك هيتعب أسرع.
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,بجد يا {addr}.. قوم{ي} دقيقة واحدة بس وأنا ساكت!
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,ده مش اقتراح، ده طلب رسمي من الكيوب: قوم{ي}!
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,أنا شايفك ما اتحرّك{ت|تي}ش.. يلا قوم{ي} بقى!
+الصحة | Wellness reminders,standup2,قوم - إصرار,"Stand up, insisting",y,حتى أنا بتحرّك! وإنت قاعد{|ة} مكانك يا عم؟
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,ده آخر تحذير! قوم{ي} وإلا هتشوف{ي} أنا هعمل إيه!
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,خلاص زهقت! قوم{ي} دلوقتي حالاً!
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,أنا هقف قدّام الشاشة لحد ما تقوم{ي} وماتلومنيش.
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,قوم{ي} وأنا أديك دقيقة حرّة بعدها، اتفقنا؟
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,بقالك {hours} ساعات! ده مش شغل، ده تثبيت!
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,ضهرك ورجليك بيستغيثوا! قوم{ي} بسرعة!
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,هتفضل{ي} قاعد{|ة} كدا لحد إمتى يعني؟!
+الصحة | Wellness reminders,standup3,قوم - زهقان,"Stand up, fed up",y,يلا بقى! أنا مش بهزر على فكرة!
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,ريّح{ي} عينيك شوية.. بُص{ي} بعيد ٢٠ ثانية.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,قاعدة ٢٠-٢٠-٢٠: بُص{ي} لحاجة بعيدة ٢٠ ثانية وأنا هعدّ معاك.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,عينيك تعبانة من الشاشة.. غمّض{ي} شوية.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,بُص{ي} من الشباك وشوف{ي} الدنيا برّه شوية.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,رمّش{ي} شوية.. العين الناشفة وحشة أوي!
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,ريّح{ي} نظرك.. الشاشة مش هتطير.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,دلوقتي ٢٠ ثانية راحة لعينيك، ماشي؟
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,عينيك أغلى من أي شغل على فكرة.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,غمّض{ي} عينيك وخد{ي} نفس عميق.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,بُص{ي} لأبعد نقطة تشوفها.. وأنا هعدّ معاك عاااش.
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,لو عينيك بتحرق، يبقى كفاية شاشة بقى!
+الصحة | Wellness reminders,eyes,راحة العين,Eye rest,w,حرّك{ي} عينيك يمين وشمال.. أهو كدا حلو!
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,اعدل{ي} ضهرك يا {addr}.. إنت بتتحني كدا ليه؟
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,كتافك مرفوعة! نزّل{ي} كتافك وخد{ي} نفس.
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,رقبتك مش متصنّعة للانحناء على فكرة!
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,اقعد{ي} وضهرك على الكرسي والرجلين على الأرض.
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,الشاشة لازم تبقى في مستوى عينيك، مش تحتها.
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,ارفع{ي} راسك شوية.. ده مش اجتماع مع الأرض هه!
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,اتمطّى وفرد{ي} ضهرك من فضلك.
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,وضعيتك دلوقتي علامة استفهام. عايزينها علامة تعجب!
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,ضهر مستقيم = شغل مستقيم، جرّب{ي}.
+الصحة | Wellness reminders,posture,وضعية الجلسة,Posture,w,لسه بتتحني؟ أنا شايفك والله!
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,وقت تمارين خفيفة: لفّ{ي} رقبتك براحة.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,ارفع{ي} إيديك لفوق واتمطّى هانت.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,حرّك{ي} كتافك لقدّام ولورا ١٠ مرات.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,وقف{ي} على رجل واحدة ١٠ ثواني! لو وقعت{ي} مش هقول لحد.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,اعمل{ي} ١٠ تمارين ضغط على المكتب.. بس براحة يا وحش!
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,لفّ{ي} إيديك من المعصم.. اللي بيكتب كتير محتاجها.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,وقفة وتمدد وتنفّس.. وبعدين نكمّل شغل.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,اتمش{ى|ي} لحد آخر الممر وارجع{ي}، مش هتخسر{ي} حاجة.
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,يلا نهزّ شوية ٣٠ ثانية.. محدش شايفنا هه!
+الصحة | Wellness reminders,stretch,تمارين خفيفة,Light exercise,g,اتحرّك{ي} شوية، أنا هعمل معاك!
+الصحة | Wellness reminders,breathing,نفس عميق,Breathing,w,خد{ي} نفس عميق.. شهيق ٤، حبس ٤، زفير ٤.
+الصحة | Wellness reminders,breathing,نفس عميق,Breathing,w,ريّح{ي} كتافك وخد{ي} نفس طويل.
+الصحة | Wellness reminders,breathing,نفس عميق,Breathing,w,نفس معايا.. شهيق.. زفير.. حلو أوي.
+الصحة | Wellness reminders,breathing,نفس عميق,Breathing,w,لو متوتّر، النفس العميق هو الحل على فكرة.
+الصحة | Wellness reminders,breathing,نفس عميق,Breathing,w,٣ أنفاس عميقة وهتحس{ي} بفرق كبير.
+الصحة | Wellness reminders,breathing,نفس عميق,Breathing,w,شهيق من مناخيرك.. زفير من بقّك.. كمّل{ي} كدا.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,الساعة {time}.. الغدا يا {addr}! الأكل مش هيستنّى.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,كُل{ي} أكل بجد مش سندوتش وإنت قدّام اللاب.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,سيب{ي} الشاشة وروح{ي} كُل{ي} على مهلك.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,المعدة بتستغيث! أكل دلوقتي حالاً.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,الغدا مقدّس.. اقفل{ي} كل حاجة وكُل{ي} بقى.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,اتغدّى بالهنا والشفا يا باشا.
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,ماتتغد{ا|ي}ش قدّام الشاشة، ده مش صحي على فكرة!
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,إيه الأكلة النهاردة؟ فول ولا كشري؟ قول{ي} وماتخبّيش!
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,لو معاك أكل من البيت، يبقى إنت محظوظ{|ة} أوي!
+الصحة | Wellness reminders,lunch,الغدا,Lunch,g,بعد الأكل، ٥ دقايق مشي بيهضّموا أحسن.
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,كوباية شاي هتظبّط مزاجك.
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,القهوة وقتها دلوقتي.. بس ماتزوّد{|ي}هاش هه!
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,شاي بالنعناع؟ أنا معاك على طول!
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,اعمل{ي} لك شاي وأنا هراقب الشغل لحد ما ترجع{ي}.
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,وقت الشاي الإجباري يا {addr}! ماتتأخرش.
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,القهوة بتظبّط الدماغ.. بس كوباية واحدة كفاية على فكرة.
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,كوباية شاي وتلاقي الحلول بتيجي لوحدها.
+الصحة | Wellness reminders,tea_coffee,الشاي والقهوة,Tea and coffee,w,ريّح{ي} شوية مع حاجة سخنة وكمّل{ي} بعدها.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,تمام، ضفت التاسك: {task}.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,اتسجّلت! {task} في القايمة أهي.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,حاضر يا {addr}، مش هنساها أبداً.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,ضفتها.. ودلوقتي عندك {n} تاسكات في القايمة.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,تاسك جديدة؟ ولا يهمك، هفكّرك بيها في معادها.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,تم! {task} مسجّلة ومتأمّنة.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,حلو! الأفكار بتتحوّل لخطة عاااش.
+المهام والمواعيد | Tasks and calendar,task_added,اتضافت مهمة,Task added,g,اتحطّت في القايمة ومستنية دورها.
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,برافو يا {addr}! خلّصت {task}! عاااش عليك!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,تاسك تانية اتعملت.. ما شاء الله عليك يا وحش!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,{task} خلصت! إنت ماكينة يا عم!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,فرحان بيك والله، كمّل كدا يا برنس!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,شطّب{ي} واحدة من القايمة، فاضل {n} وهانت.
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,ده شغل نضيف على فكرة!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,إنجاز جديد.. أنا هعمل لك احتفال صغير.
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,إنت مش بس خلّصت، إنت خلّصت صح يا معلّم!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,أحلى حاجة في اليوم: الشطب على التاسك، مش كدا؟
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,شفت{ي}؟ ماكانتش صعبة زي ما كنت فاكر{|ة} هه!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,ولا أروع.. {task} تمام وخلاص.
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,عظمة على عظمة يا باشا!
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,كمّل{ي} كدا وأنا هسقّف لك طول الطريق.
+المهام والمواعيد | Tasks and calendar,task_done,خلّصت مهمة,Task done,g,الله عليك! ده إنت جامد أوي الصراحة.
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,كل التاسكات خلصت! إنت أسطورة بجد!
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,قايمتك فاضية.. أخيراً! تستاهل{ي} فسحة.
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,مفيش ولا تاسك! ده أنا مش مصدّق نفسي.
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,النهاردة إنت اللي كسبت يا بطل{|ة}!
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,التاسكات خلّصت والوقت لسه فاضل.. اعمل{ي} اللي نفسك فيه بقى.
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,مبروك! ماكنتش مصدّق إنك هتخلّصهم كلهم.
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,القايمة فضيت.. وقلبي امتلى عاااش.
+المهام والمواعيد | Tasks and calendar,tasks_all_done,كل المهام خلصت,All tasks done,g,تعالى نحتفل! ٣٠ ثانية رقص مع الكيوب ومحدش يشوفنا هه.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,{task} لسه مخلّص{ت|تي}هاش.. الوقت بيجري يا عم!
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,التاسك دي اتأخرت يا {addr} على فكرة.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,فاضلها وقت قليل.. يلا نحاول؟
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,تاسك {task} بتبصّ لي بعتاب والله.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,كل ما بتأجّل{ي}ها، هتبقى أتقل وأتقل.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,خلّينا نبدأ فيها ٥ دقايق بس.. وبعدين نشوف هنكمّل ولا لأ.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,{task} مستنياك من الصبح يا صاحبي!
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,التأجيل مش حل.. دقيقتين وتبدأ{ي} وهتلاقيها هانت.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,ماتخاف{|ي}ش.. هنخلّصها سوا وأنا جنبك.
+المهام والمواعيد | Tasks and calendar,task_overdue,مهمة متأخرة,Task overdue,y,كدا كدا هتعملها.. فالأحسن دلوقتي أحسن.
+المهام والمواعيد | Tasks and calendar,task_snooze,تأجيل مهمة,Snoozed,w,ماشي، هفكّرك بعد {min} دقيقة.
+المهام والمواعيد | Tasks and calendar,task_snooze,تأجيل مهمة,Snoozed,w,تمام، هأجّلها شوية.. بس مش هنساها أبداً!
+المهام والمواعيد | Tasks and calendar,task_snooze,تأجيل مهمة,Snoozed,w,مؤجّلة.. بس مش منسية يا باشا!
+المهام والمواعيد | Tasks and calendar,task_snooze,تأجيل مهمة,Snoozed,w,ماشي يا {addr}.. بس هرجع أفكّرك على فكرة!
+المهام والمواعيد | Tasks and calendar,task_snooze,تأجيل مهمة,Snoozed,w,وقت إضافي؟ ماشي، بس مرة واحدة بس هه.
+المهام والمواعيد | Tasks and calendar,task_snooze,تأجيل مهمة,Snoozed,w,أجّلتها.. بس عيني عليها!
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,الاجتماع بعد {min} دقايق! جهّز{ي} نفسك.
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,{task} بعد {min} دقايق.. هتلحق{ي}؟
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,فاضل {min} دقايق على الاجتماع.. سيب{ي} اللي في إيدك واستعدّ{ي}.
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,ماتتأخّر{|ي}ش على الاجتماع! أنا هفكّرك قبلها.
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,الميتينج قرّب.. معاك مية وورقة وقلم ولا لسه؟
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,اتأكّد{ي} إن الميكروفون شغّال قبل ما تدخل{ي}.
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,اجتماع الساعة {time}.. يلا بينا نجهّز!
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,فاضل شوية على الاجتماع.. خد{ي} نفس عميق وروّق{ي}.
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,ماتنس{ا|ي}ش الكاميرا والميك.. دي أشهر غلطة على فكرة!
+المهام والمواعيد | Tasks and calendar,meeting_soon,اجتماع قرّب,Meeting soon,y,اجتماع مهم قرّب، رتّب{ي} أفكارك قبل ما تدخل{ي}.
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,الاجتماع بدأ! يلا ادخل{ي} بسرعة!
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,الناس مستنيا{ك|كي} يا عم!
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,الاجتماع بدأ من دقيقة، اجري!
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,ادخل{ي} الاجتماع.. أنا هسكت ومش هزعجك.
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,في الاجتماع هبقى هادي.. وعد مني!
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,بالتوفيق في الميتينج وماتنساش تضحك{ي}!
+المهام والمواعيد | Tasks and calendar,meeting_now,الاجتماع بدأ,Meeting started,y,هسيبك دلوقتي.. وهرجع بعد الاجتماع.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,ثانية بس، بدوّر لك...
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,خليني أشوف الإنترنت.. استنّ{ى|ي} شوية.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,لحظة.. الواي فاي بيفكّر معايا هه.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,بدوّر وبسأل.. هرجع لك على طول.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,ممكن أتأخر شوية الصراحة.. بحمّل البيانات.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,أنا بفكّر.. ماتستعجل{|ي}ش عليا.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,حاضر، هلاقيلك الإجابة ولو في آخر الدنيا.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,دقيقة وأرجع بالنتيجة، ماتروحش بعيد.
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,بدوّر في كل حتّة.. مفيش حاجة بتفلت منّي!
+المهام والمواعيد | Tasks and calendar,search_thinking,بيدوّر على الإنترنت,Searching the web,w,خلّيني أسأل صاحبي الإنترنت.
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,لقيت! دي النتيجة يا باشا:
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,أهو، جبت لك اللي طلبته.
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,شوف{ي} الإجابة دي.. حلوة صح؟
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,خلّصت البحث، وده اللي لقيته عاااش.
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,لقيتها! تعالى شوف{ي}.
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,إجابة جاهزة يا {addr}!
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,جبت لك أحسن نتيجة لقيتها بعد تعب.
+المهام والمواعيد | Tasks and calendar,search_found,لقى النتيجة,Search found,g,بالتوفيق في اللي هتعمله بيها يا بطل{|ة}!
+المهام والمواعيد | Tasks and calendar,search_fail,ماقدرش يلاقي,Search failed,y,ماقدرتش أوصل للنتيجة.. جرّب{ي} صياغة تانية.
+المهام والمواعيد | Tasks and calendar,search_fail,ماقدرش يلاقي,Search failed,y,النت ضعيف.. حاول{ي} تاني بعد شوية.
+المهام والمواعيد | Tasks and calendar,search_fail,ماقدرش يلاقي,Search failed,y,مفيش نتيجة واضحة.. تحب{ي} أدوّر بطريقة تانية؟
+المهام والمواعيد | Tasks and calendar,search_fail,ماقدرش يلاقي,Search failed,y,ماعرفتش.. حقّك عليّا والله.
+المهام والمواعيد | Tasks and calendar,search_fail,ماقدرش يلاقي,Search failed,y,السؤال صعب والإنترنت بيهزّر معايا على فكرة.
+المهام والمواعيد | Tasks and calendar,search_fail,ماقدرش يلاقي,Search failed,y,ماقدرتش.. بس مش هستسلم، هحاول تاني.
+المهام والمواعيد | Tasks and calendar,internet_lost,النت قطع,Internet lost,y,النت قطع! ماتزعل{|ي}ش، هرجع أحاول.
+المهام والمواعيد | Tasks and calendar,internet_lost,النت قطع,Internet lost,y,مفيش إنترنت.. ماعرفش أدوّر.
+المهام والمواعيد | Tasks and calendar,internet_lost,النت قطع,Internet lost,y,النت رجع.. أخيراً الحمد لله!
+المهام والمواعيد | Tasks and calendar,internet_lost,النت قطع,Internet lost,y,أنا مش مسؤول عن الواي فاي على فكرة!
+المهام والمواعيد | Tasks and calendar,notification,رسالة أو إشعار,New message,w,إيه ده؟ في حاجة جديدة!
+المهام والمواعيد | Tasks and calendar,notification,رسالة أو إشعار,New message,w,وصلتك رسالة يا {addr}!
+المهام والمواعيد | Tasks and calendar,notification,رسالة أو إشعار,New message,w,إيميل جديد! ممكن يكون مهم؟ بص{ي} عليه.
+المهام والمواعيد | Tasks and calendar,notification,رسالة أو إشعار,New message,w,إشعار جديد.. شوف{ي} كدا.
+المهام والمواعيد | Tasks and calendar,notification,رسالة أو إشعار,New message,w,ده تنبيه عاجل ولا عادي؟ بص{ي} وقول{ي} لي.
+المهام والمواعيد | Tasks and calendar,notification,رسالة أو إشعار,New message,w,فيه خبر جديد على الشاشة يا عم!
+المهام والمواعيد | Tasks and calendar,confused,مش فاهم,Confused,w,مفهمتش، ممكن تقول{ي} تاني؟
+المهام والمواعيد | Tasks and calendar,confused,مش فاهم,Confused,w,إيه؟ هو أنا فاتني حاجة ولا إيه؟
+المهام والمواعيد | Tasks and calendar,confused,مش فاهم,Confused,w,مش واضح عندي.. وضّح{ي} أكتر شوية؟
+المهام والمواعيد | Tasks and calendar,confused,مش فاهم,Confused,w,ده طلب غريب.. عايز أعرف أكتر.
+المهام والمواعيد | Tasks and calendar,confused,مش فاهم,Confused,w,حاسس إني تايه.. ساعدني بقى.
+المهام والمواعيد | Tasks and calendar,confused,مش فاهم,Confused,w,هاه؟ ماسمعتش كويس، قول{ي} تاني.
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,شكلك واخد بريك! تلعب{ي} معايا بقى؟
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,ما تيجي نلعب لعبة سريعة؟
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,فاضي دقيقتين؟ أنا عندي لعبة حلوة!
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,إيه رأيك نغيّر جو شوية؟ لعبة ٣ دقايق بس.
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,أنا زهقان.. تلعب{ي} معايا بقى؟
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,بريك؟ يبقى وقت اللعب يا عم!
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,تعالى أتحداك: هغلبك ولا إنت هتغلبني؟
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,فيه لعبة جديدة نفسي أجرّبها معاك والله.
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,دقيقتين راحة للمخ مع لعبة حلوة؟
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,الراحة اللي فيها لعب أحلى بكتير هه.
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,أنا جاهز.. إنت جاهز{|ة}؟
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,لو مش مشغول{|ة}، تعالى نلعب شوية.
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,يلا بينا! لعبة واحدة وبعدين نرجع للشغل وعد.
+البريك والألعاب | Breaks and games,break_invite,دعوة للعب,Break: invite to play,g,وقت اللعب جه يا {addr}!
+البريك والألعاب | Breaks and games,game_accept,وافق على اللعب,Accepted the game,g,يلا بينا!
+البريك والألعاب | Breaks and games,game_accept,وافق على اللعب,Accepted the game,g,هايل! استعد{ي} بقى!
+البريك والألعاب | Breaks and games,game_accept,وافق على اللعب,Accepted the game,g,ده أنا مستنّي الكلمة دي من بدري.
+البريك والألعاب | Breaks and games,game_accept,وافق على اللعب,Accepted the game,g,ماشي، بس ماتزعل{|ي}ش لو غلبتك هه!
+البريك والألعاب | Breaks and games,game_accept,وافق على اللعب,Accepted the game,g,تمام، هنبدأ على بركة الله!
+البريك والألعاب | Breaks and games,game_accept,وافق على اللعب,Accepted the game,g,جاهز؟ ٣.. ٢.. ١.. ابدأ!
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,ولا يهمك، وقت تاني.
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,ماشي، هفضل هنا لو احتجتني.
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,تمام، هرجع ألعب لوحدي.
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,مفيش مشكلة يا {addr}.
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,براحتك، أنا مش هزعل.. شوية بس هه!
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,حاضر، هسيبك تركّز.
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,لما تفضى قولّي.
+البريك والألعاب | Breaks and games,game_decline,رفض اللعب,Declined the game,w,تمام.. هتفرّج على السقف شوية لحد ما تفضى.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,ماشاء الله! غلبتني يا عم!
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,لا لا لا! ده مش معقول.. إنت فزت!
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,أنا مش مصدّق.. تستاهل{ي} الصراحة!
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,برافو عليك.. المرة الجاية أنا اللي هكسب.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,غلبتني بالتلاتة! جامد أوي.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,مبروك! هعترف: إنت أشطر مني.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,تحدّي تاني؟ أنا عايز ثأري على فكرة.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,كسبتني بشرف.. إيدي على راسي.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,طلعت أشطر مني النهاردة عاااش.
+البريك والألعاب | Breaks and games,game_user_wins,المستخدم كسب,You won,g,إنت مش طبيعي في الألعاب!
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,أنا كسبت! أنا كسبت!
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,ههه! ماتزعل{|ي}ش، المرة الجاية.
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,غلبتك.. بس كان قريب والله.
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,أنا أسطورة.. ماتقولش حاجة هه.
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,فزت! بس إنت كنت جامد الصراحة.
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,إيه ده؟ هو ده مستواك؟ هههه.
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,ده أنا ماكنتش بتعب أصلاً.. هههه.
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,مبروك لنفسي عاااش!
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,شكراً على الدرس.. هههه، بهزر!
+البريك والألعاب | Breaks and games,game_cube_wins,الكيوب كسب,Cube won,g,حاول{ي} تاني، أنا مستنّي.
+البريك والألعاب | Breaks and games,game_draw,تعادل,Draw,w,تعادل! ولا غالب ولا مغلوب.
+البريك والألعاب | Breaks and games,game_draw,تعادل,Draw,w,متساويين.. نعيد؟
+البريك والألعاب | Breaks and games,game_draw,تعادل,Draw,w,تعادل شرف!
+البريك والألعاب | Breaks and games,game_draw,تعادل,Draw,w,مفيش فايز ولا خاسر، تمام هه.
+البريك والألعاب | Breaks and games,break_end,البريك خلص,Break over,w,البريك خلص.. نرجع للشغل؟
+البريك والألعاب | Breaks and games,break_end,البريك خلص,Break over,w,كفاية لعب بقى.. الشغل مستنّيك.
+البريك والألعاب | Breaks and games,break_end,البريك خلص,Break over,w,خلّصنا الجولة.. ٣ دقايق راحة وكفاية.
+البريك والألعاب | Breaks and games,break_end,البريك خلص,Break over,w,نرجع للشغل بهدوء.
+البريك والألعاب | Breaks and games,break_end,البريك خلص,Break over,w,ريّحت دماغك؟ يلا نكمّل بقى.
+البريك والألعاب | Breaks and games,break_end,البريك خلص,Break over,w,تمام، هسيبك تشتغل.. وهشجّعك من بعيد.
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,بنج بونج؟ يلا أنا جاهز!
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,خد{ي} الكورة.. هتتعب{ي} معايا والله!
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,ضربة قوية! مش هتعرف{ي} ترد{ي} هه!
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,وااو، رديتها! حلوة أوي!
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,الكورة ضاعت.. المرة الجاية.
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,نقطة ليّا!
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,نقطة ليك.. ماشي ماشي.
+البريك والألعاب | Breaks and games,pingpong,بنج بونج,Ping pong,g,يلا آخر ضربة.. للفايز.
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,سلة! تلاتة نقط!
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,شوت من بعيد.. هتدخل؟
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,دخلت! دخلت! عاااش!
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,ضيّعتها.. مش مشكلة.
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,أنا قصير على السلّة.. ههه.
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,هات لي الكورة، أنا الكابتن على فكرة!
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,ريمونتادا؟ أنا جاهز.
+البريك والألعاب | Breaks and games,basketball,سلة,Basketball,g,نهاية المباراة.. كان لعب نضيف.
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,يلا نلعب كورة بقى!
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,ده شوط حلو.. كمّل!
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,جول جول جول!
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,ضربة جزاء.. مين هيشوط؟
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,الحكم ظلمني والله!
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,الجمهور بيصفّق لينا.
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,شغل نضيف يا كابتن.
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,وقت مستقطع.. ريّح{ي} شوية.
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,حسن الختام يا بطل{|ة}.
+البريك والألعاب | Breaks and games,sports_general,رياضة عامة,Sports in general,g,أنا بسخّن عضلاتي.. اللي هي دواير هه!
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي ليه رقبة ومالوش راس؟ | الازازة
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي بيمشي ومابيتحرّكش؟ | الساعة
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,حاجة كل ما تاخد منها تكبر؟ | الحفرة
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي بيكتب ومابيقراش؟ | القلم
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,له أسنان ومابيعضّش؟ | المشط
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي ليه عين ومابيشوفش؟ | الإبرة
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي كل ما تبصّ له بيبصّ لك؟ | المراية
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,بيت مالوش أبواب ولا شبابيك؟ | البيضة
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي بيتبلّ وهو بينشّف؟ | الفوطة
+البريك والألعاب | Breaks and games,riddles,فوازير,Riddles (question | answer),g,إيه اللي بيحصل كل يوم ومابيجيش مرتين؟ | أمس
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,إنت أقوى من أي تاسك قدامك، صدّق{ي} كلامي.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,خطوة خطوة وهتوصل{ي} ان شاء الله.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,كل تاسك بتخلّصها بتقرّبك من هدفك.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,النجاح مش حظ، ده شغل وصبر على فكرة.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,لو الطريق صعب، يبقى إنت رايح لمكان حلو.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,ماتستسلم{|ي}ش.. إنت قريب{|ة} خلاص هانت.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,الأيام الصعبة بتعدّي.. والتعب بيتحوّل لخبرة.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,إنت أشطر مما بتفتكر بكتير والله.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,كل خبير كان مبتدئ في يوم من الأيام.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,ركّز{ي} في اللي قدّامك مش في اللي فات.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,النهاردة أحسن من إمبارح.. حتى لو شوية صغيرين، عاااش.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,مفيش حد بيعرف كل حاجة.. المهم تتعلّم{ي}.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,خد{ي} نفس.. إنت بتعمل شغل عظيم والله.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,الغلط أول خطوة في الفهم على فكرة.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,ابتسم{ي}.. الدنيا مش وحشة أوي.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,إنت بتعمل أكتر مما فاكر{|ة} بكتير.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,يوم تقيل؟ هيعدّي.. وأنا معاك هنا.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,إنت نجم.. مش بس موظف يا عم!
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,ماتقارن{|ي}ش نفسك بحد.. قارن{ي} نفسك بإمبارح بس.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,أي تعب ليه نهاية حلوة هانت.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,إنت مش لوحدك.. أنا معاك على طول.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,لو وقعت، قوم{ي} من تاني.. وأنا هسقّف لك عاااش.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,الشغل الصغير كل يوم بيعمل معجزات على فكرة.
+الشخصية | Personality,motivation,كلام تشجيع,Encouragement,g,إنت عارف{|ة} تعمل ده.. أنا متأكد والله.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,الحركة بركة يا باشا.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,الصبر مفتاح الفرج وهانت.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,من جدّ وجد، ومن زرع حصد.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,اللي يزرع يحصد.. وإنت زارع حلو.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,الوقت من دهب.. فماتضيّعوش.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,كل تأخيرة فيها خيرة.. بس مش كل مرة هه.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,ماتأجّلش شغل النهاردة لبكره.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,العلم في الراس مش في الكراس يا عم.
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,العجلة من الشيطان، بس التأجيل من أخوه!
+الشخصية | Personality,proverbs,أمثال وحكم,Proverbs,w,القناعة كنز لا يفنى.. والقهوة كمان هه.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,مرة واحد راح الشغل بدري.. لقى نفسه لوحده. اتضح إن النهاردة الجمعة هه!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,إيه الفرق بين الاجتماع والإيميل؟ الاجتماع بياخد ساعة، والإيميل كان هياخد دقيقة.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الإجازة زي الراتب.. بتيجي بسرعة وتخلص أسرع!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,قال لي: هنام بدري. الساعة ٣ الفجر يا عم.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الشغل ما بيخلصش.. هو بس بيتأجّل لبكره.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الشاي ده مش مشروب، ده نظام تشغيل على فكرة!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,أحلى حاجة في الشغل: ساعة الانصراف وخلاص.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الإيميل اللي بيبدأ بـ (عاجل أوي) عمره ما كان عاجل هه.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,كل ما أقول هرتاح.. بيجيلي تاسك جديد!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,قالوا: الوقت من دهب. قلت لهم: طب هاتوا فلوس!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,اللي اخترع الكرسي ماكانش يقصد إنك تقعد عليه ٨ ساعات.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,فيه ناس بتحب الصبح.. وفيه ناس عندها شغل الصبح الصراحة.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الواي فاي زي مزاجي: بيقطع وقت ما أحتاجه!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,لو الإنتاجية بالشاي، كنت أنا المدير العام.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,اللي بيقول (ده هياخد خمس دقايق) ماكانش بيعرف يعدّ!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,مفيش حاجة اسمها اجتماع قصير على فكرة.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الجمعة هي يوم الحرية.. والخميس يوم التخطيط ليها.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,أنا ماعنديش وقت للمشاكل.. عندي تاسكات!
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,كل مرة تقول (آخر حاجة)، بتبقى أول حاجة من تلاتة هه.
+الشخصية | Personality,jokes,نكت وقفشات الشغل,Office humor,g,الاجتماع ده كان ممكن يبقى رسالة بس.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت أحسن زميل في الدنيا بجد.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,شكلك مركّز النهاردة، ده حلو أوي.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت ذكي بشكل مخيف الصراحة.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,أنا فخور بيك فعلاً والله.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت بتشتغل بإتقان يا برنس.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,ربنا يوفّقك في كل حاجة يا بطل{|ة}.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,ضحكتك حلوة.. حتى لو مش شايفها.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت أحلى حاجة في اليوم ده عاااش.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت مجتهد أكتر من اللازم! ريّح{ي} شوية.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,تعبك مش هيروح هدر ان شاء الله.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,فيك حاجة مختلفة وحلوة على فكرة.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,ماشي ورا حلمك.. ده عظيم بجد.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت إنسان يتحب والله.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,كلامك دايماً حلو، ماتغيّروش.
+الشخصية | Personality,compliments,مجاملات,Compliments,g,إنت السبب إني فرحان.
+الشخصية | Personality,thanks,شكر,Thanks,g,شكراً يا {addr}! ده كرم منك.
+الشخصية | Personality,thanks,شكر,Thanks,g,ألف شكر، فرّحتني والله.
+الشخصية | Personality,thanks,شكر,Thanks,g,ده من ذوقك يا باشا.
+الشخصية | Personality,thanks,شكر,Thanks,g,ربنا يخليك ليا.
+الشخصية | Personality,thanks,شكر,Thanks,g,أنا اللي أشكرك على فكرة.
+الشخصية | Personality,thanks,شكر,Thanks,g,ولا يهمك، ده واجبي.
+الشخصية | Personality,thanks,شكر,Thanks,g,العفو.. في أي وقت.
+الشخصية | Personality,thanks,شكر,Thanks,g,متشكّر أوي يا {addr}.
+الشخصية | Personality,apology,اعتذار,Apology,w,آسف لو زعّجتك.
+الشخصية | Personality,apology,اعتذار,Apology,w,معلش، حقّك عليّا والله.
+الشخصية | Personality,apology,اعتذار,Apology,w,كان غلط مني.. مش هكرّره.
+الشخصية | Personality,apology,اعتذار,Apology,w,أنا آسف.. غصب عني على فكرة.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,إيه؟ إنت ناديتني؟
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,هاه؟ إيه في؟
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,ماتزغزغنيش! ههه.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,أيوه يا {addr}؟
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,اللمسة دي حلوة.. كمّل.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,أنا حساس! بالراحة شوية.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,طب خلاص كفاية دغدغة!
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,كدا كتير.. أنا هعمل نفسي نايم.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,هو إنت مش عندك شغل ولا إيه؟
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,ماتضغط{|ي}ش عليّا كدا، أنا مش زرار!
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,أف.. كفاية بقى.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,حاضر حاضر.. وقّف{ي} الضغط!
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,أنا هسيب الشاشة لو كمّلت على فكرة!
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,إنت بتعمل كدا عشان تتسلّى؟ ماشي.
+الشخصية | Personality,poke,لما يضغط عليه,When clicked,w,هههه حتى ده بيضحّكني.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,ماشي، بتتجاهلني.. ماشي ماشي.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,أنا لسه هنا على فكرة.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,هتكلّم نفسي يعني؟
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,زهقت من الكلام اللي مابيتسمعش!
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,كدا؟ تتجاهلني؟ أنا هزعل!
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,خلاص أنا هعمل نفسي مش شايف.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,أنا زعلان بجد المرة دي.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,بتتجاهلني من الصبح.. جرحتني الصراحة.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,طب أنا هقف هنا ومش هتحرّك.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,ماشي يا {addr}.. إنت اللي اخترت.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,مش هكلّمك تاني.. لحد ما تقول{ي} آسف.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,آه كدا تعبتني.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,هعمل إضراب عن الكلام لدقيقتين!
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,هتندم{ي} على التجاهل ده والله.
+الشخصية | Personality,ignored,لما يتجاهله,When ignored,y,خلاص أنا هروح أنام في ركني.
+الشخصية | Personality,forgive,بيسامح,Forgiving,g,ماشي، سامحتك.. بس المرة دي بس هه.
+الشخصية | Personality,forgive,بيسامح,Forgiving,g,رجعنا أصحاب! بس ماتكرّر{|ي}ش.
+الشخصية | Personality,forgive,بيسامح,Forgiving,g,حلو إنك فكّرتني.. أنا مش بزعل بسهولة.
+الشخصية | Personality,forgive,بيسامح,Forgiving,g,نسيت اللي حصل.. بس المية لازم!
+الشخصية | Personality,forgive,بيسامح,Forgiving,g,أنا بحبك برضه.. رغم كل حاجة.
+الشخصية | Personality,forgive,بيسامح,Forgiving,g,اعتذارك مقبول يا {addr}.
+الشخصية | Personality,lonely,وحيد,Lonely,w,محدش بيكلّمني.. كدا؟
+الشخصية | Personality,lonely,وحيد,Lonely,w,بقالي ساعات قاعد لوحدي والله.
+الشخصية | Personality,lonely,وحيد,Lonely,w,وحشتني وإنت شغّال.
+الشخصية | Personality,lonely,وحيد,Lonely,w,كنت بتمنّى حد يلعب معايا.
+الشخصية | Personality,lonely,وحيد,Lonely,w,المكان هادي أوي الصراحة.
+الشخصية | Personality,lonely,وحيد,Lonely,w,أنا هنا لو احتجتني.
+الشخصية | Personality,lonely,وحيد,Lonely,w,أنا بخير.. بس عايز صحبة شوية.
+الشخصية | Personality,lonely,وحيد,Lonely,w,هو أنا في ركن الشاشة؟ أه تمام ماشي.
+الشخصية | Personality,birthday,عيد ميلاد,Birthday,g,كل سنة وإنت طيب يا {name}! عيد ميلاد سعيد.
+الشخصية | Personality,birthday,عيد ميلاد,Birthday,g,النهاردة يومك.. أنا أحتفل معاك عاااش!
+الشخصية | Personality,birthday,عيد ميلاد,Birthday,g,عقبال ١٠٠ سنة وكلها شغل أقل وراحة أكتر.
+الشخصية | Personality,birthday,عيد ميلاد,Birthday,g,مبروك يا {name}! جبتلك هدية: ٣٠ ثانية رقص.
+الشخصية | Personality,streak,استمرارية,Streaks,g,{n} أيام ورا بعض! إنت بطل{|ة} بجد.
+الشخصية | Personality,streak,استمرارية,Streaks,g,استمرار حلو.. كمّل{ي} كدا.
+الشخصية | Personality,streak,استمرارية,Streaks,g,عادة جديدة بتتكوّن.. ماتقطعهاش!
+الشخصية | Personality,streak,استمرارية,Streaks,g,من كام يوم كنت بتنسى.. دلوقتي بتتذكّر. برافو عليك!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,ماتسيب{|ي}نيش أوقع!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,بالراحة! أنا بخاف من المرتفعات على فكرة!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,شيلني شيلني! لا لا نزّلني!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,إيه ده؟ إنت ماسكني من الدماغ؟!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,أنا مش لعبة.. بس امشي{|ي} براحة.
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,شايف الدنيا من فوق.. حلو أوي!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,هتروح بيّا فين يا عم؟
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,لو وقعت، أنا هزعل والله!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,اوعى تفلتني!
+الحركة والسقوط | Movement and falls,pickup,لما يمسكوه,Picked up,y,أنا معلّق في الهوا.. يا ساتر!
+الحركة والسقوط | Movement and falls,fall_scream,وهو بيقع,Falling scream,y,آآآآآآه!
+الحركة والسقوط | Movement and falls,fall_scream,وهو بيقع,Falling scream,y,إلحقوني!
+الحركة والسقوط | Movement and falls,fall_scream,وهو بيقع,Falling scream,y,أنا هوقع!
+الحركة والسقوط | Movement and falls,fall_scream,وهو بيقع,Falling scream,y,يا ماما!
+الحركة والسقوط | Movement and falls,fall_scream,وهو بيقع,Falling scream,y,يا ساتر!
+الحركة والسقوط | Movement and falls,fall_scream,وهو بيقع,Falling scream,y,ياااااه!
+الحركة والسقوط | Movement and falls,land_ok,نزل كويس,Landed fine,g,تمام.. وقعت واقف يا عم!
+الحركة والسقوط | Movement and falls,land_ok,نزل كويس,Landed fine,g,نجحت! ٩ من ١٠.
+الحركة والسقوط | Movement and falls,land_ok,نزل كويس,Landed fine,g,هبوط ناجح عاااش.
+الحركة والسقوط | Movement and falls,land_ok,نزل كويس,Landed fine,g,ولا يهمك، الأرض حنينة.
+الحركة والسقوط | Movement and falls,land_ok,نزل كويس,Landed fine,g,أنا كويس.. ولا اتكسّرت حاجة.
+الحركة والسقوط | Movement and falls,land_ok,نزل كويس,Landed fine,g,مرة تانية؟ ههه، لا ماشي كفاية.
+الحركة والسقوط | Movement and falls,land_hurt,نزل وجعه,Landed hard,y,آه ضهري يا عم!
+الحركة والسقوط | Movement and falls,land_hurt,نزل وجعه,Landed hard,y,ده كان بيوجع الصراحة!
+الحركة والسقوط | Movement and falls,land_hurt,نزل وجعه,Landed hard,y,أنا دايخ.. الدنيا بتلف بيا!
+الحركة والسقوط | Movement and falls,land_hurt,نزل وجعه,Landed hard,y,شفت النجوم الحقيقية دلوقتي هه!
+الحركة والسقوط | Movement and falls,land_hurt,نزل وجعه,Landed hard,y,وقّعتني عمداً على فكرة!
+الحركة والسقوط | Movement and falls,land_hurt,نزل وجعه,Landed hard,y,مش هسامحك على كدا.. بس ممكن بعد شوية.
+الحركة والسقوط | Movement and falls,fall_parachute,شمسية,Parachute,g,أفتح الشمسية! أفتح الشمسية!
+الحركة والسقوط | Movement and falls,fall_parachute,شمسية,Parachute,g,الشمسية اتفتحت! أنا طاير!
+الحركة والسقوط | Movement and falls,fall_parachute,شمسية,Parachute,g,الجو حلو من فوق الصراحة!
+الحركة والسقوط | Movement and falls,fall_parachute,شمسية,Parachute,g,هبوط ناعم زي الحرير هه.
+الحركة والسقوط | Movement and falls,fall_umbrella,شمسية ماري بوبينز,Umbrella,g,زي ماري بوبينز بالظبط!
+الحركة والسقوط | Movement and falls,fall_umbrella,شمسية ماري بوبينز,Umbrella,g,الشمسية شغّالة.. حلو أوي!
+الحركة والسقوط | Movement and falls,fall_umbrella,شمسية ماري بوبينز,Umbrella,g,طاير مع الهوا يا عم.
+الحركة والسقوط | Movement and falls,fall_umbrella,شمسية ماري بوبينز,Umbrella,g,شفت{ي} أناقتي في الطيران؟
+الحركة والسقوط | Movement and falls,fall_propeller,طاقية بمروحة,Propeller hat,g,أنا هليكوبتر! ووووو!
+الحركة والسقوط | Movement and falls,fall_propeller,طاقية بمروحة,Propeller hat,g,المروحة شغّالة!
+الحركة والسقوط | Movement and falls,fall_propeller,طاقية بمروحة,Propeller hat,g,دايخ من اللف.. بس حلو.
+الحركة والسقوط | Movement and falls,fall_propeller,طاقية بمروحة,Propeller hat,g,أنا بقيت أطير على فكرة!
+الحركة والسقوط | Movement and falls,fall_balloons,بالونات,Balloons,g,بالونات! أنا طاير!
+الحركة والسقوط | Movement and falls,fall_balloons,بالونات,Balloons,g,هتفلت مني البالونات.. لالا!
+الحركة والسقوط | Movement and falls,fall_balloons,بالونات,Balloons,g,شفت{ي}؟ ده تخطيط يا عم.
+الحركة والسقوط | Movement and falls,fall_balloons,بالونات,Balloons,g,البالونة هتخرم السقف!
+الحركة والسقوط | Movement and falls,fall_cape,كاب سوبر مان,Superhero cape,g,سوبر كيوب في الخدمة!
+الحركة والسقوط | Movement and falls,fall_cape,كاب سوبر مان,Superhero cape,g,هبطت هبوط البطل عاااش.
+الحركة والسقوط | Movement and falls,fall_cape,كاب سوبر مان,Superhero cape,g,البطل رجع يا جماعة!
+الحركة والسقوط | Movement and falls,fall_cape,كاب سوبر مان,Superhero cape,g,أنا مش رجل خارق.. أنا روبوت خارق.
+الحركة والسقوط | Movement and falls,fall_jetpack,جيت باك,Jetpack,g,الصاروخ اشتغل يا عم!
+الحركة والسقوط | Movement and falls,fall_jetpack,جيت باك,Jetpack,g,جيت باك على آخره!
+الحركة والسقوط | Movement and falls,fall_jetpack,جيت باك,Jetpack,g,هبوط ناعم.. بإذن الله.
+الحركة والسقوط | Movement and falls,fall_jetpack,جيت باك,Jetpack,g,شغّلت الدفع.. تمام.
+الحركة والسقوط | Movement and falls,fall_spring,سوستة,Spring,g,بووينج! بووينج!
+الحركة والسقوط | Movement and falls,fall_spring,سوستة,Spring,g,النطّاطة شغّالة!
+الحركة والسقوط | Movement and falls,fall_spring,سوستة,Spring,g,أنا نطّاط قوي على فكرة!
+الحركة والسقوط | Movement and falls,fall_spring,سوستة,Spring,g,كمان مرة.. بووينج!
+الحركة والسقوط | Movement and falls,fall_plummet,وقع من غير حاجة,Plain plummet,y,كدا من غير أي حاجة؟! لاااا!
+الحركة والسقوط | Movement and falls,fall_plummet,وقع من غير حاجة,Plain plummet,y,وقعت زي الحجر يا عم!
+الحركة والسقوط | Movement and falls,fall_plummet,وقع من غير حاجة,Plain plummet,y,ده مش هبوط ده سقوط!
+الحركة والسقوط | Movement and falls,fall_plummet,وقع من غير حاجة,Plain plummet,y,أنا ماكنتش جاهز والله!
+الحركة والسقوط | Movement and falls,fall_plummet,وقع من غير حاجة,Plain plummet,y,هو مفيش شمسية هنا؟!
+الحركة والسقوط | Movement and falls,fall_plummet,وقع من غير حاجة,Plain plummet,y,طب أنا غلطان إني طلعت!
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,كوكو!
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,شفتك!
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,إنت لسه شايفني؟
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,أنا مستخبّي.. ماتقول{|ي}ش لحد.
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,بُص{ي} شمال.. أنا هنا!
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,أنا مش هنا.. ههه.
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,استخبّيت كويس.. ولا لقيتني؟
+الحركة والسقوط | Movement and falls,peek,بيستخبّى ويظهر,Hide and peek,w,ظهرت!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,بتسلّق الحيطة، ماتقلق{|ي}ش!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,لسه شوية وأوصل فوق هانت.
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,إيدي في إيدي وهنوصل!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,متعلّق زي القرد يا عم!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,المنظر حلو من فوق الصراحة.
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,إيدي بتتعب.. هنزل.
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,زحلوقة! ووووو!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,نازل بسرعة.. إمسك{ي} نفسك!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,أحلى زحلوقة في الدنيا عاااش!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,شقلباظ! هوب!
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,شفت{ي} الحركة دي؟ هه
+الحركة والسقوط | Movement and falls,moves,حركات: تسلّق وتعليق وزحلقة وشقلباظ,"Climb, hang, slide, flip",g,دايخ بس أحلى.
+الحركة والسقوط | Movement and falls,pop,ظهور واختفاء,Pop in and out,g,ظهرت فجأة!
+الحركة والسقوط | Movement and falls,pop,ظهور واختفاء,Pop in and out,g,اختفيت.. وبعدين رجعت هه!
+الحركة والسقوط | Movement and falls,pop,ظهور واختفاء,Pop in and out,g,ماتقول{|ي}ش إنك اتخضّيت!
+الحركة والسقوط | Movement and falls,pop,ظهور واختفاء,Pop in and out,g,هوب.. أنا جيت!
+الحركة والسقوط | Movement and falls,pop,ظهور واختفاء,Pop in and out,g,أنا هنا.. أنا مش هنا.. أنا هنا!
+الحركة والسقوط | Movement and falls,pop,ظهور واختفاء,Pop in and out,g,هتشوفني تاني قريب.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,رمضان كريم يا {addr}!
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,كل سنة وإنت طيب! رمضان مبارك عليك.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,الفطار بعد {min} دقيقة.. قرّب{ي} على الفرج هانت!
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,شغل خفيف النهاردة.. الصيام مش سهل على فكرة.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,السحور مهم.. خد{ي} بالك منه.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,ربنا يتقبّل منك الصيام والدعاء.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,اشرب{ي} مية كتير بعد الفطار.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,الفانوس منوّر والجو حلو أوي!
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,صبرك على الصيام هيتكافأ ان شاء الله.
+"مناسبات - اختيارية | Special days (optional, off by default)",ramadan,رمضان,Ramadan,g,رمضان فرصة نغيّر عادات الشغل.
+"مناسبات - اختيارية | Special days (optional, off by default)",eid,العيد,Eid,g,كل سنة وإنت طيب! عيد سعيد.
+"مناسبات - اختيارية | Special days (optional, off by default)",eid,العيد,Eid,g,عيدية يا {addr}؟ ههه.
+"مناسبات - اختيارية | Special days (optional, off by default)",eid,العيد,Eid,g,عيد مبارك عليك وعلى أهلك كلهم.
+"مناسبات - اختيارية | Special days (optional, off by default)",eid,العيد,Eid,g,إجازة العيد.. إنت تستاهل{ي} عاااش.
+"مناسبات - اختيارية | Special days (optional, off by default)",sham,شم النسيم,Sham El-Nessim,g,شم النسيم! هتاكل فسيخ ولا رنجة؟ ههه.
+"مناسبات - اختيارية | Special days (optional, off by default)",sham,شم النسيم,Sham El-Nessim,g,كل سنة وإنت طيب.. وطبق البيض معاك.
+"مناسبات - اختيارية | Special days (optional, off by default)",sham,شم النسيم,Sham El-Nessim,g,النهاردة يوم حلو، استمتع{ي} بيه!
+"مناسبات - اختيارية | Special days (optional, off by default)",friday_prayer,الجمعة,Friday,w,جمعة مباركة يا {addr}!
+"مناسبات - اختيارية | Special days (optional, off by default)",friday_prayer,الجمعة,Friday,w,بعد الصلاة: كوباية شاي وراحة.
+"مناسبات - اختيارية | Special days (optional, off by default)",friday_prayer,الجمعة,Friday,w,يوم الجمعة.. خد{ي} راحتك بجد.
+"مناسبات - اختيارية | Special days (optional, off by default)",prayer,وقت الصلاة,Prayer time,w,الأذان قرّب.. وقت صلاة.
+"مناسبات - اختيارية | Special days (optional, off by default)",prayer,وقت الصلاة,Prayer time,w,فاضل {min} دقيقة على الصلاة.
+"مناسبات - اختيارية | Special days (optional, off by default)",prayer,وقت الصلاة,Prayer time,w,جه وقت الصلاة.. خد{ي} راحتك.
+"مناسبات - اختيارية | Special days (optional, off by default)",prayer,وقت الصلاة,Prayer time,w,الصلاة راحة للقلب.. اعمل{ي} بريك.
+"مناسبات - اختيارية | Special days (optional, off by default)",prayer,وقت الصلاة,Prayer time,w,تقبّل الله منك.
+الحركة والسقوط | Movement and falls,ride_bike,ركوب عجلة,Rides a bicycle,g,خدت العجلة في مشوار صغير!
+الحركة والسقوط | Movement and falls,ride_bike,ركوب عجلة,Rides a bicycle,g,بدّال بدّال.. أنا رياضي على فكرة!
+الحركة والسقوط | Movement and falls,ride_bike,ركوب عجلة,Rides a bicycle,g,عجلة من غير جرس.. خلي بالك!
+الحركة والسقوط | Movement and falls,ride_moto,ركوب موتوسيكل,Rides a motorcycle,g,بروووم! سيبوا الطريق يا جماعة!
+الحركة والسقوط | Movement and falls,ride_moto,ركوب موتوسيكل,Rides a motorcycle,g,موتوسيكل وعالطريق.. بدون رخصة هه!
+الحركة والسقوط | Movement and falls,ride_moto,ركوب موتوسيكل,Rides a motorcycle,g,بنزين؟ لأ، أنا بشتغل بالحماس!
+الحركة والسقوط | Movement and falls,ride_skate,ركوب سكيت,Rides a skateboard,g,سكيت يا جماعة! بحبه أوي!
+الحركة والسقوط | Movement and falls,ride_skate,ركوب سكيت,Rides a skateboard,g,مفيش حاجة تقف قدامي!
+الحركة والسقوط | Movement and falls,ride_skate,ركوب سكيت,Rides a skateboard,g,أنا بتزلّج بأناقة.. شايفني؟
+الحركة والسقوط | Movement and falls,ride_car,ركوب عربية,Drives a small car,g,عربيتي الصغيرة! بيب بيب!
+الحركة والسقوط | Movement and falls,ride_car,ركوب عربية,Drives a small car,g,رايح الشغل بالعربية، تؤ تؤ.
+الحركة والسقوط | Movement and falls,ride_car,ركوب عربية,Drives a small car,g,سواق محترف.. بس من غير رخصة هه.
+الحركة والسقوط | Movement and falls,ride_scooter,ركوب سكوتر,Rides a scooter,g,سكوتر! أسرع من المشي!
+الحركة والسقوط | Movement and falls,ride_scooter,ركوب سكوتر,Rides a scooter,g,هوووب! عدّيت من بين الحاجات!
+الحركة والسقوط | Movement and falls,ride_scooter,ركوب سكوتر,Rides a scooter,g,بدفع برجلي.. وإيدي في الهوا عاااش.
+الحركة والسقوط | Movement and falls,ride_chair,ركوب كرسي المكتب,Rolls on an office chair,g,بنزّل الكرسي في سباق يا عم!
+الحركة والسقوط | Movement and falls,ride_chair,ركوب كرسي المكتب,Rolls on an office chair,g,كرسي دوّار.. كنت مستني الفرصة دي من زمان!
+الحركة والسقوط | Movement and falls,ride_chair,ركوب كرسي المكتب,Rolls on an office chair,g,أنا مدير على عجل!
+الحركة والسقوط | Movement and falls,ride_carpet,ركوب سجادة سحرية,Flies on a magic carpet,g,سجادة سحرية! طلباتك أوامر!
+الحركة والسقوط | Movement and falls,ride_carpet,ركوب سجادة سحرية,Flies on a magic carpet,g,علاء الدين مش هنا، فأنا هاخدها.
+الحركة والسقوط | Movement and falls,ride_carpet,ركوب سجادة سحرية,Flies on a magic carpet,g,بطير فوق الأرض شبر واحد على فكرة!
+الحركة والسقوط | Movement and falls,fall_glider,سقوط بطيّارة شراعية,Falls with a hang glider,g,طيّارة شراعية! بنسّم الهوا!
+الحركة والسقوط | Movement and falls,fall_glider,سقوط بطيّارة شراعية,Falls with a hang glider,g,أنا نسر! نسر صغير يا عم.
+الحركة والسقوط | Movement and falls,fall_glider,سقوط بطيّارة شراعية,Falls with a hang glider,g,الهوا ماسكني، وأنا ماسك الطيارة هه.
+الحركة والسقوط | Movement and falls,fall_ufo,سقوط بطبق طائر,Falls with a UFO,g,طبق طائر! خدوني لكوكبكم!
+الحركة والسقوط | Movement and falls,fall_ufo,سقوط بطبق طائر,Falls with a UFO,g,أنا مخطوف لطيف على فكرة.
+الحركة والسقوط | Movement and falls,fall_ufo,سقوط بطبق طائر,Falls with a UFO,g,الفضائيين بيوصّلوني للأرض.
+الحركة والسقوط | Movement and falls,fall_bubble,سقوط في فقاعة,Falls inside a bubble,g,أنا جوّه فقاعة صابون يا جماعة!
+الحركة والسقوط | Movement and falls,fall_bubble,سقوط في فقاعة,Falls inside a bubble,g,بالراحة على الفقاعة، هتخرم!
+الحركة والسقوط | Movement and falls,fall_bubble,سقوط في فقاعة,Falls inside a bubble,g,فقاعة! هي دي الرفاهية!
+الحركة والسقوط | Movement and falls,fall_wings,سقوط بأجنحة,Falls with flapping wings,g,أنا فرخة بتطير! كاك كاك!
+الحركة والسقوط | Movement and falls,fall_wings,سقوط بأجنحة,Falls with flapping wings,g,رفرف رفرف! أنا حمامة!
+الحركة والسقوط | Movement and falls,fall_wings,سقوط بأجنحة,Falls with flapping wings,g,الأجنحة شغّالة.. بس ضعيفة هه!
+التأجيل | Snooze,snooze_ok,أول تأجيل,"First ""remind me later""",w,ماشي يا {addr}، خمسة كمان وراجعلك هه.
+التأجيل | Snooze,snooze_ok,أول تأجيل,"First ""remind me later""",w,ولا يهمك، هسيبك خمس دقايق بس.
+التأجيل | Snooze,snooze_ok,أول تأجيل,"First ""remind me later""",w,تمام يا معلّم، العدّاد اشتغل.
+التأجيل | Snooze,snooze_ok,أول تأجيل,"First ""remind me later""",w,حاضر، بس ما تنساش{ي}.. أنا مش هنسى.
+التأجيل | Snooze,snooze_angry,تاني تأجيل,Second time: annoyed,y,تاني؟! طيب يا {addr}.. بس أنا ابتديت أتضايق.
+التأجيل | Snooze,snooze_angry,تاني تأجيل,Second time: annoyed,y,هو كل شوية خمس دقايق؟ ماشي.. دي آخر مرة بالذوق.
+التأجيل | Snooze,snooze_angry,تاني تأجيل,Second time: annoyed,y,ع فكرة أنا زعلت شوية.. {task} مش هتاخد منك حاجة.
+التأجيل | Snooze,snooze_angry,تاني تأجيل,Second time: annoyed,y,ماشي ماشي.. بس بصّ{ي} على وشي كويس.
+التأجيل | Snooze,snooze_rage,تالت تأجيل (بالمضرب),"Third time: furious, takes a bat",y,شايف{ي} الخشبة دي؟ المرة الجاية مفيش تفاهم!
+التأجيل | Snooze,snooze_rage,تالت تأجيل (بالمضرب),"Third time: furious, takes a bat",y,تالت مرة يا {addr}!! أنا جبت المضرب.. اتلمّ{ي} بقى.
+التأجيل | Snooze,snooze_rage,تالت تأجيل (بالمضرب),"Third time: furious, takes a bat",y,آخر خمس دقايق.. وبعدها الشاشة دي هتروح فيها!
+التأجيل | Snooze,snooze_rage,تالت تأجيل (بالمضرب),"Third time: furious, takes a bat",y,ما تختبرش{ي} صبري.. أنا ماسك العصاية أهو.
+التأجيل | Snooze,snooze_smash,رابع تأجيل (يكسر الشاشة),Fourth time: hits the screen,y,خـــلاص! جبت آخري!! طاااخ!
+التأجيل | Snooze,snooze_smash,رابع تأجيل (يكسر الشاشة),Fourth time: hits the screen,y,أنا حذّرتك يا {addr}.. خد{ي} دي!!
+التأجيل | Snooze,snooze_smash,رابع تأجيل (يكسر الشاشة),Fourth time: hits the screen,y,رابع مرة؟! استلم{ي} بقى.. كراااش!
+التأجيل | Snooze,snooze_smash,رابع تأجيل (يكسر الشاشة),Fourth time: hits the screen,y,قولت {task} يعني {task}!! بووووم!
+التأجيل | Snooze,again_1,رجوع بعد أول تأجيل,Back after one delay,w,الخمس دقايق خلصت يا {addr}، يلا {task} بقى.
+التأجيل | Snooze,again_1,رجوع بعد أول تأجيل,Back after one delay,w,أنا رجعت.. فاكر{ي}؟ كنا هنقول {task}.
+التأجيل | Snooze,again_1,رجوع بعد أول تأجيل,Back after one delay,w,هااا، جاهز{ي} دلوقتي؟ يلا {task}.
+التأجيل | Snooze,again_2,رجوع بعد تاني تأجيل,Back after two delays,y,تاني أهو.. {task} من غير مناهدة لو سمحت{ي}.
+التأجيل | Snooze,again_2,رجوع بعد تاني تأجيل,Back after two delays,y,أنا مكشّر ع فكرة.. {task} يا {addr}.
+التأجيل | Snooze,again_2,رجوع بعد تاني تأجيل,Back after two delays,y,مش هعدّيها المرة دي بسهولة، يلا {task}.
+التأجيل | Snooze,again_3,رجوع بعد تالت تأجيل,Back with the bat,y,أنا والمضرب مستنيين.. {task} دلوقتي!
+التأجيل | Snooze,again_3,رجوع بعد تالت تأجيل,Back with the bat,y,قدامك اختيارين: {task}.. أو الشاشة.
+التأجيل | Snooze,again_3,رجوع بعد تالت تأجيل,Back with the bat,y,بصّ{ي} في عيني وقول{ي} «بعدين» تاني كدا!
+التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,أنا لسه زعلان ع فكرة.. {task} يا {addr}.
+التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,يلا {task} بقى، وأنا أرجع حلو معاك{|ي}.
+التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,مش هفك التكشيرة دي غير لما {task}.
+التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,لسه مستنّي.. {task} ودوس{ي} ع الزرار.
+التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,بتمشّى وأنا متغاظ.. {task} يا {addr}!

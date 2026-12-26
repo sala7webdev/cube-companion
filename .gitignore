@@ -1,0 +1,6 @@
+__pycache__/
+*.bak*
+adhan/*.mp3
+adhan/*.ogg
+adhan/*.wav
+adhan/*.m4a

@@ -1,0 +1,34 @@
+# Cube (كيوب)
+
+A free desktop companion for office workers, speaking funny Egyptian Arabic. Cube is a small animated robot that walks around your screen,
+reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows prayer times, plays short games and opens sites for you.
+
+Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland).
+
+## Run
+
+```bash
+sudo apt install python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0 gir1.2-rsvg-2.0 fonts-noto-core ffmpeg
+```
+
+```bash
+bash run_cube.sh
+```
+
+Click Cube for his menu, right-click for quick actions, drag him up and let go to watch him fall. The shortcut Ctrl+Alt+C opens the request box.
+
+## Google answers (optional browser extension)
+
+Load the `extension` folder from `chrome://extensions` (Developer mode, "Load unpacked"). See [extension/README.txt](extension/README.txt).
+
+## Adhan sound
+
+No recording ships with this repository; Cube plays a calm chime. Put your own audio files in `adhan/` (see [adhan/README.txt](adhan/README.txt)).
+
+## Editing what Cube says
+
+`python3 lines_sheet.py export` writes `lines_sheet.csv`; edit it, then `python3 lines_sheet.py import`.
+
+## License
+
+[MIT](LICENSE)
