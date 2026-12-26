@@ -34,8 +34,10 @@ def arc(c, x, y, up=True, w=6):
     q = -24 if up else 24
     return '<path d="M%d %d Q%d %d %d %d" stroke="%s" stroke-width="%d" fill="none" stroke-linecap="round"/>' % (x-14, y, x, y+q, x+14, y, c, w)
 
+EXTRA_FACES = {}          # faces added by cube_feel
 def face(kind, m, dx=0):
     c = ECOL[m]
+    if kind in EXTRA_FACES: return EXTRA_FACES[kind](c)
     if kind == "happy": return eyes(c, dx=dx) + smile(c) + (cheeks() if m == "g" else "")
     if kind == "blink": return arc(c, 108+dx, 200, False, 5.5) + arc(c, 162+dx, 200, False, 5.5) + smile(c)
     if kind == "oh": return eyes(c, dx=dx) + '<ellipse cx="135" cy="229" rx="7" ry="8" fill="%s"/>' % c
@@ -87,7 +89,7 @@ COLORS = {"white": ("#f6f9fc", "#aab6c6"), "sky": ("#8fd3ff", "#4a9ed1"), "pink"
           "mint": ("#a8f0cf", "#4dbb91"), "peach": ("#ffcba4", "#d9895a"), "steel": ("#b5bcc8", "#6f7889"), "night": ("#4a5166", "#1f2433")}
 SHAPES = {"sharp": (8, 14, 8), "square": (38, 38, 22), "soft": (54, 44, 30), "round": (67, 46, 40)}     # head rx, screen rx, body rx
 import cube_wear as wear
-STYLE = dict(color="white", shape="square", glasses="none", clothes="none", hat="none", antenna="ball", cheeks="none", extra="none", shoes="none")
+STYLE = dict(color="white", shape="square", glasses="none", clothes="none", hat="none", antenna="ball", antstem="spring", antcolor="auto", cheeks="none", extra="none", shoes="none")
 def set_style(cfg):
     for k in STYLE:
         v = cfg.get("style_" + k)
@@ -176,6 +178,7 @@ def _shaped_cube(hd, hs):
     c = c.replace('width="146" height="134" rx="38"', 'width="146" height="134" rx="%d"' % hr)
     c = c.replace('width="118" height="92" rx="38"', 'width="118" height="92" rx="%d"' % sr)
     c = c.replace('width="94" height="84" rx="22"', 'width="94" height="84" rx="%d"' % br)
+    c = c[:c.index('<path d="M135 136')] + c[c.index("<!-- dark screen face -->"):]      # the antenna is a choice: wear.antenna draws it
     return c
 
 def svg(mood="w", kind="happy", dx=0, pose="idle", props="", L=None, R=None, leg=None):
@@ -183,7 +186,7 @@ def svg(mood="w", kind="happy", dx=0, pose="idle", props="", L=None, R=None, leg
     ll, rr = POSES[pose] if L is None else (L, R)
     walk = "" if "<!--NOLEGS-->" in props else legs(hd, hs, leg or (pose if pose in ("walkA", "walkB") else "stand"), dx)
     pback, props = props.split("<!--FRONT-->", 1) if "<!--FRONT-->" in props else ("", props)
-    ant = wear.antenna(STYLE["antenna"], ANT[mood])
+    ant = wear.antenna(STYLE["antenna"], ANT[mood], STYLE["antstem"], STYLE["antcolor"])
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d"><defs>%s</defs>'
             '<g>%s%s<use href="#cube"/>%s%s%s%s%s%s%s%s</g></svg>') % (VBW, VBH, VBX, VBY, VBW, VBH, _shaped_cube(hd, hs), pback, walk + wear.back(STYLE["clothes"], STYLE["extra"]), ant, clothes_svg(STYLE["clothes"]), face(kind, mood, dx) + wear.cheeks(STYLE["cheeks"]),
                                                                  glasses_svg(STYLE["glasses"]), arms(ll, rr, mood), wear.extra(STYLE["extra"], dx), hat_svg(STYLE["hat"]) + (wear.goggles() if STYLE["glasses"] == "goggles" else ""), props)

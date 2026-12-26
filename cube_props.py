@@ -132,7 +132,7 @@ def gadget_arms(name):
     from cube_art import POSES
     if name == "balloons": return (POSES["out"][0], POSES["up"][1])
     if name == "glider": return POSES["up"]
-    if name == "cape": return (POSES["out"][0], POSES["up"][1])
+    if name == "cape": return (POSES["hips"][0], ("M180 292 Q244 262 236 172", (236, 166)))      # hand on hip, fist to the sky
     if name == "rocket": return (("M90 292 Q60 300 66 316", (66, 316)), ("M180 292 Q210 300 204 316", (204, 316)))
     return POSES["up"]
 

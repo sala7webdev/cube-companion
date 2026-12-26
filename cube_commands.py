@@ -158,12 +158,14 @@ def parse(text, now=None):
     rules = [(r"اعدادات|settings", "settings", "فاتحلك الإعدادات."), (r"شكلك|شكل كيوب|لبسك|نضارت|طاقيت|غير(?:ي)? لونك|style|outfit", "style", "يلا نغيّر الاستايل!"),
              (r"كروت الذاكره|memory|ذاكره", "memory", "يلا نلعب كروت الذاكرة!"), (r"صخور|breaker|bricks", "rocks", "يلا نكسّر الصخور!"),
              (r"سباق|race|racing", "race", "يلا نسوق!"),
-             (r"اكس او|xo|tic ?tac", "xo", "يلا إكس أو!"), (r"حجر ورقه|حجر ورقة|مقص|rock paper", "rps", "حجر ورقة مقص!"), (r"خمن الرقم|خمن رقم|guess", "guess", "خمّن الرقم!"),
+             (r"اكس او|xo|tic ?tac", "xo", "يلا إكس أو!"), (r"حجر ورقه|حجر ورقة|مقص|rock paper", "rps", "حجر ورقة مقص!"), (r"دومينو|domino", "domino", "يلا دومينو!"),
              (r"ثعبان|snake", "snake", "يلا نلعب ثعبان!"), (r"امسك كيوب|whack", "whack", "امسكني لو تقدر!"), (r"العاب|العب|لعبه|نلعب|game|play", "games", "يلا نلعب شوية!"),
              (r"^(?:افتح(?:لي)?\s*)?(?:ال)?مهام(?:ي)?$|^(?:اعرض|وريني|show)\s*(?:ال)?مهام|my tasks|task list", "tasks", "دي مهامك يا {addr}.")]
     for pat, act, rep in rules:
         if re.search(pat, norm) and not any(k in norm for ks in (v[0] for v in SITES.values()) for k in ks):
             return dict(kind="app", action=act, reply=rep)
+    if re.match(r"^(?:انت\s*)?(?:يا\s*)?(?:شاطر|شاطره|برافو|عسل|حبيبي|حبيبتي|قمر|good (?:boy|job)|well done)(?:\s.{0,14})?$", norm):
+        return dict(kind="praise", reply="")
     fun = [(r"نكته|نكت |joke|هزر", "jokes", None), (r"حكمه|مثل|proverb", "proverbs", None), (r"شجعني|حمسني|motivat|encourag", "motivation", None),
            (r"مدحني|قولي حاجه حلوه|compliment", "compliments", None), (r"شكرا|thanks|thank you|متشكر", "thanks", None)]
     for pat, cat, rep in fun:

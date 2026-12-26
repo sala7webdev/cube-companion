@@ -762,3 +762,28 @@
 النوم | Sleep,sleep_poke,حد بيصحّيه,Poked while asleep,w,ززز.. خمس دقايق كمان..
 النوم | Sleep,sleep_poke,حد بيصحّيه,Poked while asleep,w,همممم.. أنا نايم.
 النوم | Sleep,sleep_poke,حد بيصحّيه,Poked while asleep,w,ززز.. مش أنا اللي أكلت الكشري..
+الإجازة | Holiday,greet_holiday,تحية يوم الإجازة,Greeting on a day off,g,صباح الإجازة يا {addr}! النهاردة مفيش شغل.. بس اشرب مية برضه.
+الإجازة | Holiday,greet_holiday,تحية يوم الإجازة,Greeting on a day off,g,إجازة! يعني الكرسي كمان واخد راحة.
+الإجازة | Holiday,greet_holiday,تحية يوم الإجازة,Greeting on a day off,g,النهاردة إجازة يا {addr}.. افتح اللابتوب ليه بس؟
+الإجازة | Holiday,greet_holiday,تحية يوم الإجازة,Greeting on a day off,g,يوم الإجازة ده محتاج شاي بمزاج ونومة حلوة.
+ردود الفعل | Reactions,feel_love,حب,Love,w,إنت أحلى {addr} في الدنيا!
+ردود الفعل | Reactions,feel_love,حب,Love,w,قلبي الإلكتروني بيدق.. تك تك تك.
+ردود الفعل | Reactions,feel_love,حب,Love,w,بحبك يا {addr}، ماتقولش لحد.
+ردود الفعل | Reactions,feel_proud,فخر,Proud,w,عاش يا وحش! أنا فخور بيك.
+ردود الفعل | Reactions,feel_proud,فخر,Proud,w,ده إنت طلعت جامد قوي!
+ردود الفعل | Reactions,feel_proud,فخر,Proud,w,هحكي لإخواتي على الإنجاز ده.
+ردود الفعل | Reactions,feel_cry,عياط,Cry,w,كده يا {addr}؟ أهون عليك؟
+ردود الفعل | Reactions,feel_cry,عياط,Cry,w,هعيّط.. خلاص عيّطت.
+ردود الفعل | Reactions,feel_cry,عياط,Cry,w,ماشي.. بس قلبي اتكسر.
+ردود الفعل | Reactions,feel_hot,حر,Hot,w,الحر نار! فين المروحة؟
+ردود الفعل | Reactions,feel_hot,حر,Hot,w,أنا دوايري هتسيح يا {addr}.
+ردود الفعل | Reactions,feel_hot,حر,Hot,w,اشرب مية يا {addr}، الجو ولعة.
+ردود الفعل | Reactions,feel_cold,برد,Cold,w,ساااااقعة! هاتلي بطانية.
+ردود الفعل | Reactions,feel_cold,برد,Cold,w,سناني بتخبط.. وأنا معنديش سنان!
+ردود الفعل | Reactions,feel_cold,برد,Cold,w,اعملّك حاجة سخنة واعمل حسابي.
+ردود الفعل | Reactions,feel_shy,كسوف,Shy,w,بس بقى.. بتكسف!
+ردود الفعل | Reactions,feel_shy,كسوف,Shy,w,ماتقولش كده قدام الناس.
+ردود الفعل | Reactions,feel_shy,كسوف,Shy,w,أنا؟ شاطر؟ إحم.. ربنا يخليك.
+ردود الفعل | Reactions,feel_bored,زهق,Bored,w,زهقت.. ماحدش بيكلمني.
+ردود الفعل | Reactions,feel_bored,زهق,Bored,w,هو أنا ديكور ولا إيه؟
+ردود الفعل | Reactions,feel_bored,زهق,Bored,w,يااااه.. ما تيجي نلعب دور دومينو.

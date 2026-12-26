@@ -15,15 +15,15 @@ def ar(n): return str(n).translate(AR)
 def clamp(v, a, b): return max(a, min(b, v))
 
 BROTHERS = {       # by default each looks exactly like Cube, only in his own color (the second one if Cube already wears the first)
-    "big":   dict(name="كيوب الكبير", size=1.0, skill=.10, run=250, colors=("sky", "mint")),
-    "small": dict(name="كيوب الصغير", size=1.0, skill=.20, run=300, colors=("peach", "lavender")),
+    "big":   dict(size=1.0, skill=.10, run=250, colors=("sky", "mint")),
+    "small": dict(size=1.0, skill=.20, run=300, colors=("peach", "lavender")),
 }
 # ready-made sports outfits, offered in the style window
 OUTFITS = {
     "captain": dict(hat="sweatband", glasses="none", clothes="stripes", antenna="star", cheeks="none", extra="coach", shoes="boots"),
     "sporty":  dict(hat="capback", glasses="goggles", clothes="bigvest", antenna="heart", cheeks="freckles", extra="bandage", shoes="sneakers"),
 }
-STYLE_KEYS = ("color", "shape", "glasses", "clothes", "hat", "antenna", "cheeks", "extra", "shoes")
+STYLE_KEYS = ("color", "shape", "glasses", "clothes", "hat", "antenna", "antstem", "antcolor", "cheeks", "extra", "shoes")
 
 def brother_style(key, cfg):
     """Cube's own look, recolored, with whatever the user changed for this brother on top."""
@@ -36,9 +36,9 @@ MAIN_SKILL, MAIN_RUN = .15, 275          # skill = chance to miss a ball
 
 # id -> (name, players, icon)
 GAMES = {
-    "pingpong":   ("بينج بونج", 2, "🏓"), "tennis": ("تنس", 2, "🎾"), "volley": ("كورة طايرة", 2, "🏐"),
+    "pingpong":   ("بينج بونج", 2, "🏓"), "tug": ("شد الحبل", 2, "🪢"), "pillow": ("خناقة المخدات", 2, "🛏"), "tennis": ("تنس", 2, "🎾"), "volley": ("كورة طايرة", 2, "🏐"),
     "basket":     ("كورة سلة", 2, "🏀"), "football": ("كورة قدم", 2, "⚽"),
-    "middle":     ("الكورة في النص", 3, "🤾"), "potato": ("البطاطا السخنة", 3, "💣"), "rope": ("نط الحبل", 3, "➰"),
+    "middle":     ("الكورة في النص", 3, "🤾"), "rope": ("نط الحبل", 3, "➰"), "chairs": ("الكراسي الموسيقية", 3, "🪑"),
 }
 
 def text(cr, s, x, y, size=13, color=(1, 1, 1), box=None):
@@ -199,7 +199,7 @@ class Match:
         if self.phase in ("point", "over"): text(cr, self.banner, self.cx, top + 56, 15, (1, .82, .25), (.07, .1, .2, .92))
     def draw_ball(self, cr, x, y):
         r, col = dict(pingpong=(6, (1, 1, 1)), tennis=(9, (.82, .95, .2)), volley=(15, (.98, .96, .9)), basket=(16, (.95, .5, .12)),
-                      football=(15, (1, 1, 1)), middle=(14, (.95, .3, .35)), potato=(14, (.15, .15, .18)), rope=(0, (0, 0, 0)))[self.gid]
+                      football=(15, (1, 1, 1)), middle=(14, (.95, .3, .35)), rope=(0, (0, 0, 0)))[self.gid]
         cr.save(); cr.translate(x, y); cr.rotate(self.spin)
         cr.arc(0, 0, r, 0, math.tau); cr.set_source_rgb(*col); cr.fill_preserve(); cr.set_source_rgb(.2, .2, .25); cr.set_line_width(2); cr.stroke()
         cr.set_line_width(1.5)
@@ -209,9 +209,6 @@ class Match:
             for k in range(5):
                 a = k * math.tau / 5; cr.arc(math.cos(a) * r * .62, math.sin(a) * r * .62, r * .2, 0, math.tau); cr.fill()
             cr.arc(0, 0, r * .28, 0, math.tau); cr.fill()
-        elif self.gid == "potato":
-            cr.set_source_rgb(.95, .6, .1); cr.set_line_width(3); cr.move_to(0, -r); cr.curve_to(6, -r - 8, 10, -r - 2, 12, -r - 10); cr.stroke()
-            cr.set_source_rgb(1, .85, .2); cr.arc(12, -r - 11, 3 + math.sin(self.spin * 3) * 1.5, 0, math.tau); cr.fill()
         cr.restore()
 
 class Net(Match):
@@ -458,52 +455,6 @@ class Middle(Match):
             a = self.p[self.seat[self.holder]]
             if a.arrived(): self.draw_ball(cr, *self.held(a))
 
-class Potato(Match):
-    """Pass the bomb round; whoever holds it when it goes off gets a strike. The first to 2 strikes loses."""
-    def half_width(self): return 210
-    def homes(self): return [self.cx - self.hw, self.cx, self.cx + self.hw] if len(self.p) == 3 else [self.cx - self.hw, self.cx + self.hw]
-    def begin(self):
-        self.phase, self.t, self.banner = "play", 0.0, ""
-        for p, x in zip(self.p, self.homes()): p.tx = x
-        self.holder = random.randrange(len(self.p)); self.fuse = random.uniform(5, 10); self.flight = None; self.hold = .7; self.boom = None
-    def play(self, dt):
-        self.fuse -= dt; a = self.p[self.holder]
-        if self.flight:
-            if self.flight.step(dt): self.holder = self.next; self.flight = None; self.hold = random.uniform(.35, .9)
-            return
-        self.flight = None
-        self.hold -= dt
-        if self.fuse <= 0:
-            self.score[self.holder] += 1; self.boom = (a.x, self.H - a.height * .6); self.phase, self.t = "point", 0.0; self.banner = "بووم! " + a.name
-            for j, p in enumerate(self.p): p.mood = "dizzy" if j == self.holder else "joy"
-        elif self.hold <= 0:
-            self.next = random.choice([i for i in range(len(self.p)) if i != self.holder]); b = self.p[self.next]; a.swing = .25
-            (x0, y0), (x1, y1) = self.held(a), self.held(b); self.thrower = self.holder
-            self.flight = Flight([(x0, y0, x1, y1, .6, 90)])
-    target = 2                                        # strikes that end the game
-    def finish(self, winner=None):
-        super().finish(min(range(len(self.p)), key=lambda i: self.score[i]))
-    def arms(self, i, p, dt):
-        if self.phase != "play": return super().arms(i, p, dt)
-        if not self.flight:
-            if i == self.holder: p.pose_arms(dt, (98, 318), (172, 318))
-            else: p.pose_arms(dt, (62, 300), (208, 300))
-        elif i == self.thrower and p.swing > 0: d = 1 if self.p[self.next].x > p.x else -1; p.pose_arms(dt, *self.aim(p, p.cube.px + d * 60, p.cube.py - p.height, 40), quick=26)
-        elif i == self.next: p.pose_arms(dt, *self.aim(p, self.flight.x, self.flight.y))
-        else: super().arms(i, p, dt)
-    def draw_front(self, cr):
-        if self.phase == "play" and not self.flight:
-            self.draw_ball(cr, *self.held(self.p[self.holder]))
-        f, self.flight = self.flight, self.flight if self.phase == "play" else None
-        super().draw_front(cr); self.flight = f
-        if self.phase == "point" and self.t < .7:
-            x, y = self.boom; r = 20 + self.t * 140
-            for k, col in ((1, (1, .5, .1)), (.6, (1, .85, .2))):
-                cr.set_source_rgba(*col, 1 - self.t / .7)
-                cr.move_to(x + r * k, y)
-                for i in range(1, 17): a_ = i * math.tau / 16; rr = r * k * (1 if i % 2 == 0 else .55); cr.line_to(x + math.cos(a_) * rr, y + math.sin(a_) * rr)
-                cr.close_path(); cr.fill()
-
 class Rope(Match):
     """Two turn the rope, one jumps until he trips; everyone gets one go. The most jumps wins."""
     def half_width(self): return 190
@@ -564,9 +515,141 @@ class Rope(Match):
         cr.set_source_rgb(.95, .35, .45); cr.set_line_width(4)
         cr.move_to(x0, y0); cr.curve_to(x0 + 70, dip + (dip - mid) * .3, x1 - 70, dip + (dip - mid) * .3, x1, y1); cr.stroke()
 
-KINDS = dict(pingpong=Net, tennis=Net, volley=Net, basket=Basket, football=Football, middle=Middle, potato=Potato, rope=Rope)
+class Tug(Match):
+    """Tug of war: pull until the other one is dragged over the line. First to 3."""
+    target = 3
+    def half_width(self): return 120
+    def begin(self):
+        self.phase, self.t, self.banner, self.pull, self.force, self.wait = "play", 0.0, "", 0.0, 0.0, 0.0
+        for p, x in zip(self.p, self.homes()): p.tx = x
+    def play(self, dt):
+        self.wait -= dt
+        if self.wait <= 0:                                    # a new heave; the clumsier one gives way a bit more often
+            self.wait = random.uniform(.35, .7); power = 80 + self.t * 9
+            self.force = random.uniform(-power, power) + (self.p[0].skill - self.p[1].skill) * 250
+        self.pull += self.force * dt
+        for p, x in zip(self.p, self.homes()): p.tx = x + self.pull
+        if abs(self.pull) > 70:
+            w = 1 if self.pull > 0 else 0; self.point(w, self.p[w].name + " شدّه!"); self.p[1 - w].mood = "dizzy"
+    def arms(self, i, p, dt):
+        if self.phase != "play": return super().arms(i, p, dt)
+        heave = 8 * math.sin(p.clock * 14)
+        if i == 0: p.pose_arms(dt, (178 + heave, 322), (232 + heave, 312), quick=30)
+        else: p.pose_arms(dt, (38 - heave, 312), (92 - heave, 322), quick=30)
+    def draw_front(self, cr):
+        super().draw_front(cr)
+        if self.phase not in ("play", "ready"): return
+        a, b = self.p; pts = [a.hand(0), a.hand(1), b.hand(0), b.hand(1)]
+        cr.save(); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        for width, col in ((7, (.35, .22, .1)), (4, (.82, .62, .32))):
+            cr.set_line_width(width); cr.set_source_rgb(*col); cr.move_to(pts[0][0] - 14, pts[0][1] + 14)
+            for q in pts: cr.line_to(*q)
+            cr.line_to(pts[3][0] + 14, pts[3][1] + 14); cr.stroke()
+        mx, my = (pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2                # the red rag that shows who is winning
+        cr.set_source_rgb(.92, .2, .25); cr.move_to(mx - 7, my); cr.line_to(mx + 7, my); cr.line_to(mx, my + 20); cr.close_path(); cr.fill()
+        cr.set_source_rgba(1, 1, 1, .8); cr.set_line_width(3); cr.move_to(self.cx, self.H); cr.line_to(self.cx, self.H - 16); cr.stroke(); cr.restore()
+
+class Pillow(Match):
+    """Pillow fight: they take turns swinging; the other one may hop out of the way. First to 4 hits."""
+    target = 4
+    def half_width(self): return 168 * self.p[0].cube.s
+    def begin(self):
+        self.turn = 1 - getattr(self, "turn", random.randrange(2)); self.phase, self.t, self.banner = "play", 0.0, ""; self.dodged = None; self.puff = None
+        for p, x in zip(self.p, self.homes()): p.tx = x
+    def play(self, dt):
+        other = self.p[1 - self.turn]
+        if self.dodged is None and self.t > .75:                 # decided once per swing
+            self.dodged = random.random() < .2 + other.skill
+            if self.dodged: other.jump(95)
+        if self.t > 1.0:
+            if other.jump_t is None:
+                self.puff = (other.x, self.H - other.height * .62); self.point(self.turn, "طاخ! " + self.p[self.turn].name); other.mood = "dizzy"
+            else:
+                self.turn = 1 - self.turn; self.t, self.dodged = 0.0, None
+    def angle(self, i):
+        """Where the pillow points: up and back to wind up, then down on the other one's head."""
+        d = 1 if i == 0 else -1
+        if self.phase == "play" and i == self.turn:
+            if self.t < .75: return -d * min(1.0, self.t / .5) * 1.0
+            return d * min(1.45, -1.0 + (self.t - .75) / .25 * 2.45)
+        if self.phase == "point" and i == self.turn and self.t < .4: return d * 1.45
+        return d * .25
+    def arms(self, i, p, dt):
+        d = 1 if i == 0 else -1; a = self.angle(i)
+        hand = (135 + d * 60 + 45 * math.sin(a), 290 - 45 * math.cos(a)); free = (135 - d * 75, 320)
+        p.pose_arms(dt, *((free, hand) if d > 0 else (hand, free)), quick=30)
+    def draw_front(self, cr):
+        super().draw_front(cr)
+        for i, p in enumerate(self.p):
+            x, y = p.hand(1 if i == 0 else 0); k = p.cube.s / .42
+            cr.save(); cr.translate(x, y); cr.rotate(self.angle(i)); cr.scale(k * .8, k * .8)
+            cr.move_to(-17, -4); cr.curve_to(-24, -20, -24, -42, -18, -56); cr.curve_to(-6, -50, 6, -50, 18, -56)
+            cr.curve_to(24, -42, 24, -20, 17, -4); cr.curve_to(6, -10, -6, -10, -17, -4); cr.close_path()
+            cr.set_source_rgb(1, .98, .93); cr.fill_preserve(); cr.set_source_rgb(.3, .36, .55); cr.set_line_width(2.5); cr.stroke()
+            cr.set_source_rgb(*((.35, .6, .95) if i == 0 else (.95, .45, .55))); cr.set_line_width(5)
+            for yy in (-40, -24): cr.move_to(-17, yy); cr.curve_to(-6, yy + 4, 6, yy + 4, 17, yy); cr.stroke()
+            cr.restore()
+        if self.phase == "point" and self.puff and self.t < 1.2:                       # feathers everywhere
+            x, y = self.puff
+            for n in range(14):
+                a = n * 2.4; r = 18 + self.t * (40 + n * 5)
+                cr.save(); cr.translate(x + math.cos(a) * r, y + math.sin(a) * r * .7 + self.t * self.t * 40); cr.rotate(a + self.t * 6); cr.scale(1, .35)
+                cr.arc(0, 0, 7, 0, math.tau); cr.set_source_rgba(1, 1, 1, 1 - self.t / 1.2); cr.fill_preserve(); cr.set_source_rgba(.5, .55, .7, 1 - self.t / 1.2); cr.set_line_width(1.5); cr.stroke(); cr.restore()
+
+class Chairs(Match):
+    """Musical chairs: they dance round, the music stops, and there is one chair too few. Two times left standing loses."""
+    target = 2
+    sit = out = None
+    def half_width(self): return 230
+    def homes(self): return [self.cx + self.hw * (2 * i / (len(self.p) - 1) - 1) for i in range(len(self.p))]
+    def seats(self): return [self.cx] if len(self.p) == 2 else [self.cx - 62, self.cx + 62]
+    def begin(self):
+        self.phase, self.t, self.banner = "play", 0.0, ""; self.music = random.uniform(3.0, 6.0); self.sit = None; self.out = None
+    def play(self, dt):
+        if self.sit is None:
+            if self.t < self.music:
+                for i, p in enumerate(self.p): p.tx = self.cx + self.hw * math.sin(self.t * 1.5 + i * math.tau / len(self.p)); p.mood = "joy"
+                return
+            self.out = random.choices(range(len(self.p)), weights=[.3 + p.skill * 2 for p in self.p])[0]
+            sitters = sorted((i for i in range(len(self.p)) if i != self.out), key=lambda i: self.p[i].x)
+            self.sit = dict(zip(sitters, self.seats())); self.stopped = self.t
+            for i, p in enumerate(self.p):
+                p.mood = None; p.tx = self.sit.get(i, self.cx + (-self.hw if p.x < self.cx else self.hw))
+        elif self.t - self.stopped > 1.3 or all(p.arrived() for p in self.p):
+            out = self.out; self.score[out] += 1; self.phase, self.t = "point", 0.0; self.banner = "من غير كرسي: " + self.p[out].name
+            for j, p in enumerate(self.p): p.mood = "dizzy" if j == out else "joy"; p.tx = self.sit.get(j, p.x)
+    def finish(self, winner=None):
+        self.sit = None; super().finish(min(range(len(self.p)), key=lambda i: self.score[i]))
+    def arms(self, i, p, dt):
+        if self.phase == "play" and self.sit is None:
+            s = 26 * math.sin(p.clock * 9 + i); return p.pose_arms(dt, (48, 260 + s), (222, 260 - s), quick=25)       # dancing
+        super().arms(i, p, dt)
+        if self.sit and i in self.sit and abs(p.x - self.sit[i]) < 4: p.cube.py = self.H - 17; p.cube.pose = "idle"; p.cube.leg = "tuck"
+    def draw_back(self, cr):
+        super().draw_back(cr)
+        for x in self.seats():
+            cr.save(); cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            for width, col in ((10, (.28, .16, .07)), (6, (.75, .5, .25))):
+                cr.set_line_width(width); cr.set_source_rgb(*col)
+                for dx in (-42, 42): cr.move_to(x + dx, self.H - 4); cr.line_to(x + dx, self.H - 116)          # legs and back posts
+                cr.stroke()
+            for top, tall in ((116, 30), (40, 13)):                                   # the back rest and the seat
+                cr.rectangle(x - 46, self.H - top, 92, tall); cr.set_source_rgb(.86, .24, .28); cr.fill_preserve()
+                cr.set_source_rgb(.28, .16, .07); cr.set_line_width(2.5); cr.stroke()
+            cr.restore()
+    def draw_front(self, cr):
+        super().draw_front(cr)
+        if self.phase == "play":
+            if self.sit is None:
+                for n in range(5):
+                    u = (self.t * .5 + n * .2) % 1
+                    text(cr, "♪" if n % 2 else "♫", self.cx - 180 + n * 90 + 12 * math.sin(u * 7), self.H - 190 - u * 80, 20, (1, .82, .25))
+            else: text(cr, "الأغنية وقفت!", self.cx, self.H - 289, 15, (1, .82, .25), (.07, .1, .2, .92))
+
+KINDS = dict(tug=Tug, pillow=Pillow, chairs=Chairs, pingpong=Net, tennis=Net, volley=Net, basket=Basket, football=Football, middle=Middle, rope=Rope)
 
 # --------------------------------------------------------------------------- the family
+FLY_HEIGHT, FLY_RAMP, FLY_CLIMB = 420, 190, 520        # how high he flies over a game, how early he takes off, how fast he climbs
 class Family:
     def __init__(self, main, make_cube, lines):
         """make_cube(size, style) -> a new Cube; `main` is the user's own Cube."""
@@ -619,7 +702,7 @@ class Family:
         players = []
         for k in keys:
             c = self.main if k == "main" else self.members[k]
-            name, skill, run = (self.lines.cube_name, MAIN_SKILL, MAIN_RUN) if k == "main" else (BROTHERS[k]["name"], BROTHERS[k]["skill"], BROTHERS[k]["run"])
+            name, skill, run = (self.lines.cube_name, MAIN_SKILL, MAIN_RUN) if k == "main" else (self.lines.bro_names[k], BROTHERS[k]["skill"], BROTHERS[k]["run"])
             self.take(c); players.append(Player(k, c, name, skill, run))
         self.match = KINDS[gid](gid, players, self.main.W, self.main.H)
         return None
@@ -653,6 +736,31 @@ class Family:
             c.quiet = self.main.quiet; c.quiet_kind = self.main.quiet_kind; c.ride_cool = float("inf"); c.update(dt)
             n = sleep.left(c); c.timers = [("sleep", n, n / c.sl["total"])] if n else []
             if c.mode == "out": del self.members[k]
+        self.fly_over(dt)
+    def fly_over(self, dt):
+        """While two play, whoever is left out flies over the court instead of walking through them."""
+        m = self.match; playing = {p.key for p in m.p} if m else set()
+        for k in ["main"] + list(self.members):
+            c = self.cube(k); air = getattr(c, "air", 0.0)
+            floor = c.mode == "roam" and c.t % (2 * (c.W + c.H)) < c.W or c.mode == "sleep" and c.sl["phase"] == "walk"
+            if not floor or k in playing:
+                if air and c.mode != "fall" and c.props and c.props[:2] == ("g", "cape"): c.props = None
+                c.air = 0.0; continue
+            want = 0.0
+            if m:
+                x0, x1 = m.cx - m.hw - 60, m.cx + m.hw + 60; outside = max(x0 - c.px, c.px - x1, 0.0)
+                want = max(0.0, min(1.0, 1 - outside / FLY_RAMP)) * FLY_HEIGHT
+            air += clamp(want - air, -FLY_CLIMB * dt, FLY_CLIMB * dt); c.air = air
+            if air < 1: continue
+            c.py = c.H - air
+            if c.mode == "roam":                                   # no stopping (or turning back) in mid-air
+                if getattr(c, "air_dir", None) is None: c.air_dir = 1 if c.dir >= 0 else -1
+                c.dir = c.air_dir; c.action = "roll"; c.action_t = max(c.action_t, .6); c.speed = max(c.speed, 150); c.near = False
+                c.ride = None; c.lift = 0.0; c.anchor = c.home_anchor; c.rot = 6.0 * c.air_dir
+                c.props = ("g", "cape", int(c.clock * 14) % 12, 0); c.pose = "up"; c.leg = "stand"; c.kind = "joy"
+        for k in ["main"] + list(self.members):
+            c = self.cube(k)
+            if getattr(c, "air", 0.0) < 1: c.air_dir = None
     def resize(self, W, H):
         self.stop()
         for c in self.members.values(): c.W, c.H = W, H; c.t = clamp(c.px, 60, W - 60)

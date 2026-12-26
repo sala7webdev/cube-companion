@@ -5,6 +5,7 @@ import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0"); gi.require_version("Rsvg", "2.0")
 gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gtk, Gdk, GLib, Rsvg, Pango, PangoCairo
+import cube_zoom as zoom
 import cairo
 import cube_art as art
 import cube_ui as ui
@@ -54,10 +55,10 @@ BORDER = {"w": (.35, .75, .9), "y": (1, .7, .15), "g": (.25, .8, .45)}
 class Board(Gtk.DrawingArea):
     COLS, ROWS = 4, 4
     def __init__(self, on_state, vs=True):
-        super().__init__(); self.set_size_request(520, 560); self.on_state = on_state; self.vs = vs
+        super().__init__(); self.on_state = on_state; self.vs = vs
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
         self.avatars = {k: Rsvg.Handle.new_from_data(art.svg(m, f, 0, p).encode()) for k, (m, f, p) in AVATARS.items()}
-        self.connect("draw", lambda w, cr: self.draw(cr)); self.connect("button-press-event", self.click); self.connect("motion-notify-event", self.hover); self.connect("leave-notify-event", lambda *_: setattr(self, "hov", -1))
+        zoom.canvas(self, 520, 560, lambda w, cr: self.draw(cr), click=self.click, motion=self.hover); self.connect("leave-notify-event", lambda *_: setattr(self, "hov", -1))
         self.hov = -1; self.t = 0.0; GLib.timeout_add(16, self.tick); self.last = time.monotonic()
         self.new_game()
     def new_game(self):
@@ -70,7 +71,7 @@ class Board(Gtk.DrawingArea):
         self.start = None; self.done = False; self.parts = []; self.win_t = 0.0
         self.on_state("new", self)
     def rects(self):
-        W, H = self.get_allocated_width(), self.get_allocated_height(); g = 14
+        W, H = self.base; g = 14
         cw = (W - g * (self.COLS + 1)) / self.COLS; ch = (H - g * (self.ROWS + 1)) / self.ROWS
         return [(g + (i % self.COLS) * (cw + g), g + (i // self.COLS) * (ch + g), cw, ch) for i in range(16)]
     def which(self, x, y):
@@ -160,7 +161,7 @@ class Board(Gtk.DrawingArea):
         self.on_state("win", self)
     def seconds(self): return 0 if self.start is None else int((self.elapsed if self.done else time.monotonic() - self.start))
     def draw(self, cr):
-        W, H = self.get_allocated_width(), self.get_allocated_height()
+        W, H = self.base
         for i, (x, y, w, h) in enumerate(self.rects()):
             c = self.cards[i]; f = c["f"]; sx = abs(math.cos(math.pi * f)); face = f > .5
             lift = (-4 if i == self.hov and not c["up"] and not c["matched"] else 0) + (math.sin(self.t * 5 + i) * 1.5 if c["matched"] else 0)
@@ -216,7 +217,7 @@ class MemoryGame(Gtk.Window):
         nb = Gtk.Button(label="لعبة جديدة"); nb.get_style_context().add_class("g-btn"); nb.connect("clicked", lambda *_: self.restart())
         self.mode_b = Gtk.Button(); self.mode_b.get_style_context().add_class("g-ghost"); self.mode_b.connect("clicked", self.toggle_mode)
         cb = Gtk.Button(label="كفاية كده"); cb.get_style_context().add_class("g-ghost"); cb.connect("clicked", lambda *_: self.close())
-        for x in (nb, self.mode_b, cb): bar.pack_start(x, False, False, 0)
+        for x in (nb, self.mode_b, zoom.button(self), cb): bar.pack_start(x, False, False, 0)
         GLib.timeout_add(150, self.refresh); self.refresh(); self.show_all(); self.on_event("game_start", None)
     def restart(self): self.board.new_game(); self.on_event("game_start", None)
     def toggle_mode(self, *_): self.board.vs = not self.board.vs; self.restart()
@@ -244,12 +245,12 @@ class MemoryGame(Gtk.Window):
             self.p_you.show(); self.p_cube.show(); self.p_you.set_text("إنت: " + ui.ar(b.score["you"])); self.p_cube.set_text((ui.CUBE + ": ") + ui.ar(b.score["cube"]))
             self.p_turn.set_text("دورك" if b.turn == "you" and not b.done else (ui.CUBE + " بيفكّر..") if not b.done else "خلصت")
             y, c = self.scores.get("vs_you", 0), self.scores.get("vs_cube", 0)
-            self.p_total.set_text("الحساب الكلي  —  إنت %s : كيوب %s" % (ui.ar(y), ui.ar(c)))
+            self.p_total.set_text("الحساب الكلي  —  إنت %s : %s %s" % (ui.ar(y), ui.CUBE, ui.ar(c)))
             self.mode_b.set_label("العب لوحدي")
         else:
             self.p_you.set_text("الحركات: " + ui.ar(b.moves)); self.p_cube.set_text("الأزواج: " + ui.ar(b.pairs) + " من ٨")
             self.p_turn.set_text("لوحدك"); best = self.scores.get("memory_best")
-            self.p_total.set_text("أحسن نتيجة: " + (ui.ar(best) + " حركة" if best else "—")); self.mode_b.set_label("العب مع كيوب")
+            self.p_total.set_text("أحسن نتيجة: " + (ui.ar(best) + " حركة" if best else "—")); self.mode_b.set_label("العب مع " + ui.CUBE)
         self.av.queue_draw(); return self.get_visible()
 
 class GamesHub(Gtk.Window):
@@ -278,9 +279,9 @@ class RocksBoard(Gtk.DrawingArea):
     W, H = 560, 640
     PW0, PH, PY = 96, 14, 584
     def __init__(self, on_state):
-        super().__init__(); self.set_size_request(self.W, self.H); self.on_state = on_state
+        super().__init__(); self.on_state = on_state
         self.add_events(Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.BUTTON_PRESS_MASK)
-        self.connect("draw", lambda w, cr: self.paint(cr)); self.connect("motion-notify-event", self.motion); self.connect("button-press-event", self.press)
+        zoom.canvas(self, self.W, self.H, lambda w, cr: self.paint(cr), motion=self.motion, click=self.press)
         self.avatars = {k: Rsvg.Handle.new_from_data(art.svg(m, f, 0, p).encode()) for k, (m, f, p) in AVATARS.items()}
         self.keys = set(); self.last = time.monotonic(); self.t = 0.0
         self.stars = [(random.uniform(0, self.W), random.uniform(0, self.H), random.uniform(.4, 1.6)) for _ in range(46)]
@@ -478,7 +479,7 @@ class RocksGame(Gtk.Window):
         bar = Gtk.Box(spacing=10); outer.pack_start(bar, False, False, 0)
         nb = Gtk.Button(label="من الأول"); nb.get_style_context().add_class("g-btn"); nb.set_can_focus(False); nb.connect("clicked", lambda *_: (self.board.new_game(), self.on_event("game_start", None)))
         cb = Gtk.Button(label="كفاية كده"); cb.get_style_context().add_class("g-ghost"); cb.set_can_focus(False); cb.connect("clicked", lambda *_: self.close())
-        bar.pack_start(nb, False, False, 0); bar.pack_start(cb, False, False, 0)
+        bar.pack_start(nb, False, False, 0); bar.pack_start(zoom.button(self), False, False, 0); bar.pack_start(cb, False, False, 0)
         self.add_events(Gdk.EventMask.KEY_PRESS_MASK | Gdk.EventMask.KEY_RELEASE_MASK)
         self.connect("key-press-event", self.key_down); self.connect("key-release-event", self.key_up); self.connect("focus-out-event", lambda *_: (self.board.state == "play") and self.board.toggle_pause())
         GLib.timeout_add(120, self.refresh); self.refresh(); self.show_all(); self.on_event("game_start", None)
@@ -514,9 +515,9 @@ class RaceBoard(Gtk.DrawingArea):
     RX0, RX1 = 60, 420
     PY = 500
     def __init__(self, on_state):
-        super().__init__(); self.set_size_request(self.W, self.H); self.on_state = on_state
+        super().__init__(); self.on_state = on_state
         self.add_events(Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.BUTTON_PRESS_MASK)
-        self.connect("draw", lambda w, cr: self.paint(cr)); self.connect("motion-notify-event", lambda w, e: setattr(self, "tx", e.x)); self.connect("button-press-event", self.press)
+        zoom.canvas(self, self.W, self.H, lambda w, cr: self.paint(cr), motion=lambda w, e: setattr(self, "tx", e.x), click=self.press)
         self.avatars = {k: Rsvg.Handle.new_from_data(art.svg(m, f, 0, p).encode()) for k, (m, f, p) in AVATARS.items()}
         self.keys = set(); self.last = time.monotonic(); self.t = 0.0
         GLib.timeout_add(16, self.tick); self.new_game()
@@ -681,7 +682,7 @@ class RaceGame(Gtk.Window):
         bar = Gtk.Box(spacing=10); outer.pack_start(bar, False, False, 0)
         nb = Gtk.Button(label="من الأول"); nb.get_style_context().add_class("g-btn"); nb.set_can_focus(False); nb.connect("clicked", lambda *_: (self.board.new_game(), self.on_event("game_start", None)))
         cb = Gtk.Button(label="كفاية كده"); cb.get_style_context().add_class("g-ghost"); cb.set_can_focus(False); cb.connect("clicked", lambda *_: self.close())
-        bar.pack_start(nb, False, False, 0); bar.pack_start(cb, False, False, 0)
+        bar.pack_start(nb, False, False, 0); bar.pack_start(zoom.button(self), False, False, 0); bar.pack_start(cb, False, False, 0)
         self.add_events(Gdk.EventMask.KEY_PRESS_MASK | Gdk.EventMask.KEY_RELEASE_MASK)
         self.connect("key-press-event", self.key_down); self.connect("key-release-event", self.key_up)
         self.connect("focus-out-event", lambda *_: (self.board.state == "play") and self.board.toggle_pause())

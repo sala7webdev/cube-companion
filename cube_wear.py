@@ -98,7 +98,21 @@ def hat(h):
         return '<ellipse cx="135" cy="118" rx="40" ry="10" fill="none" stroke="#ffd23f" stroke-width="7"/><ellipse cx="135" cy="118" rx="40" ry="10" fill="none" stroke="#fff6bf" stroke-width="2.5"/>'
     return ""
 
-def antenna(style, col):
+ANT_COLORS = dict(red="#ff5a5a", yellow="#ffd23f", green="#3ddc84", blue="#4fb8ff", pink="#ff7ac0", purple="#a98bff", white="#ffffff", black="#2b3040")
+STEMS = dict(spring="M135 136 l-10 -9 l20 -9 l-20 -9 l20 -9 l-10 -8", rod="M135 136 V90", bent="M135 136 C108 122 112 98 135 88",
+             curl="M135 136 C135 126 156 124 154 112 C152 100 122 102 122 114 C122 124 142 120 135 90")
+
+def antenna(style, col, stem="spring", color="auto"):
+    """The whole antenna: stem and top. "none" leaves the head bare."""
+    if style == "none": return ""
+    col = ANT_COLORS.get(color, col)                       # "auto" keeps the colour that shows his mood
+    line = lambda d: '<path d="%s" stroke="#8d9bad" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>' % d
+    if stem == "twin":
+        top = _top(style, col)
+        return "".join(line("M%d 138 Q%d 112 %d 90" % (135 + k * 30, 135 + k * 44, 135 + k * 48)) + '<g transform="translate(%d 0)">%s</g>' % (k * 48, top) for k in (-1, 1))
+    return line(STEMS.get(stem, STEMS["spring"])) + _top(style, col)
+
+def _top(style, col):
     s = 'stroke="#222" stroke-opacity=".25" stroke-width="2"'
     if style == "heart": return '<path d="M135 97 C108 80 113 59 127 59 C132 59 135 64 135 67 C135 64 138 59 143 59 C157 59 162 80 135 97Z" fill="%s" %s/>' % (col, s)
     if style == "star":
@@ -106,6 +120,9 @@ def antenna(style, col):
         return '<polygon points="%s" fill="%s" %s stroke-linejoin="round"/>' % (pts, col, s)
     if style == "flower": return _flower(135, 80, 8.5, col, "#fff6bf")
     if style == "bulb": return '<circle cx="135" cy="77" r="12" fill="%s" %s/><rect x="128" y="87" width="14" height="8" rx="2" fill="#9aa3b5" stroke="#222" stroke-opacity=".25" stroke-width="2"/><circle cx="131" cy="73" r="3" fill="#fff" opacity=".7"/>' % (col, s)
+    if style == "ring": return '<circle cx="135" cy="79" r="11" fill="none" stroke="%s" stroke-width="7"/>' % col
+    if style == "bolt": return '<polygon points="141,56 122,84 133,84 126,104 149,74 137,74" fill="%s" %s stroke-linejoin="round"/>' % (col, s)
+    if style == "moon": return '<path d="M142 64 C118 62 112 96 140 98 C126 90 126 72 142 64Z" fill="%s" %s stroke-linejoin="round"/>' % (col, s)
     return '<circle cx="135" cy="82" r="10" fill="%s" %s/>' % (col, s)
 
 def goggles():

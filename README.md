@@ -6,6 +6,9 @@ reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows
 - **Family:** call Cube's big and little brother and watch them play ping-pong, tennis, volleyball, basketball, football and three-player games.
 - **Styles:** Cube and his brothers each have their own look. The brothers start as Cube in other colours, and there are ready-made sports outfits.
 - **Sleep:** pick a time and he pulls a bed out of his backpack; no reminders until he wakes.
+- **Reactions:** furious, in love, proud, crying, hot, cold, shy and bored, each with its own colour and animation (the brothers keep their colours).
+- **Prayer popup:** a big popup at the time of the adhan.
+- **Dominoes:** against one, two or three of the family; with four players each takes a side of the table.
 - **Snooze countdown:** a snoozed reminder shows a small timer and stays quiet until it ends.
 
 Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland). The Windows build is experimental.

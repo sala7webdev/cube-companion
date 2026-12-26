@@ -13,9 +13,10 @@ PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "setti
 DEFAULT_ADHAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adhan", "أذان القاهرة (أول ١١ ثانية).mp3")      # the short adhan that ships with Cube
 DEFAULTS = dict(chat_on=True, chat_min=3, water_on=True, water_min=45, stand_on=True, stand_min=60,
                 eyes_on=True, eyes_min=30, nag_min=2, scale=0.42, female=False, name="يا باشا",
-                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_cheeks="none", style_extra="none", style_shoes="none", bro_big={}, bro_small={}, cube_name="كيوب", cube_female=False, menu_bg="")
+                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_antstem="spring", style_antcolor="auto", style_cheeks="none", style_extra="none", style_shoes="none", bro_big={}, bro_small={}, cube_name="Cube", bro_big_name="Cube-1", bro_small_name="Cube-2", holidays=[4, 5], holiday_quiet=False, cube_female=False, menu_bg="")
 MENU_BG_DIR = os.path.dirname(PATH)
-CUBE = "كيوب"      # Cube's own name, set from the settings at start-up
+CUBE = "Cube"      # Cube's own name, set from the settings at start-up
+BRO_NAMES = dict(big="Cube-1", small="Cube-2")
 
 def import_menu_bg(src):
     """Keep our own shrunk copy of the user's picture, so moving or deleting the original changes nothing."""
@@ -32,7 +33,10 @@ def import_menu_bg(src):
 class Settings(dict):
     def __init__(self):
         super().__init__(DEFAULTS)
-        try: self.update({k: v for k, v in json.load(open(PATH, encoding="utf-8")).items() if k in DEFAULTS})
+        try:
+            saved = json.load(open(PATH, encoding="utf-8"))
+            self.update({k: v for k, v in saved.items() if k in DEFAULTS})
+            if "bro_big_name" not in saved and saved.get("cube_name") == "كيوب": self["cube_name"] = "Cube"      # the old default name
         except Exception: pass
     def save(self):
         try:
@@ -151,6 +155,8 @@ button.home-quit:hover { background: rgba(255,107,107,.30); }
 menuitem:disabled { background: transparent; }
 menuitem:disabled label { color: #8ea3c4; font-size: 11px; font-weight: 900; letter-spacing: 1px; }
 .sec-title { font-size: 12px; font-weight: 900; color: #8fb0e8; margin-top: 4px; }
+.bro-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; padding: 10px; }
+.bro-name { font-size: 14px; font-weight: 900; color: #ffffff; }
 button.sw { min-width: 38px; min-height: 38px; border-radius: 50%; padding: 0; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); background-image: none; }
 button.sw:checked { border-color: #19c3d8; box-shadow: 0 0 0 3px rgba(25,195,216,.35); }
 button.sw-white { background: #f6f9fc; } button.sw-sky { background: #8fd3ff; } button.sw-pink { background: #ffb3cf; } button.sw-lavender { background: #c9b6ff; }
@@ -167,6 +173,8 @@ button.a-ok:hover { background: rgba(255,255,255,.18); }
 .cmd-entry { border-radius: 16px; padding: 10px 16px; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: #ffffff; font-size: 15px; font-weight: 700; min-height: 26px; }
 .cmd-entry:focus { border-color: #ffd23f; background: rgba(255,255,255,.16); }
 button.cmd-go { border-radius: 16px; padding: 10px 22px; background-image: linear-gradient(to right, #ffd23f, #ff9f43); border: none; color: #3b2a00; font-weight: 900; font-size: 15px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+button.cmd-go:disabled { background-image: none; background-color: #34415f; color: #7f8cab; box-shadow: none; }
+button.cmd-go:disabled label { color: #7f8cab; }
 button.cmd-chip { border-radius: 14px; padding: 4px 12px; background: rgba(255,255,255,.09); background-image: none; border: 1px solid rgba(255,255,255,.16); color: #c9d6f2; font-size: 12px; font-weight: 700; box-shadow: none; }
 button.cmd-chip:hover { background: rgba(255,255,255,.2); color: #fff; }
 .res-point { color: #eaf1ff; font-size: 14px; font-weight: 600; }
@@ -248,7 +256,7 @@ class Banner(Gtk.DrawingArea):
         def txt(s_, size, y, alpha=1.0, bold=True):
             lay = PangoCairo.create_layout(cr); lay.set_font_description(Pango.FontDescription("Noto Sans Arabic %s %d" % ("Bold" if bold else "", size)))
             lay.set_text(s_, -1); tw, th = lay.get_pixel_size(); cr.set_source_rgba(1, 1, 1, alpha); cr.move_to(w - 24 - tw, y); PangoCairo.show_layout(cr, lay)
-        txt("إعدادات كيوب", 25, 34); txt("اظبطني على مزاجك " + (self.cfg["name"] if self.cfg else "يا باشا"), 12, 84, .85, False); txt("كل تغيير بيتحفظ لوحده ✓", 10, 112, .55, False)
+        txt("إعدادات " + CUBE, 25, 34); txt("اظبطني على مزاجك " + (self.cfg["name"] if self.cfg else "يا باشا"), 12, 84, .85, False); txt("كل تغيير بيتحفظ لوحده ✓", 10, 112, .55, False)
 
 def card(title, sub=None, glyph=None, color="cyan"):
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); box.get_style_context().add_class("card"); box.get_style_context().add_class("card-" + color)
@@ -265,7 +273,7 @@ def card(title, sub=None, glyph=None, color="cyan"):
 class SettingsWindow(Gtk.Window):
     def __init__(self, cfg, on_change, on_preview=None, on_style=None):
         install_css()
-        super().__init__(title="إعدادات كيوب"); self.cfg, self.on_change, self.on_preview = cfg, on_change, on_preview
+        super().__init__(title="إعدادات " + CUBE); self.cfg, self.on_change, self.on_preview = cfg, on_change, on_preview
         self.set_default_size(520, 720); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
         self.get_style_context().add_class("cube-win")
         self._save_id = 0; self.widgets = {}
@@ -372,11 +380,11 @@ class SettingsWindow(Gtk.Window):
         b1 = Gtk.Button(label="اختار صورة من جهازك"); b1.get_style_context().add_class("chip"); b1.connect("clicked", pick_bg); row.pack_start(b1, True, True, 0)
         b2 = Gtk.Button(label="الخلفية الأصلية"); b2.get_style_context().add_class("ghost"); b2.connect("clicked", lambda *_: (self.set("menu_bg", ""), bg_state())); row.pack_start(b2, False, False, 0)
         c.pack_start(row, False, False, 0); bg_state(); c.pack_start(bg_msg, False, False, 0)
-        c = card("كيوب نفسه", "غيّر اسمي وأنا ولد ولا بنت.", "☺", "yellow"); body.pack_start(c, False, False, 0)
+        c = card("اسمي", "غيّر اسمي وأنا ولد ولا بنت.", "☺", "yellow"); body.pack_start(c, False, False, 0)
         row = Gtk.Box(spacing=10); l = Gtk.Label(label="اسمي"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
-        en = Gtk.Entry(); en.set_text(cfg["cube_name"]); en.set_max_length(14); en.connect("changed", lambda w: self.set("cube_name", w.get_text().strip() or "كيوب")); row.pack_start(en, True, True, 0); c.pack_start(row, False, False, 0)
+        en = Gtk.Entry(); en.set_text(cfg["cube_name"]); en.set_max_length(14); en.connect("changed", lambda w: self.set("cube_name", w.get_text().strip() or "Cube")); row.pack_start(en, True, True, 0); c.pack_start(row, False, False, 0)
         nf = Gtk.FlowBox(); nf.set_selection_mode(Gtk.SelectionMode.NONE); nf.set_max_children_per_line(5); nf.set_column_spacing(6); nf.set_row_spacing(6); c.pack_start(nf, False, False, 0)
-        for nm in ("كيوب", "كيوبة", "لولو", "بيبو", "ميمي", "زيزو", "فوفو", "نونو", "توتو", "سوسو"):
+        for nm in ("Cube", "كيوب", "كيوبة", "لولو", "بيبو", "ميمي", "زيزو", "فوفو", "نونو", "توتو", "سوسو"):
             nb_ = Gtk.Button(label=nm); nb_.get_style_context().add_class("chip"); nb_.get_style_context().add_class("chip-s"); nb_.connect("clicked", lambda _w, n=nm: en.set_text(n)); nf.add(nb_)
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="أنا"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         g1 = Gtk.RadioButton.new_with_label(None, "ولد"); g2 = Gtk.RadioButton.new_with_label_from_widget(g1, "بنت")
@@ -384,17 +392,29 @@ class SettingsWindow(Gtk.Window):
         (g2 if cfg["cube_female"] else g1).set_active(True)
         def gender(w):
             self.set("cube_female", w.get_active())
-            if w.get_active() and cfg["cube_name"] == "كيوب": en.set_text("كيوبة")
-            elif not w.get_active() and cfg["cube_name"] == "كيوبة": en.set_text("كيوب")
+            if w.get_active() and cfg["cube_name"] in ("Cube", "كيوب"): en.set_text("كيوبة")
+            elif not w.get_active() and cfg["cube_name"] == "كيوبة": en.set_text("Cube")
         g2.connect("toggled", gender); c.pack_start(row, False, False, 0)
-        h_ = Gtk.Label(label="الجنس بيغيّر طريقة كلامي عن نفسي (جاهزة، فخورة..). واللبس تختاره من «شكل كيوب»."); h_.set_xalign(0); h_.set_line_wrap(True); h_.get_style_context().add_class("card-sub"); c.pack_start(h_, False, False, 0)
+        h_ = Gtk.Label(label="الجنس بيغيّر طريقة كلامي عن نفسي (جاهزة، فخورة..). واللبس تختاره من «شكلي وشكل إخواتي»."); h_.set_xalign(0); h_.set_line_wrap(True); h_.get_style_context().add_class("card-sub"); c.pack_start(h_, False, False, 0)
+        c = card("أسامي إخواتي", "سمّيهم زي ما تحب.", "☻", "cyan"); body.pack_start(c, False, False, 0)
+        for key, label, default in (("bro_big_name", "الكبير", "Cube-1"), ("bro_small_name", "الصغير", "Cube-2")):
+            row = Gtk.Box(spacing=10); l = Gtk.Label(label=label); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
+            e_ = Gtk.Entry(); e_.set_text(cfg[key]); e_.set_max_length(14); e_.connect("changed", lambda w, k=key, d=default: self.set(k, w.get_text().strip() or d))
+            row.pack_start(e_, True, True, 0); c.pack_start(row, False, False, 0)
         if on_style:
             c = card("شكلي وشكل إخواتي", "إخواتي بيطلعوا زيي بلون مختلف، وغيّر أي واحد فينا براحتك.", "✦", "pink"); body.pack_start(c, False, False, 0)
             row = Gtk.Box(spacing=8); row.set_homogeneous(True)
-            for key, nm in (("main", cfg["cube_name"]), ("big", "أخويا الكبير"), ("small", "أخويا الصغير")):
+            for key, nm in (("main", cfg["cube_name"]), ("big", cfg["bro_big_name"]), ("small", cfg["bro_small_name"])):
                 b = Gtk.Button(label=nm); b.get_style_context().add_class("chip"); b.connect("clicked", lambda _w, k=key: on_style(k)); row.pack_start(b, True, True, 0)
             c.pack_start(row, False, False, 0)
-        c = card("اختصار الكيبورد", "دوس الاختصار من أي مكان وتفتحلك شباك «اطلب من كيوب».", "⌨", "green"); body.pack_start(c, False, False, 0)
+        c = card("إجازتي", "في أيام الإجازة مهام الروتين مش بتتضاف.", "☼", "green"); body.pack_start(c, False, False, 0)
+        week = Gtk.FlowBox(); week.set_selection_mode(Gtk.SelectionMode.NONE); week.set_max_children_per_line(4); week.set_column_spacing(6); week.set_row_spacing(6); c.pack_start(week, False, False, 0)
+        def day_toggled(w, d):
+            days = set(cfg["holidays"]); (days.add if w.get_active() else days.discard)(d); self.set("holidays", sorted(days))
+        for d, nm in ((5, "السبت"), (6, "الأحد"), (0, "الاتنين"), (1, "التلات"), (2, "الأربع"), (3, "الخميس"), (4, "الجمعة")):
+            b = Gtk.ToggleButton(label=nm); b.get_style_context().add_class("chip"); b.get_style_context().add_class("chip-s"); b.set_active(d in cfg["holidays"]); b.connect("toggled", day_toggled, d); week.add(b)
+        self.switch_row(c, "ريّحني من «قوم» و«ريّح عينك» في الإجازة", "holiday_quiet")
+        c = card("اختصار الكيبورد", "دوس الاختصار من أي مكان وتفتحلك شباك «اطلب من %s»." % CUBE, "⌨", "green"); body.pack_start(c, False, False, 0)
         import cube_shortcut as sc_
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="الاختصار"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         self.sc_btn = Gtk.Button(label=sc_.nice(cfg["shortcut"])); self.sc_btn.get_style_context().add_class("chip"); row.pack_start(self.sc_btn, True, True, 0)
@@ -473,8 +493,11 @@ def fmt_due(ts):
     h = d.hour % 12 or 12
     return "%s %s:%s %s" % (day, ar(h), ar("%02d" % d.minute), "ص" if d.hour < 12 else "م")
 TASKS_PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "tasks.json")
+ROUTINE_PATH = os.path.join(os.path.dirname(PATH), "routine.json")
 class Tasks:
     def __init__(self):
+        try: self.routine = json.load(open(ROUTINE_PATH, encoding="utf-8"))
+        except Exception: self.routine = dict(last="", items=[])
         try: self.items = json.load(open(TASKS_PATH, encoding="utf-8"))
         except Exception: self.items = []
     def save(self):
@@ -483,6 +506,44 @@ class Tasks:
             json.dump(self.items, open(TASKS_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         except Exception as e: print("could not save tasks:", e)
     def open_count(self): return sum(1 for t in self.items if not t["done"])
+    # -- the daily routine: saved once, added to the tasks every working day
+    def save_routine(self):
+        try:
+            os.makedirs(os.path.dirname(ROUTINE_PATH), exist_ok=True)
+            json.dump(self.routine, open(ROUTINE_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        except Exception as e: print("could not save the routine:", e)
+    def add_routine(self, text, at=None, holidays=(), item=None, now=None):
+        """at = 'HH:MM' or None. `item` = an existing task that becomes today's copy."""
+        now = now or datetime.datetime.now()
+        r = dict(id="r%d" % int(time.time() * 1000), text=text, at=at, in_holidays=False); self.routine["items"].append(r)
+        if item is not None: item["routine"] = r["id"]; item["day"] = now.date().isoformat()
+        elif now.weekday() not in holidays: self.items.append(self.routine_copy(r, now))
+        self.save_routine(); self.save()
+        return r
+    def remove_routine(self, rid):
+        self.routine["items"] = [r for r in self.routine["items"] if r["id"] != rid]
+        self.items[:] = [t for t in self.items if t.get("routine") != rid or t["done"]]
+        for t in self.items:
+            if t.get("routine") == rid: del t["routine"]
+        self.save_routine(); self.save()
+    def routine_copy(self, r, now):
+        item = dict(text=r["text"], done=False, routine=r["id"], day=now.date().isoformat())
+        if r["at"]:
+            h, m = map(int, r["at"].split(":")); due = now.replace(hour=h, minute=m, second=0, microsecond=0)
+            item["due"] = due.timestamp()
+            if (now - due).total_seconds() > 3600: item["notified"] = True      # long past: show it late, don't raise the alarm
+        return item
+    def roll(self, holidays, now=None):
+        """Once a day: yesterday's routine copies go, today's arrive (not on holidays). True when the day changed."""
+        now = now or datetime.datetime.now(); today = now.date().isoformat()
+        if self.routine.get("last") == today: return False
+        self.routine["last"] = today
+        self.items[:] = [t for t in self.items if not t.get("routine") or t.get("day") == today]
+        have = {t.get("routine") for t in self.items}
+        for r in self.routine["items"]:
+            if r["id"] not in have and (now.weekday() not in holidays or r.get("in_holidays")): self.items.append(self.routine_copy(r, now))
+        self.save_routine(); self.save()
+        return True
 
 class TimePicker(Gtk.Box):
     """Pick the time with big numbers and arrows (hour 1-12, minutes in steps of 5, scroll wheel works too)."""
@@ -572,9 +633,10 @@ class TaskEditWindow(Gtk.Window):
         self.destroy(); self.on_save(self.item, old != new)
 
 class TaskWindow(Gtk.Window):
-    def __init__(self, tasks, on_event):
+    open_only = False      # remembered while Cube is running
+    def __init__(self, tasks, on_event, holidays=(4, 5)):
         install_css()
-        super().__init__(title="مهامي"); self.tasks, self.on_event = tasks, on_event
+        super().__init__(title="مهامي"); self.tasks, self.on_event = tasks, on_event; self.holidays = holidays
         self.set_default_size(520, 680); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
         self.get_style_context().add_class("cube-win")
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); self.add(outer)
@@ -582,6 +644,12 @@ class TaskWindow(Gtk.Window):
         hd.get_style_context().add_class("task-head")
         self.heading = Gtk.Label(); self.heading.set_xalign(0); self.heading.get_style_context().add_class("card-title")
         self.bar = Gtk.ProgressBar(); hd.pack_start(self.heading, False, False, 0); hd.pack_start(self.bar, False, False, 0)
+        fr = Gtk.Box(spacing=8); hd.pack_start(fr, False, False, 0)
+        every = Gtk.RadioButton.new_with_label(None, "الكل"); left = Gtk.RadioButton.new_with_label_from_widget(every, "اللي لسه ماخلصش")
+        for r in (every, left): r.set_mode(False); r.get_style_context().add_class("chip"); r.get_style_context().add_class("chip-s"); fr.pack_start(r, False, False, 0)
+        left.set_active(TaskWindow.open_only); self.filter_btns = (every, left)
+        def pick(w):
+            TaskWindow.open_only = w.get_active(); self.render()
         outer.pack_start(hd, False, False, 0)
         sc = Gtk.ScrolledWindow(); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); outer.pack_start(sc, True, True, 0)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); self.box.set_border_width(14); sc.add(self.box)
@@ -601,16 +669,24 @@ class TaskWindow(Gtk.Window):
             on = self.due_sw.get_active(); self.tp.set_enabled(on); d1.set_sensitive(on); self.tomorrow.set_sensitive(on)
         self.due_sw.connect("notify::active", en); en(None)
         top = Gtk.Box(spacing=8); [top.pack_start(x, False, False, 0) for x in (self.due_sw, l)]
+        self.daily_sw = Gtk.Switch(); self.daily_sw.set_valign(Gtk.Align.CENTER)
+        dl_ = Gtk.Label(label="كل يوم (روتين)"); dl_.get_style_context().add_class("row-label")
+        top.pack_end(dl_, False, False, 0); top.pack_end(self.daily_sw, False, False, 0)
         day = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); day.set_valign(Gtk.Align.CENTER); day.pack_start(d1, False, False, 0); day.pack_start(self.tomorrow, False, False, 0)
         tl = Gtk.Box(spacing=12); tl.pack_start(self.tp, False, False, 0); tl.pack_start(day, False, False, 0)
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); v.pack_start(top, False, False, 0); v.pack_start(tl, False, False, 0)
         dr.pack_start(v, True, True, 0)
         outer.pack_start(dr, False, False, 0); outer.reorder_child(dr, 2)
+        left.connect("toggled", pick)
         self.render(); self.show_all(); self.entry.grab_focus()
     def add_task(self, *_):
         t = self.entry.get_text().strip()
         if not t: return
         item = dict(text=t, done=False)
+        if self.daily_sw.get_active():
+            at = "%02d:%02d" % (self.tp.hour12 % 12 + (12 if self.tp.is_pm else 0), self.tp.minute) if self.due_sw.get_active() else None
+            self.tasks.add_routine(t, at, self.holidays); self.entry.set_text(""); self.daily_sw.set_active(False); self.render(); self.on_event("added", t)
+            return
         if self.due_sw.get_active():
             h = self.tp.hour12 % 12 + (12 if self.tp.is_pm else 0)
             day = datetime.date.today() + datetime.timedelta(days=1 if self.tomorrow.get_active() else 0)
@@ -628,6 +704,7 @@ class TaskWindow(Gtk.Window):
         self.tasks.save(); self.render(); self.on_event("edited", item["text"])
     def delete_task(self, item):
         self.tasks.items.remove(item); self.tasks.save(); self.render()
+        if not item["done"]: self.on_event("deleted", item["text"])
     def render(self):
         for ch in self.box.get_children(): self.box.remove(ch)
         items = sorted(self.tasks.items, key=lambda t: (t["done"], t.get("due", 1e18)))
@@ -636,6 +713,10 @@ class TaskWindow(Gtk.Window):
         self.bar.set_fraction(d / n if n else 0)
         if not n:
             l = Gtk.Label(label="مفيش مهام.. يا بخت اللي ماعندوش شغل!"); l.get_style_context().add_class("empty"); l.set_margin_top(60); self.box.pack_start(l, False, False, 0)
+        if self.open_only:
+            items = [t for t in items if not t["done"]]
+            if n and not items:
+                l = Gtk.Label(label="خلّصت كل اللي وراك.. عاش!"); l.get_style_context().add_class("empty"); l.set_margin_top(60); self.box.pack_start(l, False, False, 0)
         for it in items:
             row = Gtk.Box(spacing=10); row.get_style_context().add_class("task-row")
             cb = Gtk.CheckButton(); cb.set_active(it["done"]); cb.connect("toggled", lambda w, i=it: self.toggle(i, w))
@@ -647,15 +728,57 @@ class TaskWindow(Gtk.Window):
                 dl.set_valign(Gtk.Align.CENTER)
             else: dl = None
             ed = Gtk.Button(label="✎"); ed.get_style_context().add_class("edit"); ed.connect("clicked", lambda w, i=it: self.edit_task(i))
+            rp = Gtk.Button(label="↻"); rp.get_style_context().add_class("edit")
+            if it.get("routine"): rp.set_sensitive(False); rp.set_tooltip_text("في الروتين اليومي")
+            else: rp.set_tooltip_text("ضيفها للروتين اليومي"); rp.connect("clicked", lambda w, i=it: self.make_routine(i))
             x = Gtk.Button(label="✖"); x.get_style_context().add_class("del"); x.connect("clicked", lambda w, i=it: self.delete_task(i))
             row.pack_start(cb, False, False, 0); row.pack_start(l, True, True, 0)
             if dl: row.pack_start(dl, False, False, 0)
-            row.pack_start(ed, False, False, 0); row.pack_start(x, False, False, 0)
+            row.pack_start(rp, False, False, 0); row.pack_start(ed, False, False, 0); row.pack_start(x, False, False, 0)
+            self.box.pack_start(row, False, False, 0)
+        if self.tasks.routine["items"]:
+            h = Gtk.Label(label="↻ الروتين اليومي (بيتضاف لوحده كل يوم شغل)"); h.set_xalign(0); h.get_style_context().add_class("card-title"); h.set_margin_top(14); self.box.pack_start(h, False, False, 0)
+        for r in self.tasks.routine["items"]:
+            row = Gtk.Box(spacing=10); row.get_style_context().add_class("task-row")
+            l = Gtk.Label(label=r["text"]); l.set_xalign(0); l.set_line_wrap(True); l.get_style_context().add_class("task-text"); row.pack_start(l, True, True, 0)
+            if r["at"]:
+                h_, m_ = map(int, r["at"].split(":")); tl_ = Gtk.Label(label=ar("%d:%02d " % (h_ % 12 or 12, m_)) + ("م" if h_ >= 12 else "ص")); tl_.get_style_context().add_class("due-chip"); tl_.set_valign(Gtk.Align.CENTER); row.pack_start(tl_, False, False, 0)
+            hb = Gtk.ToggleButton(label="حتى في الإجازة"); hb.get_style_context().add_class("chip"); hb.get_style_context().add_class("chip-s"); hb.set_active(r.get("in_holidays", False))
+            hb.connect("toggled", lambda w, r_=r: (r_.__setitem__("in_holidays", w.get_active()), self.tasks.save_routine())); row.pack_start(hb, False, False, 0)
+            x = Gtk.Button(label="✖"); x.get_style_context().add_class("del"); x.set_tooltip_text("شيلها من الروتين"); x.connect("clicked", lambda w, r_=r: (self.tasks.remove_routine(r_["id"]), self.render())); row.pack_start(x, False, False, 0)
             self.box.pack_start(row, False, False, 0)
         self.box.show_all()
+    def make_routine(self, it):
+        at = datetime.datetime.fromtimestamp(it["due"]).strftime("%H:%M") if it.get("due") else None
+        self.tasks.add_routine(it["text"], at, self.holidays, item=it); self.render()
 
 
 # ------------------------------------------------------------------ the big home popup (left click)
+# --------------------------------------------------------------------------- menus: above Cube's screen layer, at the top, movable
+OVERLAY = None        # the transparent window Cube and the games are drawn on (set by the app)
+TOP = 0               # top of the screen Cube is on
+MOVED = {}            # where the user dragged each kind of menu, kept until Cube is closed
+
+def keep_over_cube(win):
+    """A window that belongs to another is always stacked above it, so the score can never cover the menu."""
+    if OVERLAY: win.set_transient_for(OVERLAY)
+
+def movable(win):
+    """Drag the window from any empty part of it (buttons and boxes still work as usual)."""
+    kind = type(win).__name__; win.was_dragged = False
+    def press(w, e):
+        if e.button != 1 or e.type != Gdk.EventType.BUTTON_PRESS: return False
+        w.was_dragged = True; w.begin_move_drag(e.button, int(e.x_root), int(e.y_root), e.time); return True
+    def moved(w, e):
+        if w.was_dragged: MOVED[kind] = w.get_position()
+        return False
+    win.add_events(Gdk.EventMask.BUTTON_PRESS_MASK); win.connect("button-press-event", press); win.connect("configure-event", moved)
+
+def place(win, cx):
+    """Where the user last left it, else centred at the top of the screen."""
+    w, h = win.get_size()
+    win.move(*MOVED.get(type(win).__name__, (int(cx - w / 2), int(TOP + 16))))
+
 class HomePopup(Gtk.Window):
     def __init__(self, items, info, center):
         install_css()
@@ -721,9 +844,10 @@ class HomePopup(Gtk.Window):
             q = Gtk.Button(label=quit_it[2]); q.get_style_context().add_class("home-quit"); q.set_halign(Gtk.Align.CENTER)
             q.connect("clicked", lambda *_: self.act(quit_it[3])); root.pack_start(q, False, False, 0)
         self.show_all()
-        w, h = self.get_size(); self.move(int(self.cx - w / 2), int(self.cy - h / 2))
+        keep_over_cube(self); movable(self); place(self, self.cx)
         GLib.timeout_add(40, self.tick)
-        GLib.timeout_add(500, lambda: (self.connect("focus-out-event", lambda *_: (self.close(), False)[1]), False)[1])
+        # clicking elsewhere closes it, unless the user has moved it: then it stays until closed
+        GLib.timeout_add(500, lambda: (self.connect("focus-out-event", lambda *_: (self.was_dragged or self.close(), False)[1]), False)[1])
         self.present()
         if hasattr(self, "entry"): self.entry.grab_focus()
     def act(self, fn):
@@ -796,14 +920,16 @@ OPTIONS = {
                           ("cape", "كاب سوبر"), ("tie", "كرافتة"), ("bow", "فيونكة"), ("scarf", "وشاح"), ("vest", "جاكيت"), ("jersey", "تيشيرت"), ("stripes", "فانلة الكابتن"), ("bigvest", "فانلة سلة واسعة")]),
     "hat": ("الطاقية والراس", [("none", "من غير"), ("bow", "فيونكة"), ("crown", "تاج"), ("flowers", "ورد"), ("catears", "ودان قطة"), ("bunny", "ودان أرنب"), ("beanie", "بيريه صوف"),
                                ("halo", "هالة"), ("grad", "تخرّج"), ("cap", "كاب"), ("party", "حفلة"), ("fez", "طربوش"), ("sweatband", "عصابة راس"), ("capback", "كاب بالمقلوب")]),
-    "antenna": ("راس الأنتينا", [("ball", "كورة"), ("heart", "قلب"), ("star", "نجمة"), ("flower", "وردة"), ("bulb", "لمبة")]),
+    "antenna": ("راس الأنتينا", [("none", "من غير أنتينا"), ("ball", "كورة"), ("heart", "قلب"), ("star", "نجمة"), ("flower", "وردة"), ("bulb", "لمبة"), ("ring", "حلقة"), ("bolt", "برق"), ("moon", "هلال")]),
+    "antstem": ("شكل الأنتينا", [("spring", "سوستة"), ("rod", "عصاية"), ("bent", "معووجة"), ("curl", "ملفوفة"), ("twin", "أنتينتين")]),
+    "antcolor": ("لون الأنتينا", [("auto", "على حسب مزاجه"), ("red", "أحمر"), ("yellow", "أصفر"), ("green", "أخضر"), ("blue", "أزرق"), ("pink", "وردي"), ("purple", "بنفسجي"), ("white", "أبيض"), ("black", "أسود")]),
     "cheeks": ("الخدود", [("none", "من غير"), ("blush", "إحمرار"), ("hearts", "قلوب"), ("freckles", "نمش"), ("sparkle", "لمعة")]),
     "extra": ("إكسسوار", [("none", "من غير"), ("headphones", "سماعات"), ("wings", "أجنحة"), ("pearls", "عقد لؤلؤ"), ("scarfmini", "كوفية صغيرة"), ("coach", "شنب وصفّارة"), ("bandage", "لزقة جروح")]),
     "shoes": ("الجزمة", [("none", "من غير"), ("boots", "جزمة كورة"), ("sneakers", "كوتشي")]),
 }
 class StyleWindow(Gtk.Window):
     def __init__(self, cfg, on_change, who="main"):
-        install_css(); super().__init__(title="شكل كيوب"); self.cfg, self.on_change = cfg, on_change; self.who = who; self._loading = True
+        install_css(); super().__init__(title="شكل " + CUBE); self.cfg, self.on_change = cfg, on_change; self.who = who; self._loading = True
         self.set_default_size(720, 560); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER); self.get_style_context().add_class("cube-win")
         self._save_id = 0; self.t = 0.0
         root = Gtk.Box(spacing=0); self.add(root)
@@ -811,9 +937,9 @@ class StyleWindow(Gtk.Window):
         self.prev = Gtk.DrawingArea(); self.prev.set_size_request(260, -1); self.prev.connect("draw", self.draw_preview); root.pack_start(self.prev, False, False, 0)
         sc = Gtk.ScrolledWindow(); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); root.pack_start(sc, True, True, 0)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14); body.set_border_width(16); sc.add(body)
-        glyphs = {"color": ("◐", "pink"), "shape": ("▣", "blue"), "glasses": ("◎", "yellow"), "clothes": ("❖", "green"), "hat": ("▲", "cyan"), "antenna": ("●", "pink"), "cheeks": ("☺", "yellow"), "extra": ("✧", "blue"), "shoes": ("▬", "green")}
+        glyphs = {"color": ("◐", "pink"), "shape": ("▣", "blue"), "glasses": ("◎", "yellow"), "clothes": ("❖", "green"), "hat": ("▲", "cyan"), "antenna": ("●", "pink"), "antstem": ("⌇", "blue"), "antcolor": ("◐", "green"), "cheeks": ("☺", "yellow"), "extra": ("✧", "blue"), "shoes": ("▬", "green")}
         self.radios = {}
-        wc = card("مين هتلبّسه؟", "إخواته بيطلعوا زي كيوب بلون مختلف، وتقدر تغيّر كل واحد لوحده.", "☺", "cyan"); body.pack_start(wc, False, False, 0)
+        wc = card("مين هتلبّسه؟", "إخواته بيطلعوا زيه بلون مختلف، وتقدر تغيّر كل واحد لوحده.", "☺", "cyan"); body.pack_start(wc, False, False, 0)
         wr = Gtk.Box(spacing=8); wr.set_homogeneous(True); wc.pack_start(wr, False, False, 0)
         self.who_btns = {}; lead = None
         for key in ("main", "big", "small"):
@@ -840,7 +966,7 @@ class StyleWindow(Gtk.Window):
         rs = self.reset_btn = Gtk.Button(label="رجّعني زي الأول"); rs.get_style_context().add_class("ghost"); rs.connect("clicked", self.reset)
         bar.pack_start(ok, False, False, 0); bar.pack_start(rs, False, False, 0); body.pack_start(bar, False, False, 0)
         self.connect("delete-event", lambda *_: (self.flush(), False)[1]); GLib.timeout_add(40, self.tick); self.show_all(); self.show_who(who)
-    def who_name(self, key): return CUBE if key == "main" else family.BROTHERS[key]["name"].replace("كيوب", CUBE)
+    def who_name(self, key): return CUBE if key == "main" else BRO_NAMES[key]
     def look(self):
         if self.who == "main": return {k: self.cfg["style_" + k] for k in family.STYLE_KEYS}
         return family.brother_style(self.who, self.cfg)
@@ -856,7 +982,7 @@ class StyleWindow(Gtk.Window):
         self.prev.queue_draw(); return True
     def apply_preset(self, p):
         now = self.look()
-        full = dict(color="white" if self.who == "main" else now["color"], shape=now["shape"], glasses="none", clothes="none", hat="none", antenna="ball", cheeks="none", extra="none", shoes="none"); full.update(p)
+        full = dict(color="white" if self.who == "main" else now["color"], shape=now["shape"], glasses="none", clothes="none", hat="none", antenna="ball", antstem="spring", antcolor="auto", cheeks="none", extra="none", shoes="none"); full.update(p)
         for k, v in full.items():
             if (k, v) in self.radios: self.radios[(k, v)].set_active(True)
     def pick(self, k, v):
@@ -952,10 +1078,53 @@ class TaskAlarm(Gtk.Window):
             cr.move_to(0, 0); PangoCairo.layout_path(cr, lay); cr.set_source_rgba(.1, .08, .15, alpha); cr.set_line_width(7); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke_preserve(); cr.set_source_rgba(1, .85, .25, alpha); cr.fill(); cr.restore()
 
 
+class PrayerAlarm(TaskAlarm):
+    """The adhan: the same big popup as a task, but Cube is calm and himself, waving under a crescent."""
+    def __init__(self, name, line, when, center, on_done, on_ok):
+        install_css(); Gtk.Window.__init__(self, type=Gtk.WindowType.TOPLEVEL)
+        self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.set_resizable(False); self.set_app_paintable(True)
+        vis = self.get_screen().get_rgba_visual()
+        if vis: self.set_visual(vis)
+        self.cx, self.cy = center; self.t = 0.0; self.closing = False
+        self.connect("draw", self.on_draw); self.connect("key-press-event", lambda w, e: (self.leave(on_ok), True)[1] if e.keyval == Gdk.KEY_Escape else False)
+        root = self.root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); self.add(root)
+        self.stage = Gtk.DrawingArea(); self.stage.set_size_request(620, self.TOP); self.stage.connect("draw", self.draw_stage); root.pack_start(self.stage, False, False, 0)
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); card.get_style_context().add_class("alarm-card"); root.pack_start(card, False, False, 0)
+        pill = Gtk.Label(label="ميعاد الصلاة"); pill.get_style_context().add_class("alarm-pill"); pill.set_halign(Gtk.Align.CENTER); card.pack_start(pill, False, False, 0)
+        for cls, text in (("alarm-name", "أذان " + name), ("alarm-time", when), ("alarm-line", line)):
+            lb = Gtk.Label(label=text); lb.get_style_context().add_class(cls); lb.set_line_wrap(True); lb.set_justify(Gtk.Justification.CENTER); lb.set_max_width_chars(34); card.pack_start(lb, False, False, 2)
+        bar = Gtk.Box(spacing=12); bar.set_halign(Gtk.Align.CENTER); card.pack_start(bar, False, False, 6)
+        for cls, txt, fn in (("a-done", "صلّيت ✓", on_done), ("a-ok", "تمام", on_ok)):
+            b = Gtk.Button(label=txt); b.get_style_context().add_class(cls); b.connect("clicked", lambda _w, f=fn: self.leave(f)); bar.pack_start(b, False, False, 0)
+        self.show_all(); w, h = self.get_size(); self.move(int(self.cx - w / 2), int(self.cy - h / 2 + 40))
+        GLib.timeout_add(33, self.tick); self.present()
+    def tick(self):
+        if self.closing or not self.get_mapped(): return not self.closing
+        self.t += .033; self.stage.queue_draw(); return True
+    def draw_stage(self, w, cr):
+        W = w.get_allocated_width(); t = self.t
+        blink = (t % 3.5) > 3.35
+        h = Rsvg.Handle.new_from_data(art.svg("w", "blink" if blink else "happy", 0, "wave" if int(t * 2) % 2 == 0 else "wave2").encode())
+        rect = Rsvg.Rectangle(); rect.x = rect.y = 0; rect.width = art.VBW; rect.height = art.VBH
+        cx, base, s = W / 2, self.TOP + 6 - abs(math.sin(t * 1.6)) * 5, .62
+        cr.save(); cr.translate(cx, base); cr.scale(s, s); cr.translate(-art.AX, -art.AY); h.render_document(cr, rect); cr.restore()
+        def moon(dx, dy, r):
+            cr.push_group(); cr.arc(dx, dy, r, 0, math.tau); cr.set_source_rgb(1, .82, .25); cr.fill()
+            cr.set_operator(cairo.OPERATOR_CLEAR); cr.arc(dx + r * .45, dy - r * .25, r * .82, 0, math.tau); cr.fill()
+            cr.pop_group_to_source(); cr.paint()
+        moon(cx + 150, 78, 34)
+        for i, (dx, dy, r) in enumerate(((-165, 66, 9), (-118, 132, 6), (196, 130, 7), (112, 34, 5))):
+            a = .55 + .45 * math.sin(t * 2 + i * 1.7); x, y = cx + dx, dy
+            for k in range(10):
+                an = k * math.pi / 5 - math.pi / 2; rr = r * (1 if k % 2 == 0 else .45)
+                (cr.move_to if k == 0 else cr.line_to)(x + math.cos(an) * rr, y + math.sin(an) * rr)
+            cr.close_path(); cr.set_source_rgba(1, .82, .25, a); cr.fill()
+
+
 # ------------------------------------------------------------------ a small window just for typing requests
 EXAMPLES = ["ماتش المنتخب امتى؟", "دور على أحسن مطعم كشري", "ضيف مهمة أراجع الكود الساعة ٥ م", "ذكرني أشرب مية بعد ٢٠ دقيقة", "قولي نكتة", "العب كروت الذاكرة"]
 class CommandWindow(Gtk.Window):
-    def __init__(self, center, on_command):
+    def __init__(self, center, on_command, name=None):
         install_css(); super().__init__(type=Gtk.WindowType.TOPLEVEL)
         self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.set_resizable(False); self.set_app_paintable(True)
         vis = self.get_screen().get_rgba_visual()
@@ -963,7 +1132,7 @@ class CommandWindow(Gtk.Window):
         self.on_command = on_command; self.cx, self.cy = center
         self.connect("draw", self.on_draw); self.connect("key-press-event", lambda w, e: (self.close(), True)[1] if e.keyval == Gdk.KEY_Escape else False)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); box.set_border_width(24); self.add(box)
-        top = Gtk.Box(); t = Gtk.Label(label="اطلب من " + CUBE); t.set_xalign(0); t.get_style_context().add_class("home-title"); top.pack_start(t, True, True, 0)
+        top = Gtk.Box(); t = Gtk.Label(label="اطلب من " + (name or CUBE)); t.set_xalign(0); t.get_style_context().add_class("home-title"); top.pack_start(t, True, True, 0)
         x = Gtk.Button(label="✖"); x.get_style_context().add_class("home-x"); x.connect("clicked", lambda *_: self.close()); top.pack_start(x, False, False, 0); box.pack_start(top, False, False, 0)
         s = Gtk.Label(label="اكتب اللي عايزه بالمصري أو بالإنجليزي: يفتح مواقع، يدوّر، يضيف مهام، يلعب معاك.."); s.set_xalign(0); s.get_style_context().add_class("home-sub"); s.set_line_wrap(True); box.pack_start(s, False, False, 0)
         row = Gtk.Box(spacing=8); self.entry = Gtk.Entry(); self.entry.get_style_context().add_class("cmd-entry"); self.entry.set_size_request(560, -1); self.entry.set_placeholder_text("اكتب طلبك هنا واضغط Enter..")
@@ -1009,7 +1178,7 @@ class ResearchWindow(Gtk.Window):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); card.set_border_width(12); card.get_style_context().add_class("cmd-chip")
         t = Gtk.Label(label="أول نتيجة من جوجل" if card else "ملخّص جوجل (AI Overview)"); t.set_xalign(0); t.get_style_context().add_class("sec-title"); card.pack_start(t, False, False, 0)
         l = Gtk.Label(label=text); l.set_xalign(0); l.set_line_wrap(True); l.set_max_width_chars(60); l.set_selectable(True); l.get_style_context().add_class("res-point"); card.pack_start(l, False, False, 0)
-        n = Gtk.Label(label="ده كلام جوجل مش كلام كيوب.. راجعه قبل ما تعتمد عليه."); n.set_xalign(0); n.get_style_context().add_class("home-sub"); card.pack_start(n, False, False, 0)
+        n = Gtk.Label(label="ده كلام جوجل مش كلامي.. راجعه قبل ما تعتمد عليه."); n.set_xalign(0); n.get_style_context().add_class("home-sub"); card.pack_start(n, False, False, 0)
         self.box.pack_start(card, False, False, 0); self.box.reorder_child(card, 2); card.show_all(); self.resize(1, 1); GLib.idle_add(lambda: (self.place(), False)[1])
     def fill(self, res):
         if res.get("error") or not res["items"]:
@@ -1050,8 +1219,9 @@ class PopWindow(Gtk.Window):
         if sub:
             s = Gtk.Label(label=sub); s.set_xalign(0); s.set_line_wrap(True); s.get_style_context().add_class("home-sub"); self.box.pack_start(s, False, False, 0)
         self.close_on_blur = close_on_blur
+        keep_over_cube(self); movable(self)
     def finish(self):
-        self.show_all(); w, h = self.get_size(); self.move(int(self.cx - w / 2), int(self.cy - h / 2)); self.present()
+        self.show_all(); place(self, self.cx); self.present()
     def on_draw(self, w, cr):
         W, H = self.get_allocated_width(), self.get_allocated_height(); r = 26
         cr.set_operator(cairo.OPERATOR_SOURCE); cr.set_source_rgba(0, 0, 0, 0); cr.paint(); cr.set_operator(cairo.OPERATOR_OVER)
@@ -1083,9 +1253,17 @@ class PrayerWindow(PopWindow):
         n = Gtk.Label(label=data["next_text"]); n.set_xalign(0); n.get_style_context().add_class("next-task"); self.box.pack_start(n, False, False, 0)
         self.finish()
 
+class RenameWindow(PopWindow):
+    def __init__(self, center, current, on_done):
+        super().__init__(center, "اسمه الجديد", "اكتب الاسم واضغط Enter.", close_on_blur=False)
+        row = Gtk.Box(spacing=8); e = Gtk.Entry(); e.set_text(current); e.set_max_length(14); e.get_style_context().add_class("cmd-entry"); e.set_size_request(300, -1)
+        def ok(*_): text = e.get_text().strip(); self.destroy(); on_done(text)
+        b = Gtk.Button(label="تمام"); b.get_style_context().add_class("cmd-go"); b.connect("clicked", ok); e.connect("activate", ok)
+        row.pack_start(e, True, True, 0); row.pack_start(b, False, False, 0); self.box.pack_start(row, False, False, 0); self.finish(); e.grab_focus()
+
 class SleepWindow(PopWindow):
     """Who sleeps (Cube or a brother) and for how long; or wake a sleeper."""
-    def __init__(self, center, who, on_sleep, on_wake):
+    def __init__(self, center, who, on_sleep, on_wake, first=None):
         """who: [(key, name, minutes of sleep left or 0), ...]"""
         super().__init__(center, "نوم " + CUBE, "هيطلّع سريره من الشنطة وينام. طول ما %s نايم مفيش تذكيرات ولا أذان، ولو كانوا بيلعبوا الصاحيين يكمّلوا." % CUBE)
         def done(fn, *a): self.destroy(); GLib.idle_add(lambda: (fn(*a), False)[1])
@@ -1095,7 +1273,7 @@ class SleepWindow(PopWindow):
             if left: self.box.pack_start(button("صحّي %s (باقي %s د)" % (name, ar(left)), lambda k=key: done(on_wake, k)), False, False, 0)
         pick = Gtk.ComboBoxText(); pick.connect("scroll-event", pass_scroll)
         for key, name, left in who: pick.append(key, "ينيّم: " + name)
-        pick.set_active(0)
+        if not (first and pick.set_active_id(first)): pick.set_active(0)
         if len(who) > 1: self.box.pack_start(pick, False, False, 0)
         fl = Gtk.FlowBox(); fl.set_selection_mode(Gtk.SelectionMode.NONE); fl.set_column_spacing(8); fl.set_row_spacing(8); fl.set_max_children_per_line(3); fl.set_size_request(400, -1); self.box.pack_start(fl, False, False, 0)
         for mins, label in ((10, "١٠ دقايق"), (20, "٢٠ دقيقة"), (30, "نص ساعة"), (60, "ساعة"), (120, "ساعتين"), (240, "٤ ساعات")):
@@ -1105,6 +1283,18 @@ class SleepWindow(PopWindow):
         l = Gtk.Label(label="دقيقة"); l.get_style_context().add_class("home-sub"); row.pack_start(l, False, False, 0)
         row.pack_end(button("نام", lambda: (sp.update(), done(on_sleep, sp.get_value_as_int(), pick.get_active_id()))), False, False, 0)
         self.box.pack_start(row, False, False, 0); self.finish()
+
+def cube_picture(style, height=132):
+    """A small still picture of a cube wearing this style."""
+    saved = dict(art.STYLE), art.HEAD["w"]
+    art.STYLE.update(style); art.HEAD["w"] = art.COLORS.get(art.STYLE["color"], art.COLORS["white"])
+    try: svg = art.svg("w", "happy", 0, "wave")
+    finally: art.STYLE.update(saved[0]); art.HEAD["w"] = saved[1]
+    w = int(height * 234 / 352); surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, height); cr = cairo.Context(surf)
+    k = height / 352; cr.scale(k, k); cr.translate(art.VBX - 18, art.VBY - 40)
+    r = Rsvg.Rectangle(); r.x = r.y = 0; r.width = art.VBW; r.height = art.VBH
+    Rsvg.Handle.new_from_data(svg.encode()).render_document(cr, r)
+    return Gtk.Image.new_from_surface(surf)
 
 class FamilyWindow(PopWindow):
     """Call the big and little brother, and start a game between them."""
@@ -1126,7 +1316,18 @@ class FamilyWindow(PopWindow):
             if what[0] == "call": return sorted(set(here) | set(what[1:]))
             if what[0] == "home": return [k for k in here if len(what) > 1 and k != what[1]]
             return here
-        row(*[button(("روّح " if k in here else "نادي ") + names[k], (lambda k=k: again("home", k) if k in here else again("call", k))) for k in ("big", "small")])
+        cards = []; self.pictures = {}; self.buttons = {}
+        for k in ("big", "small"):
+            shown = k in here
+            card_ = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); card_.get_style_context().add_class("bro-card")
+            pic = self.pictures[k] = cube_picture(data["styles"][k]); pic.set_opacity(1.0 if shown else .5); card_.pack_start(pic, False, False, 0)
+            nm = Gtk.Label(label=names[k]); nm.get_style_context().add_class("bro-name"); card_.pack_start(nm, False, False, 0)
+            pair = Gtk.Box(spacing=6); pair.set_homogeneous(True)
+            self.buttons[("call", k)] = button("نادي", lambda k=k: again("call", k), on=not shown)
+            self.buttons[("home", k)] = button("خبّيه", lambda k=k: again("home", k), on=shown)
+            for what in ("call", "home"): pair.pack_start(self.buttons[(what, k)], True, True, 0)
+            card_.pack_start(pair, False, False, 0); cards.append(card_)
+        row(*cards)
         row(button("نادي الاتنين", lambda: again("call", "big", "small"), on=len(here) < 2), button("روّحهم كلهم", lambda: again("home"), on=bool(here)))
         heading("واحد ضد واحد")
         cast = ["main"] + [k for k in ("big", "small") if k in here]
@@ -1136,11 +1337,15 @@ class FamilyWindow(PopWindow):
         if pairs: pick.set_active(0); self.box.pack_start(pick, False, False, 0)
         two = [(g, v) for g, v in data["games"].items() if v[1] == 2]; three = [(g, v) for g, v in data["games"].items() if v[1] == 3]
         def play2(g): again("play", g, pick.get_active_id().split(","))
-        for chunk in (two[:3], two[3:]):
-            row(*[button(v[2] + " " + v[0], lambda g=g: play2(g), on=bool(pairs)) for g, v in chunk])
-        heading("التلاتة مع بعض")
-        row(*[button(v[2] + " " + v[0], lambda g=g: again("play", g, ["big", "main", "small"]), on=len(here) == 2) for g, v in three])
+        for chunk in [two[i:i + 4] if len(two) - i == 4 else two[i:i + 3] for i in (0, 3)]:
+            made = [button(v[2] + " " + v[0], lambda g=g: play2(g), on=bool(pairs)) for g, v in chunk]
+            self.buttons.update({("play", g): b for (g, v), b in zip(chunk, made)}); row(*made)
+        heading("التلاتة مع بعض" if len(here) == 2 else "التلاتة مع بعض (نادي الاتنين الأول)")
+        for chunk in (three[:2], three[2:]):
+            made = [button(v[2] + " " + v[0], lambda g=g: again("play", g, ["big", "main", "small"]), on=len(here) == 2) for g, v in chunk]
+            self.buttons.update({("play", g): b for (g, v), b in zip(chunk, made)}); row(*made)
         if data["playing"]: row(button("وقّف اللعب", lambda: again("stop")))
+        dm = button("⚅ دومينو: العب إنت معاهم", lambda: (self.destroy(), act("domino"))); self.buttons["domino"] = dm; self.box.pack_start(dm, False, False, 0)
         row(button("غيّر شكل إخواته", lambda: (act("style"), self.destroy())))
         self.box.set_size_request(440, -1); self.finish()
 

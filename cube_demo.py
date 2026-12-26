@@ -22,10 +22,12 @@ import cairo
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cube_art as art
+import cube_feel as feels
 import cube_props as P
 import cube_ui as ui
 import cube_games as games
 import cube_games2 as games2
+import cube_domino as domino
 import cube_commands as commands
 import cube_family as family
 import cube_sleep as sleep
@@ -52,7 +54,8 @@ class Lines:
         self.cats = {c["id"]: c["lines"] for c in data["categories"]}
         self.pools = data["meta"]["addressPools"]
         self.female, self.name, self.last = female, name, {}
-        self.cube_name, self.cube_female = "كيوب", False
+        self.cube_name, self.cube_female = "Cube", False
+        self.bro_names = dict(big="Cube-1", small="Cube-2")
     mute = None          # words Cube must not bring up while a reminder about them is snoozed
     @property
     def pool(self): return self.pools["female" if self.female else "male"]
@@ -114,6 +117,7 @@ class Sprites:
         if k == "g": return P.gadget(p[1], p[2], p[3])
         if k == "bat": return P.bat(p[1])
         if k == "arm": return family.tool_svg(p)
+        if k == "feel": return feels.extras(p[1], p[2])
         return ""
     def get(self, mood, kind, dx, pose, props=None, leg=None):
         key = (mood, kind, dx, pose, props, leg)
@@ -124,12 +128,15 @@ class Sprites:
             elif props and props[0] == "ride": L, R = P.ride_arms(props[1], props[2])
             elif props and props[0] == "g": L, R = P.gadget_arms(props[1])
             elif props and props[0] == "bat": L, R = P.bat_arms(props[1])
+            elif props and props[0] == "feel": L, R = feels.arms(props[1], props[2])
             elif props and props[0] == "arm": L, R = family.arm_path(0, props[1], props[2]), family.arm_path(1, props[3], props[4])
             if len(self.cache) > 1500: self.cache.clear()              # arms in play make many poses
-            saved = dict(art.STYLE), art.HEAD["w"]
-            if self.style: art.STYLE.update(self.style); art.HEAD["w"] = art.COLORS.get(art.STYLE["color"], art.COLORS["white"])
+            saved = dict(art.STYLE), art.HEAD["w"], art.HEAD[mood], art.ANT[mood]
+            if self.style:
+                art.STYLE.update(self.style); art.HEAD["w"] = art.COLORS.get(art.STYLE["color"], art.COLORS["white"])
+                if mood in feels.NAMES: art.HEAD[mood], art.ANT[mood] = art.HEAD["w"], art.ANT["w"]     # a brother reacts in his own colour
             try: svg = art.svg(mood, kind, dx, pose, self.props_svg(props), L, R, leg)
-            finally: art.STYLE.update(saved[0]); art.HEAD["w"] = saved[1]
+            finally: art.STYLE.update(saved[0]); art.HEAD[mood], art.ANT[mood] = saved[2], saved[3]; art.HEAD["w"] = saved[1]
             h = self.cache[key] = Rsvg.Handle.new_from_data(svg.encode())
         return h
 
@@ -174,6 +181,7 @@ class Cube:
         self.suspended = False; self.quiet = False; self.quiet_kind = "sleepy"; self.rain = None; self.near = False; self.allow_color = False; self.sway = 0.0; self.next_chat = 1e9; self.chat_every = 0
         self.particles = []
         self.bubble = None
+        self.emotion = None; self.leave_at = None
         self.clock = 0.0; self._le = -1
     # ----- helpers
     def set_chat(self, secs):
@@ -191,6 +199,30 @@ class Cube:
             sp = random.uniform(40, 110)
             self.particles.append(dict(k=kind, x=x, y=y, vx=math.cos(ang) * sp, vy=(math.sin(ang) * sp * (.5 if kind == "dust" else 1)) - (30 if kind == "dust" else 0), life=0.6, age=0))
     def react(self, secs, **kw): self.override = (self.clock + secs, kw)
+    def feel(self, name, secs=6.0, say=True):
+        """One of the extra reactions (cube_feel). Not while asleep, busy or in a game; while cross he only cries."""
+        if self.mode not in ("roam", "remind", "pop", "land") or self.quiet or self.armed or self.suspended: return False
+        if self.grudge and name != "cry": return False
+        self.emotion = (name, self.clock + secs); self.override = None; self.ride = None; self.lift = 0.0
+        if self.action != "jump": self.action, self.action_t = "idle", max(self.action_t, secs)
+        if say: self.say(self.lines.pick("feel_" + name), min(secs, 6.0), mood="w")
+        return True
+    def show_emotion(self):
+        """Lays the reaction over whatever he would look like: colour, face, arms, legs and extras."""
+        if self.emotion and (self.clock > self.emotion[1] or self.mode in ("sleep", "drag", "fall", "play")): self.emotion = None
+        name = self.emotion[0] if self.emotion else None
+        if not name and self.grudge >= 3 and not self.quiet: name = "rage"                        # ignored for too long
+        if name and self.mode in ("roam", "remind", "land") and not self.ride:
+            self.mood = self.kind = self.kind_draw = name
+            if self.props is None or self.props[0] == "feel":
+                if name != "rage" or self.pose not in ("walkA", "walkB"):                          # the bat keeps the slot
+                    f = int(self.clock * (9 if name in ("cold", "rage") else 6)) % feels.FRAMES
+                    self.props = ("feel", name, f); self.pose = "idle"; self.leg = feels.legs(name, f); self.eye = 0
+                    if name == "cold": self.px += math.sin(self.clock * 40) * 1.6
+                else: self.props = None
+        else:
+            if self.props and self.props[0] == "feel": self.props = None
+            if self.mood in feels.NAMES: self.mood = "w"
     # ----- state starters
     def start_roam(self):
         self.mode = "roam"; self.props = None; self.choose()
@@ -254,8 +286,13 @@ class Cube:
         if self.blink <= 0: self.blink_on = 0.13; self.blink = random.uniform(2.5, 5.5)
         if self.blink_on > 0: self.blink_on -= dt
         if self.ride and self.mode != "roam": self.ride = None; self.lift = 0.0; self.props = None
+        if self.props and self.props[0] == "feel": self.props = None
+        if self.leave_at is not None and c >= self.leave_at:                           # he cried, now off he goes
+            self.leave_at = None; self.emotion = None
+            if self.mode == "roam": self.mode = "pop"; self.pop_dir = -1; self.pop_t = 0
         getattr(self, "u_" + self.mode)(dt)
         self.finish_look()
+        self.show_emotion()
 
     def u_sleep(self, dt):
         if sleep.update(self, dt):
@@ -361,7 +398,8 @@ class Cube:
         self.scale = 1.0
         self.sway += (self.sway_target - self.sway) * min(1, 8 * dt)
         self.rot = clamp(self.sway, -28, 28); self.sx = self.sy = 1.0
-        self.anchor = art.ANT_PX
+        look = self.sprites.style or art.STYLE          # he hangs by the antenna ball, or by the top of his head without one
+        self.anchor = art.ANT_PX if look.get("antenna") != "none" and look.get("antstem") != "twin" else (art.ANT_PX[0], 140 - art.VBY)
         self.pose = "up"; self.kind = "scared"      # holding him: expression changes, color does not
         self.leg = "dangleA" if math.sin(self.clock * 7 + self.sway * .08) > 0 else "dangleB"      # feet dangle and swing
     def u_fall(self, dt):
@@ -394,7 +432,7 @@ class Cube:
             if f["vx"] * side < 0: f["vx"] = -f["vx"] * .4; f["dir"] = side                   # soft bounce off the side
             f["x"] += (edge - f["x"]) * min(1, 10 * dt)
             f["x"] = clamp(f["x"], 0, self.W)
-        tilt = {"glider": f["vx"] * .12, "cape": 62 * f["dir"], "rocket": 0}.get(g, 0)
+        tilt = {"glider": f["vx"] * .12, "cape": 7 * f["dir"], "rocket": 0}.get(g, 0)
         if g == "plain": tilt = math.sin(f["t"] * 9) * 18                                  # flailing
         self.rot += (tilt - self.rot) * min(1, 6 * dt) + (math.sin(f["t"] * 5) * 1.2 if g not in ("plain", "glider") else 0)
         self.sx, self.sy = 1, (1 + clamp(f["vy"] / 6000, 0, .15) if g == "plain" else 1)
@@ -413,7 +451,8 @@ class Cube:
         if g == "spring": f["comp"] = max(0, f.get("comp", 0) - 5 * dt)
         if g == "plain": self.leg = "flailA" if int(f["t"] * 8) % 2 == 0 else "flailB"
         elif g == "spring": self.leg = "crouch" if f.get("comp", 0) > .3 else "jump"
-        elif g in ("rocket", "cape", "glider", "wings"): self.leg = "tuck"
+        elif g == "cape": self.leg = "stand"
+        elif g in ("rocket", "glider", "wings"): self.leg = "tuck"
         else: self.leg = "dangleA" if int(f["t"] * 2.5) % 2 == 0 else "dangleB"     # hanging from the parachute / umbrella / balloons...
         floor = self.H
         if f["y"] >= floor:
@@ -559,7 +598,8 @@ class Cube:
         b = self.bubble
         if "t0" not in b: b["t0"] = self.clock
         age = self.clock - b["t0"]
-        m = b["mood"] if (b["mood"] in ("w", "y", "g") and self.allow_color) else "w"
+        m = "y" if b["mood"] == "rage" else b["mood"]
+        m = m if (m in ("w", "y", "g") and self.allow_color) else "w"
         lay = PangoCairo.create_layout(cr)
         lay.set_font_description(Pango.FontDescription("Noto Sans Arabic Bold 14"))
         lay.set_text(b["text"], -1)
@@ -593,27 +633,26 @@ class Cube:
         bob = math.sin(self.clock * 3.2) * 2.5
         tilt = math.sin(self.clock * 1.7) * 1.8 + (2.0 if m == "y" else 0)
         shake = math.sin(self.clock * 38) * 1.6 if (m == "y" and b["until"] is None) else 0
-        tx = clamp(cx, bx + 30, bx + bw - 30); ty = by + bh if above else by
+        tx = clamp(cx, bx + 36, bx + bw - 36); ty = by + bh if above else by
         def rr(x, y, w, h, r):
             cr.new_sub_path(); cr.arc(x + w - r, y + r, r, -math.pi / 2, 0); cr.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
             cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi); cr.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); cr.close_path()
         def body():
-            rr(bx, by, bw, bh, 20)
-            # curly tail
-            d = 1 if above else -1
-            cr.new_sub_path(); cr.move_to(tx - 14, ty - d * 2); cr.curve_to(tx - 6, ty + d * 10, tx + 2, ty + d * 16, tx + 6, ty + d * 24)
-            cr.curve_to(tx + 8, ty + d * 12, tx + 12, ty + d * 6, tx + 16, ty - d * 2); cr.close_path()
+            # one single outline, the curly tail included, so no seam has to be painted over
+            r, d = 20, 1 if above else -1
+            cr.new_sub_path(); cr.arc(bx + r, by + r, r, math.pi, 1.5 * math.pi)
+            if not above:
+                cr.line_to(tx - 14, by); cr.curve_to(tx - 6, by - 10, tx + 2, by - 16, tx + 6, by - 24); cr.curve_to(tx + 8, by - 12, tx + 12, by - 6, tx + 16, by)
+            cr.arc(bx + bw - r, by + r, r, -math.pi / 2, 0); cr.arc(bx + bw - r, by + bh - r, r, 0, math.pi / 2)
+            if above:
+                cr.line_to(tx + 16, ty); cr.curve_to(tx + 12, ty + 6 * d, tx + 8, ty + 12 * d, tx + 6, ty + 24 * d); cr.curve_to(tx + 2, ty + 16 * d, tx - 6, ty + 10 * d, tx - 14, ty)
+            cr.arc(bx + r, by + bh - r, r, math.pi / 2, math.pi); cr.close_path()
         cr.save()
         pivot_y = (by + bh + 24) if above else (by - 24)
         cr.identity_matrix(); cr.translate(tx + shake, pivot_y + bob); cr.scale(k, k); cr.rotate(math.radians(tilt)); cr.translate(-tx, -pivot_y)
         # offset hard shadow, cartoon style
         cr.save(); cr.translate(4, 5); body(); cr.set_source_rgba(0, 0, 0, .22); cr.fill(); cr.restore()
         body(); cr.set_source_rgb(*fill); cr.fill_preserve(); cr.set_source_rgb(*edge); cr.set_line_width(3.5); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.stroke()
-        # erase the seam between balloon and tail
-        cr.set_source_rgb(*fill); 
-        if above: cr.rectangle(tx - 12, by + bh - 4, 26, 6)
-        else: cr.rectangle(tx - 12, by - 2, 26, 6)
-        cr.fill()
         # decorations: little sparkles on the corner, hearts/stars/steam by mood
         def star(x, y, r, col):
             cr.set_source_rgb(*col); cr.move_to(x, y - r)
@@ -663,6 +702,9 @@ YES_LABEL = {"pray": "أيوه، صلّيت", "water": "أيوه، شربت", "s
 LATER_LABEL = "فكّرني كمان ٥ دقايق"
 TIMER_LABEL = {"sleep": "نوم", "pray": "صلاة", "water": "مية", "stand": "قوم", "eyes": "عينك", "task": "مهمة"}
 TASK_PHRASE = {"pray": "تصلّي{ي}", "water": "تشرب{ي} مية", "stand": "تقوم{ي} تتحرك{ي}", "eyes": "تريّح{ي} عين{ك|كي}", "task": "تخلّص{ي} المهمة"}
+def on_holiday(cfg): return datetime.date.today().weekday() in cfg.get("holidays", ())
+
+HOT, COLD, BORED_AFTER = 35, 12, 25 * 60        # degrees, degrees, seconds without a click
 class Brain:
     """Scheduler: reminders with escalation, acknowledgement and stats. Pure logic, no GTK."""
     def __init__(self, cube, lines, cfg, fast=1.0, enabled=True):
@@ -680,7 +722,8 @@ class Brain:
         now = self.cube.clock if hasattr(self, "cube") else 0
         for k in ('water', 'stand', 'eyes'):
             ev = self.cfg[k + "_min"] * 60 / self.fast
-            if self.cfg[k + "_on"] and not self.off:
+            resting = k != "water" and self.cfg.get("holiday_quiet") and on_holiday(self.cfg)      # a day off: no desk nagging
+            if self.cfg[k + "_on"] and not self.off and not resting:
                 if k not in self.due or abs(ev - self.every.get(k, -1)) > 1e-6: self.due[k] = now + ev
             else: self.due.pop(k, None)
             self.every[k] = ev
@@ -865,7 +908,9 @@ class Brain:
         else: c.bubble = None
         c.burst(c.px, c.py - 120 * c.s, "spark", 7)
         c.react(3.5, mood="g", kind="joy", pose="up")
+        prompt = a["kind"] == "water" and not self.snoozes.get("water") and not quiet
         self.finish(a, acked=True)
+        if prompt and not c.grudge: c.feel("love", say=False)
         if c.grudge and not quiet: c.override = None; self.grumble("still_missing")      # one done, others still waiting
         return True
     def finish(self, a, acked, later=False):
@@ -936,7 +981,8 @@ class World:
         c, cfg = self.cube, self.cfg
         art.set_style(cfg); c.sprites.cache.clear()
         c.s = cfg["scale"]; self.lines.female = bool(cfg["female"]); self.lines.name = cfg["name"]
-        self.lines.cube_name = cfg["cube_name"] or "كيوب"; self.lines.cube_female = bool(cfg["cube_female"]); ui.CUBE = self.lines.cube_name
+        self.lines.bro_names = dict(big=cfg["bro_big_name"], small=cfg["bro_small_name"]); ui.BRO_NAMES = self.lines.bro_names
+        self.lines.cube_name = cfg["cube_name"] or "Cube"; self.lines.cube_female = bool(cfg["cube_female"]); ui.CUBE = self.lines.cube_name
         c.set_chat(cfg["chat_min"] * 60 if cfg["chat_on"] else 0)
         self.brain.sync()
         if getattr(self, "family", None):
@@ -945,8 +991,22 @@ class World:
                 m.s = c.s * family.BROTHERS[k]["size"]; m.sprites.style = family.brother_style(k, cfg); m.sprites.cache.clear()
     def greeting(self):
         h = int(time.strftime("%H")); L = self.lines
+        if on_holiday(self.cfg): return L.pick("greet_holiday")
         cat = "greet_morning" if 5 <= h < 12 else "greet_afternoon" if h < 17 else "greet_evening" if h < 21 else "greet_late"
         return L.pick(cat) if random.random() < .6 else L.pick("startup")
+    def touched(self): self.last_touch = self.cube.clock
+    def moods(self, temp=None):
+        """Reactions nobody asks for: the weather gets to them, and being left alone bores them."""
+        now = self.cube.clock
+        if now < getattr(self, "next_mood", 60) or self.brain.in_meeting() or self.brain.in_focus() or self.brain.active: return
+        free = [c for c in [self.cube] + list(self.family.members.values()) if c.mode == "roam" and not c.bubble and not c.emotion and not c.ride]
+        if not free: return
+        weather = None if temp is None else "hot" if temp >= HOT else "cold" if temp <= COLD else None
+        lonely = now - getattr(self, "last_touch", 0) >= BORED_AFTER
+        name = weather if weather and now >= getattr(self, "next_weather", 0) else "bored" if lonely else None
+        if name and random.choice(free).feel(name, 10.0):
+            self.next_mood = now + 8 * 60
+            if name == weather: self.next_weather = now + 20 * 60
     def update(self, dt):
         self.family.update_match(dt, self.busy()); self.cube.update(dt); self.brain.tick(); self.family.update(dt)
     def render(self, cr): self.family.draw_back(cr); self.cube.draw(cr); self.family.draw_front(cr)
@@ -956,12 +1016,15 @@ class World:
         c = self.cube; self.brain.stats["pokes"] += 1; sound.stop()        # a click also stops a playing adhan
         if c.mode == "sleep": c.say(self.lines.pick("sleep_poke"), 2.5, mood="w"); return
         had = c.bubble is not None; c.bubble = None
+        self.pokes = [t for t in getattr(self, "pokes", []) if c.clock - t < 8] + [c.clock]
+        if c.leave_at is not None: c.leave_at = None; c.emotion = None                     # you changed your mind: he stays
         a = self.brain.active
         if a and a.get("waiting"):
             if self.brain.grudge()[0]: self.brain.show(a)      # angry: only the button counts
             else: self.brain.ack(quiet=True)
             return
         if not a and c.grudge and c.mode == "roam": self.brain.grumble(); return
+        if len(self.pokes) >= 3 and not a and c.feel("love"): self.pokes = []; return
         if c.mode in ("roam", "remind") and not had:       # nothing to close: just a happy little hop
             c.react(1.2, kind="joy", pose="up")
             c.action, c.action_t = "jump", 1; c.jump_u = 0.0; c.jump_h = 60; c.speed = 0
@@ -986,7 +1049,9 @@ class World:
         if self.brain.active: self.brain.active["waiting"] = False
     def hide(self):
         c = self.cube
-        if c.mode in ("roam",): c.mode = "pop"; c.pop_dir = -1; c.pop_t = 0
+        if c.mode in ("roam",) and c.leave_at is None:
+            if c.feel("cry", 3.0): c.leave_at = c.clock + 3.0
+            else: c.mode = "pop"; c.pop_dir = -1; c.pop_t = 0
 
 # --------------------------------------------------------------------------- the GTK shell
 class App:
@@ -1004,6 +1069,7 @@ class App:
         self.weather = wx.Weather(); self.prayed = set(); self.was_rain = False; self.was_meeting = False; self.was_focus = False; self.focus_total = 0; self.focus_win = None
         self.settings_win = None; self.hub = None; self.mem = None; self.task_win = None; self.tasks = ui.Tasks(); self.world.brain.tasks = self.tasks; self.alarm = None; self.world.brain.alarm_cb = self.show_task_alarm; self.world.brain.alarm_busy = lambda: self.alarm is not None; self.world.brain.save_tasks = self.tasks.save
         self.win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL); w = self.win
+        ui.OVERLAY = w; ui.TOP = wa.y
         w.set_title("Cube"); w.set_decorated(False); w.set_keep_above(True); w.set_skip_taskbar_hint(True); w.set_skip_pager_hint(True)
         w.set_accept_focus(False); w.set_focus_on_map(False); w.set_app_paintable(True); w.set_resizable(False); w.stick()
         w.set_default_size(self.W, self.H)
@@ -1020,6 +1086,7 @@ class App:
     def use_monitor(self, wa):
         """Cube lives on one screen at a time: move the overlay (and his world) to this one."""
         self.wa = wa; self.W, self.H = wa.width, wa.height
+        ui.TOP = wa.y; ui.MOVED.clear()
         self.world.resize(self.W, self.H)
         self.win.set_size_request(self.W, self.H); self.win.resize(self.W, self.H); self.win.move(wa.x, wa.y)
         self.last_shape = None; self.prev_dirty = None; self.win.queue_draw()
@@ -1041,11 +1108,11 @@ class App:
         found = [d.get_monitor(i).get_workarea() for i in range(d.get_n_monitors())]
         same = [w for w in found if (w.x, w.y) == (self.wa.x, self.wa.y)]
         self.use_monitor(same[0] if same else (d.get_primary_monitor() or d.get_monitor(0)).get_workarea())
-    def open_sleep(self):
+    def open_sleep(self, first=None):
         if getattr(self, "sleep_win", None): self.sleep_win.destroy()
         f = self.world.family; wa = self.wa
-        who = [(k, self.world.lines.cube_name if k == "main" else family.BROTHERS[k]["name"], int(math.ceil(sleep.left(f.cube(k)) / 60))) for k in f.present()]
-        self.sleep_win = ui.SleepWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), who, self.world.sleep, self.world.wake)
+        who = [(k, self.world.lines.cube_name if k == "main" else self.world.lines.bro_names[k], int(math.ceil(sleep.left(f.cube(k)) / 60))) for k in f.present()]
+        self.sleep_win = ui.SleepWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), who, self.world.sleep, self.world.wake, first)
         self.sleep_win.connect("destroy", lambda *_: setattr(self, "sleep_win", None))
     def open_family(self):
         if getattr(self, "family_win", None): self.family_win.destroy()
@@ -1055,11 +1122,13 @@ class App:
             elif what == "home": f.dismiss(*args)
             elif what == "stop": f.stop()
             elif what == "style": self.open_style("big")
+            elif what == "domino": self.open_domino()
             elif what == "play":
                 why = f.start(*args)
                 if why: self.world.cube.say(why, 5, mood="w")
         data = dict(members=[k for k, m in f.members.items() if not (m.mode == "pop" and m.pop_dir < 0)], playing=bool(f.match), games=family.GAMES,
-                    names=dict(main=self.world.lines.cube_name, **{k: b["name"] for k, b in family.BROTHERS.items()}))
+                    styles={k: family.brother_style(k, self.cfg) for k in family.BROTHERS},
+                    names=dict(main=self.world.lines.cube_name, **self.world.lines.bro_names))
         self.family_win = ui.FamilyWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), data, act)
         self.family_win.connect("destroy", lambda *_: setattr(self, "family_win", None))
     def preview(self, what):
@@ -1075,21 +1144,24 @@ class App:
         self.settings_win.connect("destroy", lambda *_: setattr(self, "settings_win", None))
     def task_event(self, kind, text):
         c = self.world.cube; L = self.world.lines
+        if kind == "deleted": c.feel("cry", 5.0); return
         cat = {"added": "task_added", "edited": "task_added", "done": "task_done", "all_done": "tasks_all_done"}[kind]
         c.say(L.pick(cat, task=text), 5.5, mood="g")
-        if kind not in ("added", "edited"): c.react(3, mood="g", kind="joy", pose="up"); c.burst(c.px, c.py - 120 * c.s, "spark", 6)
+        if kind == "all_done" and c.feel("proud", say=False): c.burst(c.px, c.py - 120 * c.s, "spark", 10)
+        elif kind not in ("added", "edited"): c.react(3, mood="g", kind="joy", pose="up"); c.burst(c.px, c.py - 120 * c.s, "spark", 6)
     def game_event(self, kind, data):
         c = self.world.cube; L = self.world.lines
         if kind == "game_start": c.say(L.pick("game_accept"), 4, mood="g"); c.react(2.5, mood="g", kind="joy", pose="up")
         elif kind == "game_end":
             good = data["record"] or data["level"] >= 2
             c.say(L.pick("game_user_wins" if good else "game_cube_wins"), 7, mood="g")
+            if data["record"] and c.feel("proud", say=False): return
             c.react(5, mood="g", kind="joy" if not good else "oh", pose="up")
         elif kind == "game_win":
             r = data.get("result"); cat = {"you": "game_user_wins", "cube": "game_cube_wins", "draw": "game_draw", "solo": "game_user_wins"}[r]
             c.say(L.pick(cat), 7, mood="g" if r in ("cube", "draw") else "y")
             if r == "cube": c.react(5, mood="g", kind="joy", pose="up"); c.burst(c.px, c.py - 120 * c.s, "spark", 10)
-            else: c.react(5, mood="y", kind="sad", pose="idle")
+            elif not c.feel("proud", say=False): c.react(5, mood="g", kind="joy", pose="up")
             c.action, c.action_t, c.jump_u, c.jump_h, c.speed = "jump", 1, 0.0, 90, 0
     def open_memory(self):
         if self.mem and self.mem.get_visible(): self.mem.present(); return
@@ -1101,17 +1173,27 @@ class App:
         if getattr(self, "race", None) and self.race.get_visible(): self.race.present(); return
         self.race = games.RaceGame(self.game_event)
     def open_game2(self, key):
-        cls = dict(xo=games2.XO, rps=games2.RPS, guess=games2.Guess, snake=games2.Snake, whack=games2.Whack)[key]
+        cls = dict(xo=games2.XO, rps=games2.RPS, snake=games2.Snake, whack=games2.Whack)[key]
         setattr(self, "g2_" + cls.__name__, cls(self.game_event))
+    def open_domino(self):
+        if getattr(self, "domino_win", None): self.domino_win.present(); return
+        f = self.world.family; L = self.world.lines
+        def seat(key, level):
+            style = {} if key == "main" else family.brother_style(key, self.cfg)
+            return dict(key=key, name=L.cube_name if key == "main" else L.bro_names[key], level=level, asleep=f.asleep(key),
+                        picture=lambda: ui.cube_picture(style, 84))
+        games2.css()
+        self.domino_win = domino.DominoWindow([seat("main", 2), seat("big", 1), seat("small", 0)], self.cfg["name"], self.game_event)
+        self.domino_win.connect("destroy", lambda *_: setattr(self, "domino_win", None))
     def open_games(self):
         if self.hub and self.hub.get_visible(): self.hub.present(); return
         mk = lambda cls: (lambda: setattr(self, "g2_" + cls.__name__, cls(self.game_event)))
         self.hub = games.GamesHub([("▦", "pink", "كروت الذاكرة", self.open_memory), ("◌", "blue", "كسّر الصخور", self.open_rocks), ("▶", "green", "عربية السباق", self.open_race),
-                                   ("✕", "blue", "إكس أو", mk(games2.XO)), ("✊", "pink", "حجر ورقة مقص", mk(games2.RPS)), ("?", "green", "خمّن الرقم", mk(games2.Guess)),
-                                   ("∿", "green", "الثعبان", mk(games2.Snake)), ("◉", "pink", "امسك كيوب", mk(games2.Whack))])
-    def run_command(self, text):
+                                   ("✕", "blue", "إكس أو", mk(games2.XO)), ("✊", "pink", "حجر ورقة مقص", mk(games2.RPS)), ("⚅", "green", "دومينو", self.open_domino),
+                                   ("∿", "green", "الثعبان", mk(games2.Snake)), ("◉", "pink", "امسك " + ui.CUBE, mk(games2.Whack))])
+    def run_command(self, text, who="main"):
         """Do what the user typed: open a site, search, add a task, open a window, or say something."""
-        c = self.world.cube; L = self.world.lines
+        c = self.world.family.cube(who) or self.world.cube; L = self.world.lines; self.world.touched()
         r = commands.parse(text)
         if r["kind"] == "empty": return
         say = lambda t, mood="w": c.say(L.render(t), clamp(len(t) * .1 + 4, 6, 14), mood=mood)
@@ -1131,11 +1213,11 @@ class App:
             url, query = r["url"], r["query"]
             if bridge.serve_started:                                           # the Cube browser extension reads the top result and closes this tab
                 waiting = []
-                oid = bridge.expect(lambda res: (waiting.clear(), GLib.idle_add(self.on_overview, query, res)))
+                oid = bridge.expect(lambda res: (waiting.clear(), GLib.idle_add(self.on_overview, query, res, who)))
                 waiting.append(oid); url += "&cube=" + oid
                 def too_late():
                     bridge.forget(oid)
-                    if waiting: self.world.cube.say("مقدرتش أقرا رد جوجل.. النتايج مفتوحة في المتصفح.", 7, mood="y")
+                    if waiting: (self.world.family.cube(who) or self.world.cube).say("مقدرتش أقرا رد جوجل.. النتايج مفتوحة في المتصفح.", 7, mood="y")
                     return False
                 GLib.timeout_add_seconds(25, too_late)
             try: Gio.AppInfo.launch_default_for_uri(url, None)                 # a new browser tab with exactly what was typed
@@ -1154,10 +1236,12 @@ class App:
                 if self.world.brain.in_meeting(): self.end_meeting()
                 else: say("مفيش اجتماع شغّال دلوقتي.")
             elif r["action"] == "prayer": self.open_prayer()
-            else: self.say_weather()
+            else: self.say_weather(c)
         elif r["kind"] == "app":
             say(r["reply"]); hop()
-            {"settings": self.open_settings, "style": self.open_style, "memory": self.open_memory, "rocks": self.open_rocks, "race": self.open_race, "games": self.open_games, "tasks": self.open_tasks, **{k: self.open_game2(k) for k in ()}}.get(r["action"], lambda: self.open_game2(r["action"]))()
+            {"settings": self.open_settings, "style": self.open_style, "memory": self.open_memory, "rocks": self.open_rocks, "race": self.open_race, "domino": self.open_domino, "games": self.open_games, "tasks": self.open_tasks, **{k: self.open_game2(k) for k in ()}}.get(r["action"], lambda: self.open_game2(r["action"]))()
+        elif r["kind"] == "praise":
+            if not c.feel("shy"): say("شكرًا يا {addr}!")
         elif r["kind"] == "fun":
             say(L.pick(r["category"], task="")); hop()
         else: say(r["reply"], "y")
@@ -1166,11 +1250,18 @@ class App:
     def t12(self, dt): return "%s %s" % (ui.ar("%d:%02d" % (dt.hour % 12 or 12, dt.minute)), "ص" if dt.hour < 12 else "م")
     def prayer_name(self, k, dt):
         return "الجمعة" if k == "dhuhr" and dt.weekday() == 4 else dict(prayer.PRAYERS)[k]
+    def new_day(self):
+        """The routine tasks arrive, and the holiday rules are checked again."""
+        if self.tasks.roll(self.cfg["holidays"]):
+            self.world.brain.sync()
+            if self.task_win: self.task_win.render()
     def housekeeping(self):
         """Every 15 seconds: weather refresh, rain cloud, meeting end, prayer reminder."""
         c = self.world.cube; L = self.world.lines; loc = self.loc()
+        self.new_day()
         self.weather.update(loc[1:3] if loc else None, bool(self.cfg["weather_on"]))
         w = self.weather.get(); kind = w["kind"] if w else None
+        self.world.moods(w["temp"] if w and self.cfg["weather_on"] else None)
         c.rain = (("storm" if kind == "storm" else "rain") if wx.is_rainy(kind) else None) if self.cfg["weather_on"] else None
         brain = self.world.brain; meeting = brain.in_meeting()
         if self.was_meeting and not meeting: self.end_meeting(natural=True)
@@ -1179,26 +1270,42 @@ class App:
         if c.rain and not self.was_rain and c.mode == "roam" and not c.bubble:
             c.say(L.render(random.choice(("بتمطّر برّه يا {addr}! خد شمسية معاك.", "السما بتشتّي برّه، شايفاني شايل سحابتي؟", "المطر نازل، ما تنساش الشمسية يا {addr}!"))), 7, mood="w"); self.was_rain = True
         if not c.rain: self.was_rain = False
-        if self.cfg["prayer_on"] and loc and c.mode == "roam" and not c.bubble and not brain.active and self.alarm is None:
+        if self.cfg["prayer_on"] and loc:
             now = datetime.datetime.now(); mins = self.cfg["prayer_before"]
+            calm = c.mode == "roam" and not c.bubble and not brain.active and self.alarm is None      # for the early word only
             for day in (now.date(), now.date() + datetime.timedelta(days=1)):
                 pt = prayer.prayer_times(day, loc[1], loc[2], loc[3])
                 for k, _n in prayer.PRAYERS:
                     t = pt.get(k)
                     if not t: continue
                     left = (t - now).total_seconds()
-                    if 0 < left <= mins * 60 and (k, t.date()) not in self.prayed:
+                    if calm and 0 < left <= mins * 60 and (k, t.date()) not in self.prayed:
                         self.prayed.add((k, t.date())); n = max(1, int(left / 60 + .5)); nm = self.prayer_name(k, t)
                         line = random.choice(("{p} كمان {m} دقايق يا {addr}.. قوم اتوضّى وخد بريك من الشغل.", "فاضل {m} دقايق على أذان {p}، سيب اللي في إيدك وجهّز نفسك.",
                                               "يا {addr}، {p} قربت! {m} دقايق وتبقى الصلاة، والشغل مش هيهرب.", "الصلاة نور يا {addr}! {p} بعد {m} دقايق."))
                         c.say(L.render(ADHAN_OPENING + " " + line.replace("{p}", nm).replace("{m}", ui.ar(n))), 16, mood="w"); c.react(4, kind="oh", pose="wave"); return True
                     if self.cfg["prayer_at_on"] and -60 <= left <= 0 and (k + "_at", t.date()) not in self.prayed:       # the moment of the adhan itself
-                        self.prayed.add((k + "_at", t.date())); nm = self.prayer_name(k, t)
+                        if self.alarm is not None and not isinstance(self.alarm, ui.PrayerAlarm): return True            # a task popup is up: try again shortly
+                        self.prayed.add((k + "_at", t.date()))
                         self.world.brain.prayer_called()
-                        c.say(L.render(ADHAN_OPENING + " حان الآن موعد أذان %s يا {addr}." % nm), 16, mood="w", buttons=(("done:pray", YES_LABEL["pray"]),)); c.react(4, kind="oh", pose="wave")
-                        sound.play_file(self.cfg["adhan_file"])          # the chosen adhan, or a calm chime when none is chosen
+                        self.show_prayer_alarm(self.prayer_name(k, t), t)
                         return True
         return True
+    def show_prayer_alarm(self, name, when):
+        c = self.world.cube; L = self.world.lines; wa = self.wa
+        if self.alarm is not None: self.alarm.destroy()                                   # yesterday's news
+        c.suspended = True; c.bubble = None
+        def back():
+            c.suspended = False
+            if c.mode == "roam": c.mode = "pop"; c.pop_dir = 1; c.pop_t = 0.0; c.scale = 0.0; c.action = "idle"; c.on_popped = lambda: None
+        def done(): back(); self.world.brain.press("done:pray")
+        line = L.render("حان الآن موعد أذان %s يا {addr}.. سيب اللي في إيدك وقوم صلّي." % name)
+        at = "الساعة " + ui.ar("%d:%02d" % (when.hour % 12 or 12, when.minute)) + (" ص" if when.hour < 12 else " م")
+        self.alarm = ui.PrayerAlarm(name, line, at, (wa.x + wa.width / 2, wa.y + wa.height / 2), done, back)
+        def gone(win):
+            if self.alarm is win: self.alarm = None; c.suspended = False; sound.stop()
+        self.alarm.connect("destroy", gone)
+        sound.play_file(self.cfg["adhan_file"])          # the chosen adhan, or a calm chime when none is chosen
     def start_meeting(self, mins):
         brain = self.world.brain; c = self.world.cube
         if brain.active: brain.ack(quiet=True, keep_anger=True)
@@ -1252,13 +1359,13 @@ class App:
     def open_prayer(self):
         wa = self.wa
         self.prayer_win = ui.PrayerWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), self.prayer_data())
-    def say_weather(self):
-        c = self.world.cube; w = self.weather.get(); loc = self.loc()
+    def say_weather(self, who=None):
+        c = who or self.world.cube; w = self.weather.get(); loc = self.loc()
         if not self.cfg["weather_on"]: c.say("الطقس مقفول من الإعدادات يا باشا.", 5); return
         if not w: c.say("لسه بجيب الطقس.. ثواني وجرّب تاني.", 5); return
         c.say(self.world.lines.render("الجو في %s: %s، الحرارة %s° والهوا %s كم/س." % (loc[0] if loc else "مدينتك", wx.TEXT[w["kind"]], ui.ar(w["temp"]), ui.ar(w["wind"]))), 8, mood="w")
-    def on_overview(self, query, res):
-        c = self.world.cube
+    def on_overview(self, query, res, who="main"):
+        c = self.world.family.cube(who) or self.world.cube
         if not res.get("found"): c.say(self.world.lines.render("معرفتش أقرا النتيجة يا {addr}، سيبتلك النتايج مفتوحة."), 6, mood="w"); return False
         wa = self.wa; text = res["text"]
         if getattr(self, "answer_win", None): self.answer_win.destroy()
@@ -1266,10 +1373,11 @@ class App:
         first = text if len(text) <= 140 else text[:140].rsplit(" ", 1)[0] + "…"
         c.say(first, clamp(len(first) * .1 + 4, 6, 16), mood="g")
         return False
-    def open_command(self):
-        if getattr(self, "cmd_win", None) and self.cmd_win.get_visible(): self.cmd_win.present(); return
+    def open_command(self, who="main"):
+        if getattr(self, "cmd_win", None) and self.cmd_win.get_visible(): self.cmd_win.destroy()
         wa = self.wa
-        self.cmd_win = ui.CommandWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), self.run_command)
+        self.cmd_win = ui.CommandWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), lambda t: self.run_command(t, who),
+                                        None if who == "main" else self.world.lines.bro_names[who])
     def show_task_alarm(self, item):
         c = self.world.cube; L = self.world.lines
         wa = self.wa
@@ -1293,10 +1401,42 @@ class App:
         self.style_win = ui.StyleWindow(self.cfg, self.world.apply_settings, who)
     def open_tasks(self):
         if self.task_win: self.task_win.present(); return
-        self.task_win = ui.TaskWindow(self.tasks, self.task_event)
+        self.task_win = ui.TaskWindow(self.tasks, self.task_event, self.cfg["holidays"])
         self.task_win.connect("destroy", lambda *_: setattr(self, "task_win", None))
     def show_menu(self, e):
         self.menu = self.make_menu(); self.menu.popup_at_pointer(e)
+    def show_brother_menu(self, key, e):
+        self.menu = ui.build_menu(self.brother_items(key)); self.menu.popup_at_pointer(e)
+    def praise(self, key="main"):
+        c = self.world.family.cube(key)
+        if c: self.world.touched(); c.feel("shy")
+    def brother_items(self, key):
+        """Each brother's own menu: what you ask of him, he does and answers himself."""
+        f = self.world.family; L = self.world.lines; name = L.bro_names[key]
+        def talk():
+            c = f.cube(key)
+            if c: c.say(L.pick(random.choice(("idle_chatter", "jokes", "compliments", "motivation", "proverbs"))), 7, mood="w")
+        if f.asleep(key):
+            n = int(math.ceil(sleep.left(f.cube(key)) / 60))
+            own = [("☀", "yellow", "صحّيه" + (" (باقي %s د)" % ui.ar(n) if n else ""), lambda: self.world.wake(key))]
+        else:
+            own = [("⌕", "cyan", "اطلب منه / دوّر", lambda: self.open_command(key)),
+                   ("☾", "blue", "خليه ينام", lambda: self.open_sleep(key)),
+                   ("☻", "green", "خليه يهزر", talk),
+                   ("♥", "pink", "قوله «شاطر»", lambda: self.praise(key))]
+        return [("§", name)] + own + [
+            ("▦", "pink", "العبوا سوا", self.open_family),
+            ("⚅", "green", "دومينو", self.open_domino), None,
+            ("✦", "yellow", "شكله", lambda: self.open_style(key)),
+            ("✎", "blue", "غيّر اسمه", lambda: self.open_rename(key)),
+            ("☁", "gray", "خبّيه", lambda: f.dismiss(key))]
+    def open_rename(self, key):
+        if getattr(self, "rename_win", None): self.rename_win.destroy()
+        wa = self.wa
+        def done(text):
+            self.cfg["bro_%s_name" % key] = text or dict(big="Cube-1", small="Cube-2")[key]; self.cfg.save(); self.world.apply_settings()
+        self.rename_win = ui.RenameWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), self.world.lines.bro_names[key], done)
+        self.rename_win.connect("destroy", lambda *_: setattr(self, "rename_win", None))
     def menu_items(self):
         L = self.world.lines; c = self.world.cube; b = self.world.brain
         talk = lambda: c.say((lambda t: t)(L.pick(random.choice(("idle_chatter", "jokes", "compliments", "motivation", "proverbs")))), 7)
@@ -1319,11 +1459,12 @@ class App:
             ("◔", "red" if b.in_meeting() else "gray", ("إنهاء الاجتماع (باقي %s د)" % ui.ar(int((b.meeting_until - time.time()) / 60) + 1)) if b.in_meeting() else "وضع الاجتماع", self.open_meeting),
             ("☑", "green", "مهامي" + (" (" + ui.ar(self.tasks.open_count()) + ")" if self.tasks.open_count() else ""), self.open_tasks),
             ("▦", "pink", "ألعاب", self.open_games),
-            ("☻", "cyan", "عيلة كيوب", self.open_family),
-            ("☾", "blue", ("نايم.. باقي %s د" % ui.ar(int(math.ceil(sleep.left(c) / 60)))) if sleep.left(c) else "نوم كيوب", self.open_sleep),
+            ("☻", "cyan", "عيلة " + ui.CUBE, self.open_family),
+            ("☾", "blue", ("نايم.. باقي %s د" % ui.ar(int(math.ceil(sleep.left(c) / 60)))) if sleep.left(c) else "نوم " + ui.CUBE, self.open_sleep),
             ("☁", "gray", "استخبّى شوية", self.world.hide),
             sec("هزار وضبط"),
-            ("✦", "yellow", "شكل كيوب", self.open_style),
+            ("♥", "pink", "قوله «شاطر»", self.praise),
+            ("✦", "yellow", "شكل " + ui.CUBE, self.open_style),
             ("⚙", "blue", "الإعدادات", self.open_settings),
             ("✖", "red", "سيبني أروّح", Gtk.main_quit)])
     def make_menu(self): return ui.build_menu(self.menu_items())
@@ -1419,12 +1560,16 @@ class App:
         return x0 - m < px < x1 + m and y0 - m < py < y1 + m
     # ----- input
     def on_press(self, w, e):
-        if e.button == 3: self.log("menu"); self.show_menu(e); return True
+        self.world.touched()
+        if e.button == 3:
+            k = self.world.family.hit(e.x, e.y)
+            self.log("menu", k or "main"); self.show_brother_menu(k, e) if k else self.show_menu(e); return True
         if e.button == 1:
             c = self.world.cube
             for bid, x0, y0, x1, y1 in (c.btn_rects if c.bubble else ()):
                 if x0 <= e.x <= x1 and y0 <= e.y <= y1: self.press = None; self.log("bubble-button", bid); self.world.brain.press(bid); return True
-        if e.button == 1 and self.world.family.hit(e.x, e.y): self.open_family(); return True
+        k = self.world.family.hit(e.x, e.y) if e.button == 1 else None
+        if k: self.log("menu", k); self.show_brother_menu(k, e); return True
         if e.button == 1: self.press = dict(x=e.x, y=e.y, t=time.monotonic(), drag=False); self.hist = [(time.monotonic(), e.x, e.y)]; self.log("press", int(e.x), int(e.y))
         return True
     def on_motion(self, w, e):

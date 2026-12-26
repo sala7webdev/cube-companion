@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""More games: X-O against Cube, rock-paper-scissors, guess the number, snake, whack-a-Cube."""
+"""More games: X-O against Cube, rock-paper-scissors, snake, whack-a-Cube."""
 import math, time, random
 import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Rsvg", "2.0")
 from gi.repository import Gtk, Gdk, GLib, Rsvg, Pango, PangoCairo
+import cube_zoom as zoom
 import cairo
 import cube_art as art
 import cube_ui as ui
@@ -36,7 +37,7 @@ class Shell(Gtk.Window):
         self.hint = Gtk.Label(); self.hint.get_style_context().add_class("home-sub"); self.hint.set_line_wrap(True); outer.pack_start(self.hint, False, False, 0)
         bar = Gtk.Box(spacing=10); outer.pack_start(bar, False, False, 0)
         nb = Gtk.Button(label=restart); nb.get_style_context().add_class("g-btn"); nb.set_can_focus(False); nb.connect("clicked", lambda *_: self.restart()); bar.pack_start(nb, False, False, 0)
-        cb = Gtk.Button(label="كفاية كده"); cb.get_style_context().add_class("g-ghost"); cb.set_can_focus(False); cb.connect("clicked", lambda *_: self.close()); bar.pack_start(cb, False, False, 0)
+        cb = Gtk.Button(label="كفاية كده"); cb.get_style_context().add_class("g-ghost"); cb.set_can_focus(False); cb.connect("clicked", lambda *_: self.close()); bar.pack_start(zoom.button(self), False, False, 0); bar.pack_start(cb, False, False, 0)
         GLib.timeout_add(100, lambda: (self.av.queue_draw(), self.get_visible())[1])
     def draw_avatar(self, w, cr):
         cr.translate(37, 80 + math.sin(time.monotonic() * 3) * 2); cr.scale(.22, .22); cr.translate(-art.AX, -art.AY); face(self.mood).render_document(cr, RECT)
@@ -68,8 +69,8 @@ class XO(Shell):
     def __init__(self, on_event):
         super().__init__("إكس أو", on_event, ("you", "cube", "draw"), "جولة جديدة")
         self.tally = dict(you=self.scores.get("xo_you", 0), cube=self.scores.get("xo_cube", 0), draw=self.scores.get("xo_draw", 0)); self.first = "you"
-        self.da = Gtk.DrawingArea(); self.da.set_size_request(self.S, self.S); self.da.set_halign(Gtk.Align.CENTER)
-        self.da.add_events(Gdk.EventMask.BUTTON_PRESS_MASK); self.da.connect("draw", self.draw); self.da.connect("button-press-event", self.click); self.area.pack_start(self.da, False, False, 0)
+        self.da = Gtk.DrawingArea(); zoom.canvas(self.da, self.S, self.S, self.draw, click=self.click)
+        self.da.add_events(Gdk.EventMask.BUTTON_PRESS_MASK); self.area.pack_start(self.da, False, False, 0)
         self.restart(); self.begin()
     def restart(self):
         self.b = [""] * 9; self.over = False; self.line = None; self.mood = "happy"; self.turn = self.first
@@ -131,11 +132,11 @@ class RPS(Shell):
     def __init__(self, on_event):
         super().__init__("حجر ورقة مقص", on_event, ("you", "cube", "total"), "من الأول")
         self.last = None; self.reveal = None
-        self.show_da = Gtk.DrawingArea(); self.show_da.set_size_request(380, 130); self.show_da.connect("draw", self.draw_show); self.area.pack_start(self.show_da, False, False, 0)
+        self.show_da = Gtk.DrawingArea(); zoom.canvas(self.show_da, 380, 130, self.draw_show); self.area.pack_start(self.show_da, False, False, 0)
         row = Gtk.Box(spacing=12); row.set_halign(Gtk.Align.CENTER); self.area.pack_start(row, False, False, 0)
         for k in ("rock", "paper", "scissors"):
             b = Gtk.Button(); b.get_style_context().add_class("g-ghost"); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            da = Gtk.DrawingArea(); da.set_size_request(70, 70); da.connect("draw", lambda w, cr, kk=k: draw_rps(cr, kk, 70)); v.pack_start(da, False, False, 0); v.pack_start(Gtk.Label(label=NAMES[k]), False, False, 0); b.add(v)
+            da = Gtk.DrawingArea(); zoom.canvas(da, 70, 70, lambda w, cr, kk=k: draw_rps(cr, kk, 70)); v.pack_start(da, False, False, 0); v.pack_start(Gtk.Label(label=NAMES[k]), False, False, 0); b.add(v)
             b.connect("clicked", lambda _w, kk=k: self.play(kk)); row.pack_start(b, False, False, 0)
         self.restart(); self.begin()
     def restart(self):
@@ -167,46 +168,12 @@ class RPS(Shell):
             else: text(cr, "؟", x, 25, 44, (1, 1, 1, .5), 110)
         text(cr, "إنت", 30, 104, 11, (1, 1, 1, .7), 110); text(cr, ui.CUBE, 220, 104, 11, (1, 1, 1, .7), 110)
 
-# =====================================================================================  GUESS THE NUMBER
-class Guess(Shell):
-    def __init__(self, on_event):
-        super().__init__("خمّن الرقم", on_event, ("tries", "best"), "رقم جديد")
-        row = Gtk.Box(spacing=8); self.area.pack_start(row, False, False, 0)
-        self.entry = Gtk.Entry(); self.entry.get_style_context().add_class("cmd-entry"); self.entry.set_width_chars(10); self.entry.set_input_purpose(Gtk.InputPurpose.DIGITS)
-        self.entry.set_placeholder_text("اكتب رقم من ١ لـ ١٠٠"); self.entry.connect("activate", self.try_it)
-        go = Gtk.Button(label="خمّن"); go.get_style_context().add_class("cmd-go"); go.connect("clicked", self.try_it); row.pack_start(self.entry, True, True, 0); row.pack_start(go, False, False, 0)
-        self.log = Gtk.Label(); self.log.set_xalign(0); self.log.set_line_wrap(True); self.log.get_style_context().add_class("home-sub"); self.area.pack_start(self.log, False, False, 0)
-        self.restart(); self.begin(); self.entry.grab_focus()
-    def restart(self):
-        self.n = random.randint(1, 100); self.tries = 0; self.lo, self.hi = 1, 100; self.done = False; self.mood = "think"; self.log.set_text("")
-        self.hint.set_text("فكّرت في رقم من ١ لـ ١٠٠.. هتعرفه في كام محاولة؟"); self.refresh(); self.entry.set_text(""); self.entry.grab_focus()
-    def refresh(self):
-        b = self.scores.get("guess_best"); self.pill("tries", "المحاولات: " + ui.ar(self.tries)); self.pill("best", "أحسن نتيجة: " + (ui.ar(b) if b else "—"))
-    def try_it(self, *_):
-        if self.done: return
-        try: g = int(self.entry.get_text().strip().translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")))
-        except ValueError: self.hint.set_text("اكتب رقم بس يا باشا."); return
-        if not 1 <= g <= 100: self.hint.set_text("من ١ لـ ١٠٠ بس!"); return
-        self.tries += 1; self.entry.set_text("")
-        if g == self.n:
-            self.done = True; self.mood = "sad"; self.hint.set_text("برافووو! الرقم %s وجبته في %s محاولة." % (ui.ar(self.n), ui.ar(self.tries)))
-            b = self.scores.get("guess_best")
-            if not b or self.tries < b: self.save("guess_best", self.tries); self.hint.set_text(self.hint.get_text() + " ورقم قياسي جديد!")
-            self.finish_round("you")
-        else:
-            up = g < self.n; self.lo, self.hi = (max(self.lo, g + 1), self.hi) if up else (self.lo, min(self.hi, g - 1))
-            gap = abs(g - self.n); warm = "سخن أوي! 🔥".replace(" 🔥", "") if gap <= 5 else "قرّبت" if gap <= 15 else "لسه بعيد" if gap <= 35 else "برّد.. بعيد أوي"
-            self.mood = "oh" if gap <= 5 else "think"
-            self.hint.set_text(("أكبر من كده ↑" if up else "أصغر من كده ↓") + "  —  " + warm)
-            self.log.set_text("المدى دلوقتي: من %s لـ %s" % (ui.ar(self.lo), ui.ar(self.hi)))
-        self.refresh()
-
 # =====================================================================================  SNAKE
 class Snake(Shell):
     N, CELL = 20, 24
     def __init__(self, on_event):
         super().__init__("الثعبان", on_event, ("score", "best"), "من الأول")
-        S = self.N * self.CELL; self.da = Gtk.DrawingArea(); self.da.set_size_request(S, S); self.da.set_halign(Gtk.Align.CENTER); self.da.connect("draw", self.draw); self.area.pack_start(self.da, False, False, 0)
+        S = self.N * self.CELL; self.da = Gtk.DrawingArea(); zoom.canvas(self.da, S, S, self.draw); self.area.pack_start(self.da, False, False, 0)
         self.hint.set_text("الأسهم أو WASD للتحكم  •  Space للإيقاف والبداية"); self.connect("key-press-event", self.key); self.connect("focus-out-event", lambda *_: self.pause(True))
         self.tid = 0; self.restart(); self.begin()
     def restart(self):
@@ -266,9 +233,9 @@ class Snake(Shell):
 class Whack(Shell):
     T = 30.0
     def __init__(self, on_event):
-        super().__init__("امسك كيوب", on_event, ("score", "time", "best"), "من الأول")
-        self.da = Gtk.DrawingArea(); self.da.set_size_request(420, 420); self.da.set_halign(Gtk.Align.CENTER); self.da.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
-        self.da.connect("draw", self.draw); self.da.connect("button-press-event", self.click); self.area.pack_start(self.da, False, False, 0)
+        super().__init__("امسك " + ui.CUBE, on_event, ("score", "time", "best"), "من الأول")
+        self.da = Gtk.DrawingArea(); zoom.canvas(self.da, 420, 420, self.draw, click=self.click); self.da.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.area.pack_start(self.da, False, False, 0)
         self.hint.set_text(ui.CUBE + " بيطلّ من الحفر.. دوس عليه قبل ما يستخبّى! (٣٠ ثانية)"); self.tid = 0; self.restart(); self.begin()
     def restart(self):
         if self.tid: GLib.source_remove(self.tid)
