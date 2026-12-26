@@ -1,12 +1,11 @@
 Cube - Google answers (browser extension)
 ==============================================
 What it does: when you ask Cube something it does not understand, Cube opens a Google search.
-This extension takes a PICTURE of Google's answer box on that page (AI Overview, or the first answer card such as match times),
-sends it to Cube on your own computer (127.0.0.1, nothing leaves your machine), and closes the tab.
-If Google has no answer box, the tab stays open with the normal results.
+This extension reads the TEXT of what Google shows at the top (AI Overview, answer card, or else the first result),
+sends it to Cube on your own computer (127.0.0.1, nothing leaves your machine), and closes the tab. No screenshots.
+If it can read nothing, the tab stays open with the normal results.
 
-Permissions: Chrome only lets an extension take a picture of a tab if it has "access to all sites". The code uses it only for that picture,
-on search pages Cube opened (the address has &cube=...).
+Permissions: only Google search pages Cube opened (the address has &cube=...) and Cube itself on 127.0.0.1.
 
 Snap Chromium (Ubuntu) cannot open hidden folders, so load it from a normal folder such as ~/cube-extension.
 After updating the files, press "Reload" on the extension in chrome://extensions.

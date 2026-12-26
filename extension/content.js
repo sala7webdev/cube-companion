@@ -28,9 +28,6 @@
     return c ? [...c.children] : [];
   }
   const isAd = n => !!n.closest("#tads,#bottomads,[data-text-ad]");
-  const isOrganic = n => {                                          // an ordinary "title + link + snippet" result
-    const hs = n.querySelectorAll("a h3"); return hs.length === 1 && (n.innerText || "").length < 700 && !n.querySelector(RICH);
-  };
   function findCard() {
     const root = document.querySelector("#rso") || document.querySelector("#center_col") || document.querySelector("#main");
     if (!root) return null;
@@ -39,9 +36,10 @@
     for (const b of blocks(root)) {                                 // else: the very first block, if it is not just a link result
       if (!ok(b)) continue;
       if (/^(people also ask|related searches|videos|images|short videos|ai mode)/i.test((b.innerText || "").trim())) continue;
-      return isOrganic(b) ? null : b;
+      return b;
     }
-    return null;
+    const h = [...root.querySelectorAll("a h3")].find(x => !isAd(x));    // else: the first ordinary result, its title and snippet
+    return h ? h.closest(".g, [data-hveid]") || h.closest("a").parentElement : null;
   }
   function describe() {                                             // structure only (tags, classes, first words): helps fix the reader when Google changes its page
     const root = document.querySelector("#rso") || document.querySelector("#center_col") || document.querySelector("#main");
@@ -54,6 +52,7 @@
     for (const l of lines) {
       if (HEAD.test(l) && l.length < 60) continue;
       if (NOISE.test(l) || l.length < 2) continue;
+      if (/^https?:\/\/| › /.test(l)) continue;          // the address line above a result
       out.push(l);
     }
     return out.join("\n").slice(0, 5000);
@@ -63,41 +62,13 @@
     if (b) b.click();
   }
 
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  async function shoot(node) {                       // a picture of just the answer box (up to two screens tall)
-    const HEADER = 150;                              // Google's sticky search bar covers the top of the page
-    const full = node.getBoundingClientRect(), top = full.top + scrollY, left = Math.max(0, full.left - 8);
-    const width = Math.min(innerWidth - left, full.width + 16), total = Math.min(full.height + 16, (innerHeight - HEADER) * 2);
-    let done = 0, canvas = null, ctx = null, scale = 1;
-    while (done < total - 1) {
-      scrollTo(0, Math.max(0, top - 8 + done - HEADER));
-      await sleep(650);                              // let images load, and Chrome allows only 2 captures a second
-      const shot = await chrome.runtime.sendMessage({ type: "cube-capture" });
-      if (!shot) return null;
-      const img = await load(shot);
-      scale = img.width / innerWidth;
-      const y = node.getBoundingClientRect().top - 8 + done;
-      const h = Math.min(total - done, innerHeight - y);
-      if (y < 0 || h <= 1) break;
-      if (!canvas) { canvas = document.createElement("canvas"); canvas.width = Math.round(width * scale); canvas.height = Math.round(total * scale); ctx = canvas.getContext("2d"); }
-      ctx.drawImage(img, left * scale, y * scale, width * scale, h * scale, 0, done * scale, width * scale, h * scale);
-      done += h;
-    }
-    if (!canvas) return null;
-    if (done < total - 1) {                          // trim what was not captured
-      const c2 = document.createElement("canvas"); c2.width = canvas.width; c2.height = Math.round(done * scale); c2.getContext("2d").drawImage(canvas, 0, 0); canvas = c2;
-    }
-    return canvas.toDataURL("image/png").split(",")[1];
-  }
-
   let tries = 0, last = "", stable = 0, expanded = false, done = false, cardLast = "", cardStable = 0;
-  async function finish(node, kind) {
+  function finish(node, kind) {
     if (done) return; done = true;
-    let debug = null, image = "";
+    let debug = null, text = "";
     try { debug = describe(); debug.kind = kind; debug.found = !!node; } catch (e) {}
-    if (node) try { image = await shoot(node) || ""; } catch (e) { if (debug) debug.error = String(e); }
-    chrome.runtime.sendMessage({ type: "cube-overview", id, found: !!image, image, kind, debug });
+    if (node) try { text = clean(node); } catch (e) { if (debug) debug.error = String(e); }
+    chrome.runtime.sendMessage({ type: "cube-overview", id, found: !!text, text, kind, debug });
   }
   const timer = setInterval(() => {
     tries++;
@@ -112,7 +83,7 @@
       card = findCard();
       const t = card ? clean(card) : "";
       cardStable = (t && t === cardLast) ? cardStable + 1 : 0; cardLast = t;
-      if (t.length > 40 && cardStable >= 2) { clearInterval(timer); finish(card, "card"); return; }
+      if (t.length > 20 && cardStable >= 2) { clearInterval(timer); finish(card, "card"); return; }
     }
     if (tries > 24) {                                               // ~10 s, then give up
       clearInterval(timer);
