@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كيوب</title>
+<meta name="claude:search" content="Landing page for Cube (كيوب), a free open-source desktop companion robot for office workers, with Egyptian Arabic humor. It reminds you to drink water, stand up and rest your eyes, runs task alarms, a focus timer, meeting mode, prayer times with Hijri date, weather effects and small games. Dark navy page with a cyan and yellow robot mascot, screenshots, an example day, a wall of the robot's lines and install steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lemonada:wght@400;600;700&family=Reem+Kufi+Fun:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* plan: night-desk navy world, Cube's cyan eyes + yellow hands as the only accents.
+   layout idea: everything Cube "says" lives in speech bubbles; screenshots sit in light window frames. */
+:root{
+  --ink:#0b1226; --ink-2:#121c3a; --ink-3:#1a2750; --line:rgba(255,255,255,.12);
+  --text:#eaf0ff; --mute:#9fb0d6; --cyan:#4fe3f5; --sun:#ffc933; --pink:#ff7aa0; --green:#4fd67f;
+  --display:'Baloo Bhaijaan 2','Tajawal',system-ui,sans-serif; --fun:'Lemonada','Tajawal',system-ui,sans-serif; --kufi:'Reem Kufi Fun','Baloo Bhaijaan 2',system-ui,sans-serif; --body:'Tajawal','Noto Sans Arabic',system-ui,sans-serif;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:18px;line-height:1.75;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.25;text-wrap:balance}
+h1{transform:rotate(-1.2deg);transform-origin:100% 50%}
+h2{text-shadow:3px 3px 0 rgba(79,227,245,.25)}
+h2{font-size:clamp(34px,5vw,58px)}
+h3{font-size:26px}
+p{text-wrap:pretty}
+.eyebrow{display:inline-block;font-family:var(--kufi);font-weight:700;transform:rotate(-2deg);font-size:15px;letter-spacing:.02em;color:var(--cyan);border:1px solid rgba(79,227,245,.4);padding:2px 14px;border-radius:99px;margin-bottom:14px}
+.btn{font-family:var(--kufi);display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:18px;text-decoration:none;padding:14px 28px;border-radius:16px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-3px)}
+.btn-sun{background:linear-gradient(135deg,#ffd86b,#ffb02e);color:#3a2800;box-shadow:0 8px 0 #b87a00,0 18px 30px rgba(255,176,46,.25)}
+.btn-sun:hover{box-shadow:0 11px 0 #b87a00,0 22px 34px rgba(255,176,46,.3)}
+.btn-ghost{border:2px solid var(--line);color:var(--text);background:rgba(255,255,255,.04)}
+.btn-ghost:hover{border-color:var(--cyan)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(11,18,38,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:26px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--kufi);font-weight:700;font-size:30px;text-decoration:none;color:var(--text)}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--text);position:relative;display:block}
+.logo i::before,.logo i::after{content:"";position:absolute;top:13px;width:6px;height:9px;border-radius:50%;background:#10262c}
+.logo i::before{right:8px;background:var(--cyan)} .logo i::after{left:8px;background:var(--cyan)}
+nav .links{display:flex;gap:22px;margin-inline-start:auto;font-weight:700;font-size:16px;color:var(--mute)}
+nav .links a{text-decoration:none} nav .links a:hover{color:var(--text)}
+@media(max-width:860px){nav .wrap{flex-wrap:wrap;gap:6px 14px}nav .links{order:3;flex:1 0 100%;margin:0;gap:18px;overflow-x:auto;white-space:nowrap;padding-bottom:4px;scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}nav .btn{margin-inline-start:auto}}
+nav .btn{padding:8px 18px;font-size:15px;box-shadow:0 4px 0 #b87a00;border-radius:12px}
+
+/* hero */
+.hero{position:relative;padding:56px 0 30px;background:radial-gradient(900px 500px at 78% 30%,rgba(79,227,245,.16),transparent 60%),radial-gradient(700px 400px at 10% 90%,rgba(255,201,51,.09),transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(44px,6.2vw,84px);margin-bottom:10px}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero .lead{font-size:clamp(19px,2.2vw,23px);color:#c9d6f5;max-width:34em;margin-bottom:28px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px}
+.hero .note{color:var(--mute);font-size:15px}
+.stage{position:relative;min-height:520px;display:grid;place-items:end center}
+.stage .floor{position:absolute;inset-inline:6%;bottom:44px;height:18px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(8px)}
+#hero-cube{width:min(340px,72%);animation:bob 3.4s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 20px 24px rgba(0,0,0,.4))}
+@keyframes bob{50%{transform:translateY(-14px) rotate(1.5deg)}}
+.bubble{position:absolute;inset-inline-end:2%;top:6%;max-width:330px;background:#fff;color:#18213b;font-family:var(--fun);font-weight:700;font-size:17px;line-height:1.7;padding:16px 22px;border-radius:24px;border:3px solid #26324f;box-shadow:6px 7px 0 rgba(0,0,0,.28);transform:rotate(-2deg);min-height:72px}
+.bubble::after{content:"";position:absolute;bottom:-22px;inset-inline-start:46px;width:26px;height:26px;background:#fff;border-inline-end:3px solid #26324f;border-bottom:3px solid #26324f;transform:skewX(22deg) rotate(45deg) translate(-8px,-8px)}
+.bubble.swap{animation:pop .35s ease}
+@keyframes pop{0%{transform:rotate(-2deg) scale(.8);opacity:.4}60%{transform:rotate(-2deg) scale(1.06)}100%{transform:rotate(-2deg) scale(1)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.stage{min-height:460px}.bubble{inset-inline-end:auto;inset-inline-start:0;top:0}}
+
+/* strip */
+.strip{border-block:1px solid var(--line);background:var(--ink-2);padding:16px 0;overflow:hidden}
+.strip ul{display:flex;gap:14px 34px;flex-wrap:wrap;justify-content:center;list-style:none;padding:0;font-weight:800;color:#cdd9f7}
+.strip li::before{content:"✦";color:var(--sun);margin-inline-end:10px}
+
+section{padding:96px 0}
+.head{max-width:44em;margin-bottom:46px}
+.head p{color:var(--mute);margin-top:12px}
+
+/* a day with cube */
+.day{display:grid;gap:0;position:relative}
+.day::before{content:"";position:absolute;inset-block:12px;inset-inline-start:84px;width:3px;background:linear-gradient(var(--cyan),var(--sun),var(--pink));border-radius:3px;opacity:.55}
+.slot{display:grid;grid-template-columns:84px 1fr;gap:0 28px;align-items:start;padding-block:12px;position:relative}
+.slot time{font-family:var(--kufi);font-weight:700;font-size:25px;color:var(--sun);text-align:start;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slot .dot{position:absolute;inset-inline-start:76px;top:24px;width:19px;height:19px;border-radius:50%;background:var(--ink);border:4px solid var(--cyan)}
+.slot .say{font-family:var(--fun);font-size:16px;margin-inline-start:34px;background:var(--ink-3);border:1px solid var(--line);border-radius:6px 22px 22px 22px;padding:14px 22px;max-width:40em}
+.slot .say b{display:block;color:var(--cyan);font-size:14px;letter-spacing:.02em;margin-bottom:2px}
+@media(max-width:640px){.day::before{inset-inline-start:58px}.slot{grid-template-columns:58px 1fr;gap:0 18px}.slot .dot{inset-inline-start:50px}.slot .say{margin-inline-start:20px}.slot time{font-size:20px}}
+
+/* features */
+.features{background:var(--ink-2);border-block:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}} @media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative;overflow:hidden}
+.card .ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:25px;font-weight:900;color:#0b1226;margin-bottom:14px}
+.card h3{margin-bottom:6px}
+.card p{color:var(--mute);font-size:17px}
+.ic.c1{background:var(--cyan)} .ic.c2{background:var(--sun)} .ic.c3{background:var(--pink)} .ic.c4{background:var(--green)} .ic.c5{background:#a99bff} .ic.c6{background:#ff9f5a}
+
+/* showcases */
+.show{display:grid;grid-template-columns:1fr 1.15fr;gap:54px;align-items:center;padding-block:34px}
+.show.flip{grid-template-columns:1.15fr 1fr}
+.show.flip .txt{order:2}
+@media(max-width:860px){.show,.show.flip{grid-template-columns:1fr;gap:26px}.show.flip .txt{order:0}}
+.txt h3{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.txt p{color:#bccaee}
+.txt ul{margin-top:16px;padding:0;list-style:none;display:grid;gap:8px}
+.txt li{padding-inline-start:30px;position:relative;color:#d7e1fa}
+.txt li::before{content:"";position:absolute;inset-inline-start:0;top:.55em;width:14px;height:14px;border-radius:4px;background:var(--sun);transform:rotate(45deg) scale(.8)}
+.shot{background:#dfe6f5;border-radius:18px;padding:10px 10px 12px;box-shadow:0 26px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);position:relative}
+.shot::before{content:"";display:block;height:10px;margin:2px 4px 9px;background:radial-gradient(circle,#ff6a5e 4px,transparent 5px) 0 50%/20px 10px no-repeat,radial-gradient(circle,#ffbd2e 4px,transparent 5px) 20px 50%/20px 10px no-repeat,radial-gradient(circle,#27c93f 4px,transparent 5px) 40px 50%/20px 10px no-repeat;direction:ltr}
+.shot img{border-radius:10px;width:100%;height:auto}
+.shot.bare{background:none;padding:0;box-shadow:none}
+.shot.bare::before{display:none}
+.shot.bare img{filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.tag{font-family:var(--kufi);position:absolute;top:-14px;inset-inline-end:18px;background:var(--sun);color:#3a2800;font-weight:800;font-size:14px;padding:3px 14px;border-radius:99px;transform:rotate(3deg);box-shadow:0 4px 0 #b87a00}
+
+/* games */
+.mvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px;margin-bottom:56px}
+.mv{background:var(--ink-3);border:1px solid var(--line);border-radius:20px;padding:14px 12px 16px;text-align:center;transition:transform .2s}
+.mv:hover{transform:translateY(-6px) rotate(-1deg)}
+.mv img{width:100%;max-width:170px;aspect-ratio:1;object-fit:contain;margin-inline:auto}
+.mv b{display:block;margin-top:6px;font-family:var(--kufi);font-size:20px;font-weight:700;color:var(--sun)}
+.mv q{display:block;margin-top:6px;font-family:var(--fun);font-size:13px;line-height:1.7;color:var(--mute);quotes:"«" "»"}
+.mvh{font-size:clamp(24px,3.4vw,34px);margin-bottom:18px}
+@media(max-width:600px){.mvgrid{grid-template-columns:repeat(2,1fr);gap:10px}.mv q{font-size:12px}}
+.games{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.games{grid-template-columns:repeat(2,1fr)}}
+.g{background:var(--ink-3);border:1px solid var(--line);border-radius:18px;padding:10px 10px 14px;text-align:center;transition:transform .2s}
+.g:hover{transform:translateY(-6px) rotate(-1deg)}
+.g img{border-radius:12px;width:100%;aspect-ratio:1/1.1;object-fit:cover;object-position:top}
+.g b{display:block;margin-top:10px;font-family:var(--kufi);font-size:21px;font-weight:700}
+
+/* outfits */
+.closet{background:linear-gradient(180deg,var(--ink),#16224a);text-align:center}
+.closet .head{margin-inline:auto}
+.closet img{margin-inline:auto;max-width:1000px;width:100%;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.chips span{border:1px solid var(--line);background:rgba(255,255,255,.05);padding:4px 16px;border-radius:99px;font-weight:700;color:#cdd9f7;font-size:16px}
+
+/* lines wall */
+.wall{overflow:hidden;padding-block:80px;background:var(--ink-2);border-block:1px solid var(--line)}
+.rail{display:flex;gap:18px;width:max-content;margin-block:12px;animation:slide 70s linear infinite}
+.rail.r2{animation-duration:90s;animation-direction:reverse}
+.wall:hover .rail{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(50%)}}
+.q{background:#fff;color:#18213b;font-family:var(--fun);font-weight:700;font-size:16px;padding:12px 22px;border-radius:20px 20px 20px 4px;white-space:nowrap;border:3px solid #26324f;box-shadow:4px 5px 0 rgba(0,0,0,.3)}
+.q:nth-child(3n){background:#fff6c9}.q:nth-child(3n+1){background:#dcfbff}
+.q small{display:block;font-weight:700;color:#5a6a92;font-size:12px}
+@media(prefers-reduced-motion:reduce){.rail,#hero-cube{animation:none}.rail{flex-wrap:wrap;width:auto}}
+
+/* privacy */
+.priv{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:760px){.priv{grid-template-columns:1fr}}
+.box{border-radius:var(--r);padding:30px;border:1px solid var(--line)}
+.box.local{background:linear-gradient(160deg,rgba(79,214,127,.14),transparent)}
+.box.out{background:linear-gradient(160deg,rgba(255,201,51,.13),transparent)}
+.box h3{margin-bottom:12px}
+.box ul{padding:0;list-style:none;display:grid;gap:8px;color:#d3def8}
+.box li{padding-inline-start:28px;position:relative}
+.local li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--green);font-weight:900}
+.out li::before{content:"↗";position:absolute;inset-inline-start:0;color:var(--sun);font-weight:900}
+
+/* install */
+.os{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:26px}
+@media(max-width:760px){.os{grid-template-columns:1fr}}
+.os .card{text-align:center}
+.os .on{border-color:var(--green)} .os .soon{opacity:.75}
+.pill{display:inline-block;font-weight:800;font-size:13px;padding:1px 12px;border-radius:99px;margin-top:6px}
+.pill.ok{background:rgba(79,214,127,.18);color:var(--green)} .pill.wait{background:rgba(255,201,51,.16);color:var(--sun)}
+pre{direction:ltr;text-align:left;background:#060b19;border:1px solid var(--line);border-radius:16px;padding:20px 22px;overflow-x:auto;font:15px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe6ff;position:relative}
+pre .c{color:#6f84b5}
+.copy{position:absolute;top:10px;inset-inline-end:10px;direction:rtl;font:700 13px var(--body);background:var(--ink-3);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:4px 12px;cursor:pointer}
+.copy:hover{border-color:var(--cyan)}
+.codewrap{position:relative}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:18px 4px}
+summary{cursor:pointer;font-family:var(--fun);font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::after{content:"+";color:var(--sun);font-size:28px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin-top:10px;color:#bccaee;max-width:46em}
+
+footer{padding:56px 0 70px;text-align:center;color:var(--mute);border-top:1px solid var(--line);font-size:16px}
+footer .big{font-family:var(--kufi);font-size:44px;color:var(--text);margin-bottom:8px}
+
+/* ---- responsive refinements ---- */
+img{height:auto}
+.shot img,.g img{background:#cfd8ec}
+@media(max-width:1000px){section{padding:72px 0}.show{gap:34px}.txt h3{font-size:clamp(28px,5vw,38px)}}
+@media(max-width:860px){
+  nav{position:static}
+  body{font-size:17px}
+  .hero{padding:30px 0 10px}.hero .wrap{gap:0}
+  .hero h1{transform:none}
+  .stage{min-height:420px;order:-1;margin-bottom:6px}
+  .bubble{inset-inline:auto;inset-inline-start:2%;top:0;max-width:min(300px,88%)}
+  .hero .cta .btn{flex:1 1 200px;justify-content:center}
+  .pair{grid-template-columns:1fr 1fr}
+  .priv{gap:16px}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 32px)}
+  section{padding:56px 0}.head{margin-bottom:30px}
+  .eyebrow{font-size:13px}
+  .stage{min-height:360px}.bubble{font-size:15px;padding:12px 16px;border-radius:20px}
+  .strip ul{gap:6px 18px;font-size:15px;justify-content:flex-start}
+  .pair{grid-template-columns:1fr;gap:20px}
+  .games{gap:10px}.g{padding:6px 6px 10px;border-radius:14px}.g b{font-size:17px}
+  .card{padding:22px}.box{padding:22px}
+  .chips span{font-size:14px;padding:2px 12px}
+  .q{font-size:14px;padding:10px 16px}
+  .tag{inset-inline-end:10px}
+  .btn{padding:12px 22px;font-size:17px}
+  pre{font-size:13px;padding:16px 14px;padding-top:44px}
+  .codewrap .copy{top:8px}
+  details{padding:14px 2px}summary{font-size:16px}
+  footer .big{font-size:36px}
+}
+@media(max-width:380px){.hero h1{font-size:40px}.games{grid-template-columns:1fr 1fr}.slot time{font-size:17px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>كيوب</a>
+    <div class="links"><a href="#day">يوم مع كيوب</a><a href="#features">المميزات</a><a href="#moves">الحركات</a><a href="#games">الألعاب</a><a href="#privacy">الخصوصية</a><a href="#faq">أسئلة</a></div>
+    <a class="btn btn-sun" href="#install">حمّله</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">مجاني · مفتوح المصدر · بالمصري</span>
+      <h1>كيوب.. زميلك الصغير <em>اللي ساكن على شاشتك</em></h1>
+      <p class="lead">روبوت لطيف بيجري على حواف الشاشة، بيفكّرك تشرب مية وتقوم من الكرسي، بيزعّق لما تنسى مهمة، وبيسكت لما تكون في اجتماع. من غير حساب ومن غير ما يبعت حاجة من جهازك.</p>
+      <div class="cta">
+        <a class="btn btn-sun" href="#install">حمّل كيوب</a>
+        <a class="btn btn-ghost" href="#day">شوف يومك معاه</a>
+      </div>
+      <p class="note">متاح على لينكس دلوقتي، وويندوز وماك جايين.</p>
+    </div>
+    <div class="stage" aria-label="كيوب">
+      <div class="bubble" id="bubble" aria-live="polite">صباح الفل يا هندسة! الشغل مش هيخلص لوحده.</div>
+      <div class="floor"></div>
+      <div id="hero-cube"><!--HERO_SVG--></div>
+    </div>
+  </div>
+</header>
+
+<div class="strip"><div class="wrap"><ul>
+  <li>مجاني للأبد</li><li>مفتوح المصدر</li><li>أكتر من ٦٧٠ جملة بالمصري</li><li>بيشتغل من غير نت</li><li>بياناتك على جهازك</li>
+</ul></div></div>
+
+<section id="day">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">يوم موظف عادي</span>
+      <h2>يوم كامل مع كيوب</h2>
+      <p>مش بيفضل يرغي طول اليوم. بيعرف إمتى يتكلّم وإمتى يسكت.</p>
+    </div>
+    <div class="day">
+      <div class="slot"><time>٩:٠٠ ص</time><span class="dot"></span><div class="say"><b>كيوب</b>صباح الفل! النهاردة عندك ٤ مهام، وأول واحدة الساعة ١١.</div></div>
+      <div class="slot"><time>١٠:٣٠ ص</time><span class="dot"></span><div class="say"><b>كيوب</b>قلتلك مية! ماسمعتش؟ حتى النبات بيشرب.</div></div>
+      <div class="slot"><time>١١:٥٧ ص</time><span class="dot"></span><div class="say"><b>كيوب</b>الله أكبر الله أكبر.. الظهر كمان ٥ دقايق، قوم اتوضّى وخد بريك من الشغل.</div></div>
+      <div class="slot"><time>١:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب (في وضع الاجتماع)</b>بقعد ساكت ونعسان.. ولا كلمة لحد ما الاجتماع يخلص.</div></div>
+      <div class="slot"><time>٣:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب</b>٢٥ دقيقة تركيز، ومحدّش هيزعّقلك. وبعدها هقولك: خلّصت.. تزوّد ١٠ دقايق ولا تاخد بريك؟</div></div>
+      <div class="slot"><time>٥:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب</b>يا هندسة! الإيميل لمدير المشروع ميعاده جه.. اصحى!</div></div>
+      <div class="slot"><time>٦:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب</b>الشغل خلص؟ تستاهل تروّح. الإنجاز النهاردة: ٣ مهام.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">اللي بيعمله</span>
+      <h2>صغير، بس شاغل نفسه</h2>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="ic c1">◆</div><h3>تذكيرات بتتصعّد</h3><p>مية، وقوف، وراحة عين. بيبدأ بلطف، لو اتجاهلته يزعل ويصفرّ ويبقى كلامه أحَد، لحد ما تردّ عليه.</p></div>
+      <div class="card"><div class="ic c2">☑</div><h3>مهام بميعاد</h3><p>اكتب «ضيف مهمة أراجع الكود الساعة ٥ م». لما الميعاد يجي يطلع لك بوب أب كبير وكيوب واقف فوقه بيزعّق.</p></div>
+      <div class="card"><div class="ic c3">◎</div><h3>وقت تركيز وبريك</h3><p>اختار المدة وهو يسكت. لما تخلص يقولك: زوّد ١٠ دقايق ولا هتاخد بريك.</p></div>
+      <div class="card"><div class="ic c4">☪</div><h3>مواقيت الصلاة</h3><p>بتتحسب من مدينتك، مع التاريخ الهجري وتنبيه قبل الأذان بعدد الدقايق اللي تختارها، وصوت أذان من اختيارك.</p></div>
+      <div class="card"><div class="ic c5">☂</div><h3>طقس على شاشتك</h3><p>خلفية متحرّكة في القايمة، ولو بتمطّر يظهر فوق راسه سحابة صغيرة بتشتّي.</p></div>
+      <div class="card"><div class="ic c6">✎</div><h3>اطلب منه بالمصري</h3><p>«افتح يوتيوب وابحث عن وصفات كحك العيد» أو «ماتش المنتخب امتى؟». ولو ماعرفش يفهمك، يدوّر ويقرا أول ٥ نتايج ويلخّصهالك.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="show">
+      <div class="txt">
+        <span class="eyebrow">القايمة</span>
+        <h3>كل حاجة بضغطة على كيوب</h3>
+        <p>دوس عليه تفتح لك قايمة كبيرة في نص الشاشة، وفوقها سما بتتغيّر حسب الطقس: شمس، نجوم، مطر.</p>
+        <ul><li>مواقيت الصلاة والتاريخ الهجري جنب بعض</li><li>حقل «اطلب من كيوب» بدون ما تفتح حاجة تانية</li><li>اختصار كيبورد يفتحه من أي مكان: Ctrl+Alt+C</li></ul>
+      </div>
+      <div class="shot"><img loading="lazy" src="img/home-rain.webp" alt="قايمة كيوب الرئيسية والجو ممطر" width="1600" height="1336"></div>
+    </div>
+
+    <div class="show flip">
+      <div class="shot"><span class="tag">بيزعّق!</span><img loading="lazy" src="img/alarm.webp" alt="تنبيه مهمة كبير في نص الشاشة وكيوب واقف عليه" width="1240" height="1006"></div>
+      <div class="txt">
+        <span class="eyebrow">المهام</span>
+        <h3>تنبيه ماتقدرش تتجاهله</h3>
+        <p>اسم المهمة بخط كبير، وكيوب واقف فوقه بيزعّق، مع نغمة قصيرة. خلّصتها، أجّلها ١٠ دقايق، أو تمام.</p>
+        <ul><li>ميعاد بالساعة والدقيقة واليوم</li><li>تنبيه تمهيدي قبلها بـ ١٠ دقايق</li><li>تعديل أو مسح أي مهمة في أي وقت</li></ul>
+      </div>
+    </div>
+
+    <div class="show">
+      <div class="txt">
+        <span class="eyebrow">التركيز</span>
+        <h3>كمّل ولا ريّح؟</h3>
+        <p>ابدأ وقت تركيز من ١٥ دقيقة لساعتين، أو اكتب أي مدة. وفي الآخر ظهرلك زرّين بس، من غير تعقيد.</p>
+        <ul><li>«زوّد ١٠ دقايق» لو لسه في السكة</li><li>«تمام، هاخد بريك» وكيوب يفرح معاك</li><li>وضع اجتماع منفصل: بيقعد ساكت وناعس لحد ما يخلص</li></ul>
+      </div>
+      <div class="pair">
+        <div class="shot"><img loading="lazy" src="img/focus.webp" alt="اختيار مدة التركيز" width="936" height="620"></div>
+        <div class="shot"><img loading="lazy" src="img/focus-done.webp" alt="التركيز خلص: زوّد ١٠ دقايق أو خد بريك" width="984" height="748"></div>
+      </div>
+    </div>
+
+    <div class="show flip">
+      <div class="pair">
+        <div class="shot"><img loading="lazy" src="img/prayer.webp" alt="مواقيت الصلاة والتاريخ الهجري" width="936" height="846"></div>
+        <div class="shot"><img loading="lazy" src="img/settings-day.webp" alt="إعدادات مواقيت الصلاة والأذان" width="1040" height="1440"></div>
+      </div>
+      <div class="txt">
+        <span class="eyebrow">الصلاة</span>
+        <h3>قبل الأذان بدقايق</h3>
+        <p>كيوب يحسب المواقيت من مدينتك (مصرية أو عربية) ويبدأ تنبيهه بـ«الله أكبر الله أكبر». الأذان نفسه بتختاره إنت من ملفات صوت عندك.</p>
+        <ul><li>تنبيه قبل الأذان بعدد دقايق من اختيارك، وتنبيه عند الأذان نفسه</li><li>التاريخ الهجري مع تعديل يوم لو الرؤية اختلفت</li><li>الحساب فلكي ودقته حوالي دقيقتين، والتقويم الرسمي هو المرجع</li></ul>
+      </div>
+    </div>
+
+    <div class="show">
+      <div class="txt">
+        <span class="eyebrow">اسأله</span>
+        <h3>«ماتش المنتخب امتى؟»</h3>
+        <p>اكتب بالمصري أو بالإنجليزي: يفتح مواقع، يدوّر، يضيف مهام، يبدأ تركيز. ولو الجملة مش مفهومة، يفتح بحث ويقرا أول ٥ نتايج ويطلّعلك ملخّص بالمصادر.</p>
+        <ul><li>أكتر من ٤٠ موقع جاهز، وآلة حاسبة وملفات وتيرمنال من قايمة محدّدة</li><li>الملخّص جمل حقيقية من الصفحات، مش كلام مولَّد</li><li>مفيش أمر بيتنفّذ كـ shell من اللي بتكتبه</li></ul>
+      </div>
+      <div class="pair">
+        <div class="shot"><img loading="lazy" src="img/command.webp" alt="شباك اطلب من كيوب" width="1352" height="618"></div>
+        <div class="shot"><img loading="lazy" src="img/research.webp" alt="ملخص أول ٥ نتايج بحث" width="1026" height="746"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="moves" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">حركات وقعات</span>
+      <h2>بيركب، وبيقع بأسلوبه</h2>
+      <p>كيوب ماشي على رجليه، وساعات يركب حاجة ويلف بيها حوالين الشاشة كلها من فوق ومن الحيطان، من دقيقة لتلات دقايق من غير ما يقف. ولو مسكته وسبته، بيقع بطريقة مختلفة كل مرة، وبجملة واحدة بس.</p>
+    </div>
+    <h3 class="mvh">٧ حاجات بيركبها</h3>
+    <div class="mvgrid">
+      <div class="mv"><img loading="lazy" src="img/mv-ride-bike.webp" alt="كيوب عجلة" width="300" height="300"><b>عجلة</b><q>خدت العجلة في مشوار صغير!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-ride-moto.webp" alt="كيوب موتوسيكل" width="300" height="300"><b>موتوسيكل</b><q>بروووم! سيبوا الطريق يا جماعة!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-ride-skate.webp" alt="كيوب سكيت" width="300" height="300"><b>سكيت</b><q>سكيت يا جماعة! بحبه أوي!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-ride-car.webp" alt="كيوب عربية" width="300" height="300"><b>عربية</b><q>عربيتي الصغيرة! بيب بيب!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-ride-scooter.webp" alt="كيوب سكوتر" width="300" height="300"><b>سكوتر</b><q>سكوتر! أسرع من المشي!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-ride-chair.webp" alt="كيوب كرسي المكتب" width="300" height="300"><b>كرسي المكتب</b><q>بنزّل الكرسي في سباق يا عم!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-ride-carpet.webp" alt="كيوب سجادة سحرية" width="300" height="300"><b>سجادة سحرية</b><q>سجادة سحرية! طلباتك أوامر!</q></div>
+    </div>
+    <h3 class="mvh">١٢ وقعة</h3>
+    <div class="mvgrid">
+      <div class="mv"><img loading="lazy" src="img/mv-fall-plain.webp" alt="كيوب من غير حاجة" width="300" height="300"><b>من غير حاجة</b><q>كدا من غير أي حاجة؟! لاااا!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-parachute.webp" alt="كيوب باراشوت" width="300" height="300"><b>باراشوت</b><q>أفتح الشمسية! أفتح الشمسية!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-umbrella.webp" alt="كيوب شمسية" width="300" height="300"><b>شمسية</b><q>زي ماري بوبينز بالظبط!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-helicopter.webp" alt="كيوب هليكوبتر" width="300" height="300"><b>هليكوبتر</b><q>أنا هليكوبتر! ووووو!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-rocket.webp" alt="كيوب صاروخ" width="300" height="300"><b>صاروخ</b><q>الصاروخ اشتغل يا عم!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-balloons.webp" alt="كيوب بالونات" width="300" height="300"><b>بالونات</b><q>بالونات! أنا طاير!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-cape.webp" alt="كيوب عباية سوبر" width="300" height="300"><b>عباية سوبر</b><q>سوبر كيوب في الخدمة!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-spring.webp" alt="كيوب نطّاطة" width="300" height="300"><b>نطّاطة</b><q>بووينج! بووينج!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-glider.webp" alt="كيوب طيّارة شراعية" width="300" height="300"><b>طيّارة شراعية</b><q>طيّارة شراعية! بنسّم الهوا!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-ufo.webp" alt="كيوب طبق طائر" width="300" height="300"><b>طبق طائر</b><q>طبق طائر! خدوني لكوكبكم!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-bubble.webp" alt="كيوب فقاعة" width="300" height="300"><b>فقاعة</b><q>أنا جوّه فقاعة صابون يا جماعة!</q></div>
+      <div class="mv"><img loading="lazy" src="img/mv-fall-wings.webp" alt="كيوب أجنحة" width="300" height="300"><b>أجنحة</b><q>أنا فرخة بتطير! كاك كاك!</q></div>
+    </div>
+  </div>
+</section>
+
+<section id="games" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">استراحة</span>
+      <h2>٨ ألعاب لدقيقتين بريك</h2>
+      <p>كروت الذاكرة بتلعبها ضد كيوب نفسه، وهو بيفتكر ٦٢٪ بس من الكروت.. علشان تقدر تكسبه.</p>
+    </div>
+    <div class="games">
+      <div class="g"><img loading="lazy" src="img/game-memory.webp" alt="كروت الذاكرة" width="1112" height="1554"><b>كروت الذاكرة</b></div>
+      <div class="g"><img loading="lazy" src="img/game-xo.webp" alt="إكس أو" width="746" height="1092"><b>إكس أو</b></div>
+      <div class="g"><img loading="lazy" src="img/game-snake.webp" alt="الثعبان" width="1032" height="1392"><b>الثعبان</b></div>
+      <div class="g"><img loading="lazy" src="img/game-whack.webp" alt="امسك كيوب" width="924" height="1272"><b>امسك كيوب</b></div>
+      <div class="g"><img loading="lazy" src="img/game-rocks.webp" alt="كسّر الصخور" width="1192" height="1712"><b>كسّر الصخور</b></div>
+      <div class="g"><img loading="lazy" src="img/game-race.webp" alt="عربية السباق" width="1198" height="1712"><b>عربية السباق</b></div>
+      <div class="g"><img loading="lazy" src="img/game-rps.webp" alt="حجر ورقة مقص" width="1010" height="938"><b>حجر ورقة مقص</b></div>
+      <div class="g" style="display:grid;place-items:center;padding:18px"><div><div style="font-family:var(--display);font-size:54px;color:var(--sun);line-height:1">؟</div><b>خمّن الرقم</b></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="closet">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">دولاب كيوب</span>
+      <h2>فستان، تاج، ودان قطة</h2>
+      <p>غيّر لونه وشكله ولبسه ونضارته وراس الأنتينا، أو دوس على ستايل جاهز. وغيّر اسمه كمان: كيوب، كيوبة، لولو، أو أي اسم تحبه.</p>
+    </div>
+    <img loading="lazy" src="img/outfits.webp" alt="مجموعة من ستايلات كيوب" width="1560" height="800">
+    <div class="chips"><span>٣ فساتين</span><span>هودي وسويتر</span><span>كاب سوبر هيرو</span><span>تاج وهالة</span><span>ودان قطة وأرنب</span><span>سماعات</span><span>أجنحة</span><span>نضارات</span><span>خدود وقلوب</span></div>
+  </div>
+</section>
+
+<div class="wall" aria-label="من كلام كيوب">
+  <div class="rail" id="rail1"></div>
+  <div class="rail r2" id="rail2"></div>
+</div>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">الخصوصية</span>
+      <h2>بياناتك مش بتغادر جهازك</h2>
+      <p>مفيش حساب ولا تسجيل. المهام والإعدادات ملفات عادية في فولدر الإعدادات.</p>
+    </div>
+    <div class="priv">
+      <div class="box local"><h3>بيفضل عندك</h3><ul><li>المهام والمواعيد والإعدادات والنتايج</li><li>اسمك وطريقة مناداتك</li><li>مواقيت الصلاة (بتتحسب على جهازك)</li><li>ملفات الأذان اللي بتختارها</li></ul></div>
+      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>الكلام اللي مفهمهوش، علشان يدوّر عليه</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" style="background:var(--ink-2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">التحميل</span>
+      <h2>ثبّته في دقيقة</h2>
+      <p>الإصدار الحالي لينكس (Ubuntu وGNOME). ويندوز وماك قيد الشغل.</p>
+    </div>
+    <div class="os">
+      <div class="card on"><h3>لينكس</h3><p>متاح الآن</p><span class="pill ok">شغّال</span></div>
+      <div class="card soon"><h3>ويندوز</h3><p>نسخة تثبيت جاهزة</p><span class="pill wait">قريباً</span></div>
+      <div class="card soon"><h3>ماك</h3><p>نسخة تثبيت جاهزة</p><span class="pill wait">قريباً</span></div>
+    </div>
+    <div class="codewrap">
+<pre id="code"><span class="c"># 1) المتطلبات (Ubuntu / Debian)</span>
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-rsvg-2.0 fonts-noto-core
+
+<span class="c"># 2) نزّل كيوب وشغّله</span>
+git clone REPO_URL cube
+cd cube
+GDK_BACKEND=x11 python3 cube_demo.py</pre>
+      <button class="copy" id="copy" type="button">انسخ</button>
+    </div>
+    <p style="margin-top:14px;color:var(--mute);font-size:16px">بيشتغل على Wayland من خلال XWayland. لو غيّرت الاختصار من الإعدادات هيتسجّل في GNOME.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:860px">
+    <div class="head"><h2>أسئلة بتتسأل</h2></div>
+    <details><summary>هو مجاني فعلاً؟</summary><p>أيوه، مجاني ومفتوح المصدر. مفيش اشتراك ولا إعلانات.</p></details>
+    <details><summary>بيبعت بياناتي لأي حد؟</summary><p>لا. كل حاجة محفوظة على جهازك. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله، والبحث بيحصل بس لما تكتب حاجة مش مفهومة.</p></details>
+    <details><summary>ليه الأذان مش جوّه البرنامج؟</summary><p>تسجيلات المؤذنين المشهورين عليها حقوق نشر، فمش هنوزّعها من غير إذن. تضيف الملف اللي يعجبك من الإعدادات وبيظهر في القايمة.</p></details>
+    <details><summary>هو ذكاء اصطناعي؟</summary><p>لا. كيوب بيفهم كلمات وجمل معروفة، وملخّص البحث جمل حقيقية من الصفحات. ده بيخليه سريع وبيشتغل من غير مفاتيح أو حسابات.</p></details>
+    <details><summary>هل أقدر أغيّر كلامه؟</summary><p>كل جمل كيوب في ملف واحد (lines.json). المطوّر بيحدّثه مع الإصدارات، ومفيش شاشة تعديل للمستخدم.</p></details>
+    <details><summary>إمتى ويندوز وماك؟</summary><p>بنجهّز نسخة تانية تشتغل على الثلاثة أنظمة. هنعلن عنها هنا.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="big">كيوب</div>
+    <p>اتعمل بحب في مصر، لكل موظف بيقعد ساعات قدام الشاشة.</p>
+    <p style="margin-top:8px">ترخيص MIT · <a href="REPO_URL">الكود على GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var lines=[
+    "صباح الفل يا هندسة! الشغل مش هيخلص لوحده.",
+    "قلتلك مية! ماسمعتش؟",
+    "ضهرك هيشتكي! قوم!",
+    "الشاي ده مش مشروب، ده نظام تشغيل!",
+    "إيه الفرق بين الاجتماع والإيميل؟ الاجتماع بياخد ساعة، والإيميل كان هياخد دقيقة.",
+    "ماتسيبنيش أوقع! أنا بخاف من المرتفعات!",
+    "المهمة دي متأخرة.. وأنا لسه هنا على فكرة.",
+    "ارفع راسك شوية.. ده مش اجتماع مع الأرض!",
+    "السما بتشتّي برّه، خد الشمسية!"
+  ];
+  var b=document.getElementById('bubble'),i=0;
+  setInterval(function(){i=(i+1)%lines.length;b.textContent=lines[i];b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')},4200);
+
+  var wall=[
+    ["الفلوس","قال لي: هنام بدري. الساعة ٣ الفجر."],["الشغل ما بيخلصش","هو بس بيتأجّل لبكره."],["رأي كيوب","الإجازة زي الراتب.. بتيجي بسرعة وتخلص أسرع!"],
+    ["مرة واحد راح الشغل بدري","لقى نفسه لوحده. اتضح إن النهاردة الجمعة!"],["تحذير","ضهرك هيشتكي! قوم!"],["الكرسي","بقالك كتير قاعد.. دي مش وظيفة، ده كرسي!"],
+    ["لما تتجاهله","هتكلّم نفسي يعني؟"],["لما ينقّلوه","إيه ده؟ إنت ماسكني من الدماغ؟!"],["لما يقع","يا ساتر! إلحقوني!"],["لما يتلمس","ماتزغزغنيش! ههه."],
+    ["قاعدة ٢٠-٢٠-٢٠","بُص لحاجة بعيدة ٢٠ ثانية، العين الناشفة مش لطيفة."],["بعد الغدا","أنا نعسان.. بس مستنّيك."],["على الباب","الشغل خلص؟ تستاهل تروّح."],["وقت اللعب","فاضي دقيقتين؟ أنا عندي لعبة حلوة!"]
+  ];
+  function fill(id,from){var r=document.getElementById(id),h='';for(var k=0;k<2;k++)for(var j=0;j<wall.length;j++){var w=wall[(j+from)%wall.length];h+='<div class="q"><small>'+w[0]+'</small>'+w[1]+'</div>'}r.innerHTML=h}
+  fill('rail1',0);fill('rail2',7);
+
+  var c=document.getElementById('copy');
+  c.addEventListener('click',function(){
+    var t=document.getElementById('code').innerText.replace(/\n{2,}/g,'\n');
+    try{navigator.clipboard.writeText(t).then(function(){c.textContent='اتنسخ';setTimeout(function(){c.textContent='انسخ'},1800)},function(){c.textContent='انسخ بإيدك'})}catch(e){c.textContent='انسخ بإيدك'}
+  });
+})();
+</script>
+</body>
+</html>
