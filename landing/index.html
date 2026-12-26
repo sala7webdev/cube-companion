@@ -223,6 +223,25 @@ img{height:auto}
 /* scroll reveal: the script hides an element only when it can also show it again */
 .pre{opacity:0}
 section,footer{overflow-x:clip}
+
+/* suggestion box */
+.sugg{display:grid;gap:14px;background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.sugg label{display:grid;gap:6px;font-weight:700}
+.sugg label small{color:var(--mute);font-weight:400}
+.sugg textarea,.sugg input{width:100%;font:inherit;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sugg textarea{min-height:130px;resize:vertical}
+.sugg textarea:focus,.sugg input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.sugg .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sugg .trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sugg button{justify-self:start;cursor:pointer;border:0;font:inherit}
+.sugg button[disabled]{opacity:.6;cursor:wait}
+.sugg output{min-height:1.4em;color:var(--green)}
+.sugg output.bad{color:var(--pink)}
+.sugg .hint{color:var(--mute);font-size:15px}
+@media(max-width:620px){.sugg .two{grid-template-columns:1fr}}
+#family .games{grid-template-columns:repeat(2,1fr)}
+#family .g img{width:100%;height:auto;aspect-ratio:1080/740;object-fit:cover;object-position:bottom}
+@media(max-width:600px){#family .games{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -304,7 +323,10 @@ section,footer{overflow-x:clip}
       <div class="card"><div class="ic c3">◎</div><h3>وقت تركيز وبريك</h3><p>اختار المدة وهو يسكت. لما تخلص يقولك: زوّد ١٠ دقايق ولا هتاخد بريك.</p></div>
       <div class="card"><div class="ic c4">☪</div><h3>مواقيت الصلاة</h3><p>بتتحسب من مدينتك، مع التاريخ الهجري وتنبيه قبل الأذان بعدد الدقايق اللي تختارها، وصوت أذان من اختيارك.</p></div>
       <div class="card"><div class="ic c5">☂</div><h3>طقس على شاشتك</h3><p>خلفية متحرّكة في القايمة، ولو بتمطّر يظهر فوق راسه سحابة صغيرة بتشتّي.</p></div>
-      <div class="card"><div class="ic c6">✎</div><h3>اطلب منه بالمصري</h3><p>«افتح يوتيوب وابحث عن وصفات كحك العيد» أو «ماتش المنتخب امتى؟». ولو ماعرفش يفهمك، يسأل جوجل، ومع إضافة المتصفح يوريك صورة من إجابة جوجل.</p></div>
+      <div class="card"><div class="ic c6">✎</div><h3>اطلب منه بالمصري</h3><p>«افتح يوتيوب وابحث عن وصفات كحك العيد» أو «ماتش المنتخب امتى؟». ولو ماعرفش يفهمك، يسأل جوجل، ومع إضافة المتصفح يقولك نص أول نتيجة.</p></div>
+      <div class="card"><div class="ic c1">☻</div><h3>عيلة كيوب</h3><p>أخ كبير وأخ صغير يلعبوا معاه ماتشات واحد ضد واحد أو التلاتة مع بعض، وإيديهم بتتحرك مع الكورة والمضرب والحبل.</p></div>
+      <div class="card"><div class="ic c2">☾</div><h3>بينام لما تقوله</h3><p>تختار المدة، يطلّع سريره من الشنطة وينام على طرف الشاشة، وطول ما هو نايم مفيش تذكيرات.</p></div>
+      <div class="card"><div class="ic c3">◔</div><h3>تأجيل بعدّاد</h3><p>لو أجّلت تذكير، يظهر عدّاد صغير فوق راسه ومايكلمكش عنه لحد ما الوقت يخلص. والقايمة فيها ساعة وخلفية تختارها بنفسك.</p></div>
     </div>
   </div>
 </section>
@@ -361,8 +383,8 @@ section,footer{overflow-x:clip}
       <div class="txt">
         <span class="eyebrow">اسأله</span>
         <h3>«ماتش المنتخب امتى؟»</h3>
-        <p>اكتب بالمصري أو بالإنجليزي: يفتح مواقع، يدوّر، يضيف مهام، يبدأ تركيز. ولو الجملة مش مفهومة، يسأل جوجل. ومع إضافة المتصفح بيصوّرلك الإجابة ويقفل التاب لوحده.</p>
-        <ul><li>أكتر من ٤٠ موقع جاهز، وآلة حاسبة وملفات وتيرمنال من قايمة محدّدة</li><li>الإجابة صورة من صفحة جوجل نفسها. من غير الإضافة، البحث بيفضل مفتوح في متصفحك</li><li>مفيش أمر بيتنفّذ كـ shell من اللي بتكتبه</li></ul>
+        <p>اكتب بالمصري أو بالإنجليزي: يفتح مواقع، يدوّر، يضيف مهام، يبدأ تركيز. ولو الجملة مش مفهومة، يسأل جوجل. ومع إضافة المتصفح بيقرا أول نتيجة ويقولهالك ويقفل التاب لوحده.</p>
+        <ul><li>أكتر من ٤٠ موقع جاهز، وآلة حاسبة وملفات وتيرمنال من قايمة محدّدة</li><li>الإجابة نص من صفحة جوجل نفسها. من غير الإضافة، البحث بيفضل مفتوح في متصفحك</li><li>مفيش أمر بيتنفّذ كـ shell من اللي بتكتبه</li></ul>
       </div>
       <div class="solo">
         <div class="shot"><img loading="lazy" src="img/command.webp" alt="شباك اطلب من كيوب" width="1352" height="618"></div>
@@ -426,6 +448,22 @@ section,footer{overflow-x:clip}
   </div>
 </section>
 
+<section id="family" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">جديد</span>
+      <h2>عيلة كيوب.. وكمان بينام</h2>
+      <p>نادي على كيوب الكبير وكيوب الصغير، واتفرج عليهم بيلعبوا: بينج بونج، تنس، كورة طايرة، سلة، قدم، الكورة في النص، البطاطا السخنة ونط الحبل. ولو واحد فيهم نام، الصاحيين يكمّلوا.</p>
+    </div>
+    <div class="games">
+      <div class="g"><img loading="lazy" src="img/family-pingpong.webp" alt="كيوب وأخوه الكبير بيلعبوا بينج بونج" width="1080" height="740"><b>بينج بونج</b></div>
+      <div class="g"><img loading="lazy" src="img/family-rope.webp" alt="التلاتة بينطّوا الحبل" width="1080" height="740"><b>نط الحبل</b></div>
+      <div class="g"><img loading="lazy" src="img/family-potato.webp" alt="التلاتة بيلعبوا البطاطا السخنة" width="1080" height="740"><b>البطاطا السخنة</b></div>
+      <div class="g"><img loading="lazy" src="img/family-sleep.webp" alt="كيوب نايم في سريره" width="700" height="480"><b>نوم بالميعاد اللي تختاره</b></div>
+    </div>
+  </div>
+</section>
+
 <section class="closet">
   <div class="wrap">
     <div class="head">
@@ -484,13 +522,30 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   </div>
 </section>
 
+<section id="suggest" hidden>
+  <div class="wrap" style="max-width:720px">
+    <div class="head"><span class="eyebrow">رأيك يهمنا</span><h2>عندك فكرة لكيوب؟</h2><p>قول لنا إيه اللي ناقصه أو إيه اللي مضايقك.</p></div>
+    <form class="sugg" novalidate>
+      <label>اقتراحك<textarea name="message" maxlength="1000" required placeholder="نفسي كيوب يعمل..."></textarea></label>
+      <div class="two">
+        <label><span>اسمك <small>(لو تحب)</small></span><input name="name" maxlength="60" autocomplete="name"></label>
+        <label><span>إيميلك <small>(لو عايز رد)</small></span><input name="email" type="email" maxlength="120" autocomplete="email" dir="ltr"></label>
+      </div>
+      <div class="trap" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off"></div>
+      <button type="submit" class="btn btn-sun">ابعت اقتراحك</button>
+      <output role="status"></output>
+      <div class="hint">اللي بتكتبه هنا بيتبعت ويتحفظ عند صاحب المشروع علشان يطوّر كيوب. ماتكتبش كلمات سر أو بيانات خاصة.</div>
+    </form>
+  </div>
+</section>
+
 <section id="faq">
   <div class="wrap" style="max-width:860px">
     <div class="head"><h2>أسئلة بتتسأل</h2></div>
     <details><summary>هو مجاني فعلاً؟</summary><p>أيوه، مجاني ومفتوح المصدر. مفيش اشتراك ولا إعلانات.</p></details>
     <details><summary>بيبعت بياناتي لأي حد؟</summary><p>مفيش حساب ولا سيرفر بتاعنا، وحاجتك محفوظة على جهازك. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله. ولما تطلب بحث أو تكتب حاجة مش مفهومة، كلامك بيروح لجوجل.</p></details>
     <details><summary>ليه الأذان مش جوّه البرنامج؟</summary><p>تسجيلات المؤذنين المشهورين عليها حقوق نشر، فمش هنوزّعها من غير إذن. تضيف الملف اللي يعجبك من الإعدادات وبيظهر في القايمة.</p></details>
-    <details><summary>هو ذكاء اصطناعي؟</summary><p>لا. كيوب بيفهم كلمات وجمل معروفة، وإجابة البحث صورة من جوجل نفسه. ده بيخليه سريع وبيشتغل من غير مفاتيح أو حسابات.</p></details>
+    <details><summary>هو ذكاء اصطناعي؟</summary><p>لا. كيوب بيفهم كلمات وجمل معروفة، وإجابة البحث نص من جوجل نفسه. ده بيخليه سريع وبيشتغل من غير مفاتيح أو حسابات.</p></details>
     <details><summary>هل أقدر أغيّر كلامه؟</summary><p>كل جمل كيوب في ملف واحد (lines.json). المطوّر بيحدّثه مع الإصدارات، ومفيش شاشة تعديل للمستخدم.</p></details>
     <details><summary>فيه نسخة ويندوز أو ماك؟</summary><p>نسخة ويندوز موجودة بس لسه تجريبية. ماك لسه قيد الشغل.</p></details>
   </div>
@@ -562,6 +617,29 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   });
 })();
 </script>
+<script>
+(function(){
+  /* where suggestions are sent: the VPS address or a Formspree form. Empty = the box stays hidden. */
+  var ENDPOINT='';
+  var sec=document.getElementById('suggest');
+  if(!ENDPOINT||!sec)return;
+  sec.hidden=false;
+  var f=sec.querySelector('form'),btn=f.querySelector('button'),out=f.querySelector('output');
+  function say(text,bad){out.textContent=text;out.classList.toggle('bad',!!bad)}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(f.elements.message.value.trim().length<3){say('اكتب اقتراحك الأول.',true);f.elements.message.focus();return}
+    if(!f.elements.email.checkValidity()){say('الإيميل ده شكله مش مظبوط.',true);f.elements.email.focus();return}
+    btn.disabled=true;say('بيتبعت...');
+    var stop=new AbortController(),t=setTimeout(function(){stop.abort()},15000);
+    fetch(ENDPOINT,{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams(new FormData(f)),signal:stop.signal})
+      .then(function(r){if(!r.ok)throw r.status;f.reset();say('وصلنا اقتراحك، شكراً!')})
+      .catch(function(s){say(s===429?'بعتّ كتير ورا بعض، جرّب بعد شوية.':'مااتبعتش. جرّب تاني بعد شوية.',true)})
+      .then(function(){clearTimeout(t);btn.disabled=false});
+  });
+})();
+</script>
+
 
 </body>
 </html>
