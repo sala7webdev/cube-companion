@@ -1,0 +1,65 @@
+name: Build installers
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number
+        default: "0.1.0"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        id: msys
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-python
+            mingw-w64-x86_64-python-gobject
+            mingw-w64-x86_64-python-cairo
+            mingw-w64-x86_64-gtk3
+            mingw-w64-x86_64-librsvg
+            mingw-w64-x86_64-adwaita-icon-theme
+            mingw-w64-x86_64-pyinstaller
+      - name: Run from source (shows any Python error in the log)
+        shell: msys2 {0}
+        run: timeout 90 python cube_demo.py --seconds 8
+      - name: Build the program
+        shell: msys2 {0}
+        run: >-
+          pyinstaller --noconfirm --windowed --onedir --name Cube --icon packaging/windows/cube.ico
+          --add-data "lines.json:." --add-data "adhan/README.txt:adhan" cube_demo.py
+      - name: Start the built program and take a screenshot
+        shell: pwsh
+        run: |
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'mingw|msys' }) -join ';'
+          New-Item -ItemType Directory -Force out | Out-Null
+          $p = Start-Process dist\Cube\Cube.exe -ArgumentList '--seconds','25' -PassThru
+          Start-Sleep -Seconds 14
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $img.Save("out\screenshot.png")
+          if (-not $p.WaitForExit(40000)) { $p.Kill(); throw "Cube.exe did not close by itself" }
+          if ($p.ExitCode -ne 0) { throw "Cube.exe failed with code $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: out/screenshot.png
+      - name: Make the installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=${{ inputs.version }}" packaging\windows\cube.iss
+          git -c core.autocrlf=false archive --format=tar.gz --prefix=cube/ -o out/Cube-linux.tar.gz HEAD
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ inputs.version }}" out/CubeSetup.exe out/Cube-linux.tar.gz --title "Cube ${{ inputs.version }}" --notes "Windows installer (experimental) and Linux source package."
