@@ -87,7 +87,7 @@ COLORS = {"white": ("#f6f9fc", "#aab6c6"), "sky": ("#8fd3ff", "#4a9ed1"), "pink"
           "mint": ("#a8f0cf", "#4dbb91"), "peach": ("#ffcba4", "#d9895a"), "steel": ("#b5bcc8", "#6f7889"), "night": ("#4a5166", "#1f2433")}
 SHAPES = {"sharp": (8, 14, 8), "square": (38, 38, 22), "soft": (54, 44, 30), "round": (67, 46, 40)}     # head rx, screen rx, body rx
 import cube_wear as wear
-STYLE = dict(color="white", shape="square", glasses="none", clothes="none", hat="none", antenna="ball", cheeks="none", extra="none")
+STYLE = dict(color="white", shape="square", glasses="none", clothes="none", hat="none", antenna="ball", cheeks="none", extra="none", shoes="none")
 def set_style(cfg):
     for k in STYLE:
         v = cfg.get("style_" + k)
@@ -159,7 +159,16 @@ def legs(hd, hs, leg="stand", face=0):
         out.append('<g><rect x="%d" y="%d" width="20" height="%d" rx="9" fill="#46546a" stroke="#2b3340" stroke-width="2.5" transform="rotate(%d %d %d)"/>'
                    '<ellipse cx="%d" cy="%d" rx="17" ry="8" fill="#ffd23f" stroke="#c9971a" stroke-width="2.5"/></g>'
                    % (cx - 10 + int(dx) // 2, top, bot - top, -dx * 1.2, cx, top, cx + dx + 4, bot + 3))
+        if STYLE.get("shoes", "none") != "none": out[-1] += shoe(STYLE["shoes"], cx + dx + 4, bot + 3)
     return "".join(out)
+
+def shoe(kind, x, y):
+    """Football boots with striped socks, or fat red sneakers."""
+    if kind == "boots":
+        return ('<rect x="%d" y="%d" width="22" height="17" rx="4" fill="#e0262f" stroke="#8f1d1d" stroke-width="2"/><path d="M%d %d h22" stroke="#fff" stroke-width="4"/>' % (x - 15, y - 21, x - 15, y - 14) +
+                '<ellipse cx="%d" cy="%d" rx="19" ry="9" fill="#1d1d24" stroke="#000" stroke-width="2"/><path d="M%d %d l5 8 M%d %d l5 8" stroke="#fff" stroke-width="2.5"/>' % (x, y, x - 4, y - 6, x + 4, y - 6))
+    return ('<ellipse cx="%d" cy="%d" rx="21" ry="11" fill="#e8334a" stroke="#8f1d2a" stroke-width="2.5"/><path d="M%d %d q21 9 42 0" stroke="#fff" stroke-width="5" fill="none"/>' % (x, y - 1, x - 21, y + 2) +
+            '<path d="M%d %d l10 6 M%d %d l-10 6" stroke="#fff" stroke-width="2.5"/>' % (x - 6, y - 10, x + 4, y - 10))
 
 def _shaped_cube(hd, hs):
     c = CUBE.replace("var(--head,#f6f9fc)", hd).replace("var(--hs,#aab6c6)", hs)
@@ -177,4 +186,4 @@ def svg(mood="w", kind="happy", dx=0, pose="idle", props="", L=None, R=None, leg
     ant = wear.antenna(STYLE["antenna"], ANT[mood])
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d"><defs>%s</defs>'
             '<g>%s%s<use href="#cube"/>%s%s%s%s%s%s%s%s</g></svg>') % (VBW, VBH, VBX, VBY, VBW, VBH, _shaped_cube(hd, hs), pback, walk + wear.back(STYLE["clothes"], STYLE["extra"]), ant, clothes_svg(STYLE["clothes"]), face(kind, mood, dx) + wear.cheeks(STYLE["cheeks"]),
-                                                                 glasses_svg(STYLE["glasses"]), arms(ll, rr, mood), wear.extra(STYLE["extra"]), hat_svg(STYLE["hat"]), props)
+                                                                 glasses_svg(STYLE["glasses"]), arms(ll, rr, mood), wear.extra(STYLE["extra"], dx), hat_svg(STYLE["hat"]) + (wear.goggles() if STYLE["glasses"] == "goggles" else ""), props)

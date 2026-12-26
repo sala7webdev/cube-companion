@@ -14,12 +14,24 @@ AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 def ar(n): return str(n).translate(AR)
 def clamp(v, a, b): return max(a, min(b, v))
 
-BROTHERS = {
-    "big":   dict(name="كيوب الكبير", size=1.0, skill=.10, run=250,
-                  style=dict(color="sky", shape="square", hat="cap", glasses="none", clothes="jersey", antenna="star", cheeks="none", extra="none")),
-    "small": dict(name="كيوب الصغير", size=1.0, skill=.20, run=300,
-                  style=dict(color="peach", shape="round", hat="beanie", glasses="round", clothes="hoodie", antenna="heart", cheeks="blush", extra="none")),
+BROTHERS = {       # by default each looks exactly like Cube, only in his own color (the second one if Cube already wears the first)
+    "big":   dict(name="كيوب الكبير", size=1.0, skill=.10, run=250, colors=("sky", "mint")),
+    "small": dict(name="كيوب الصغير", size=1.0, skill=.20, run=300, colors=("peach", "lavender")),
 }
+# ready-made sports outfits, offered in the style window
+OUTFITS = {
+    "captain": dict(hat="sweatband", glasses="none", clothes="stripes", antenna="star", cheeks="none", extra="coach", shoes="boots"),
+    "sporty":  dict(hat="capback", glasses="goggles", clothes="bigvest", antenna="heart", cheeks="freckles", extra="bandage", shoes="sneakers"),
+}
+STYLE_KEYS = ("color", "shape", "glasses", "clothes", "hat", "antenna", "cheeks", "extra", "shoes")
+
+def brother_style(key, cfg):
+    """Cube's own look, recolored, with whatever the user changed for this brother on top."""
+    style = {k: cfg["style_" + k] for k in STYLE_KEYS}
+    first, second = BROTHERS[key]["colors"]; style["color"] = second if style["color"] == first else first
+    style.update(cfg.get("bro_" + key) or {})
+    return style
+
 MAIN_SKILL, MAIN_RUN = .15, 275          # skill = chance to miss a ball
 
 # id -> (name, players, icon)
@@ -65,8 +77,8 @@ def tool_svg(p):
     if not tool: return ""
     x, y = (lx, ly) if side == 0 else (rx, ry)
     head = ('<circle cx="0" cy="-48" r="23" fill="#d9262f" stroke="#7d1119" stroke-width="4"/>' if tool == "paddle" else
-            '<ellipse cx="0" cy="-62" rx="28" ry="35" fill="#fff" fill-opacity=".28" stroke="#e8334a" stroke-width="7"/>'
-            '<path d="M-14 -90 V-34 M0 -96 V-28 M14 -90 V-34 M-26 -74 H26 M-28 -58 H28 M-24 -44 H24" stroke="#eef2ff" stroke-width="1.6" fill="none"/>')
+            '<ellipse cx="0" cy="-62" rx="28" ry="35" fill="#fff7c2" fill-opacity=".85" stroke="#e8334a" stroke-width="7"/>'
+            '<path d="M-18 -87 V-37 M-9 -93 V-31 M0 -96 V-28 M9 -93 V-31 M18 -87 V-37 M-21 -84 H21 M-26 -73 H26 M-27 -62 H27 M-26 -51 H26 M-22 -40 H22" stroke="#2b3550" stroke-width="2.2" fill="none"/>')
     return ('<!--FRONT--><g transform="translate(%d %d) rotate(%d)"><path d="M0 8 V-28" stroke="#6b4423" stroke-width="11" stroke-linecap="round"/>%s</g>'
             '<circle cx="%d" cy="%d" r="10" fill="#ffd23f" stroke="#c9971a" stroke-width="2"/>') % (x, y, ang, head, x, y)
 
@@ -271,12 +283,33 @@ class Net(Match):
             cr.set_source_rgb(.85, .9, .95); cr.rectangle(cx - w, H - 61, 2 * w, 2); cr.fill()
             cr.set_source_rgb(.2, .25, .35); cr.set_line_width(5)
             for x in (cx - w + 14, cx + w - 14): cr.move_to(x, H - 50); cr.line_to(x, H); cr.stroke()
-            cr.set_source_rgba(1, 1, 1, .85); cr.rectangle(cx - 2, H - g["net"] - 8, 4, g["net"] - 52); cr.fill()
+            self.draw_net(cr, H - 60, g["net"] - 42, 13, 30)
         else:
-            h = g["net"]; cr.set_source_rgb(.85, .88, .95); cr.set_line_width(5); cr.move_to(cx, H); cr.line_to(cx, H - h); cr.stroke()
-            cr.set_line_width(1); cr.set_source_rgba(1, 1, 1, .6)
-            for k in range(6):
-                y = H - h + k * min(9, h / 6); cr.move_to(cx - 12, y); cr.line_to(cx + 12, y); cr.stroke()
+            h = g["net"]; self.draw_net(cr, H, h, 17, h if self.gid == "tennis" else 58)     # volleyball: open under the net
+
+    def draw_net(self, cr, floor, h, w, depth):
+        """Seen a little from the side: the near post on the left, the far one on the right and higher."""
+        cx, rise = self.cx, w * .55; top = floor - h
+        a, b = (cx - w, top + rise / 2), (cx + w, top - rise / 2)            # tops of the two posts
+        depth = min(depth, h - rise)
+        cr.save()
+        def band():
+            cr.move_to(*a); cr.line_to(*b); cr.line_to(b[0], b[1] + depth); cr.line_to(a[0], a[1] + depth); cr.close_path()
+        band(); cr.set_source_rgba(.1, .13, .22, .28); cr.fill_preserve(); cr.clip()
+        cr.set_line_width(1.3); cr.set_source_rgb(.5, .56, .7)
+        x = a[0]
+        while x <= b[0]:
+            cr.move_to(x, b[1] - 2); cr.line_to(x, a[1] + depth); x += 5.5
+        y = 7.0
+        while y < depth:
+            cr.move_to(a[0], a[1] + y); cr.line_to(b[0], b[1] + y); y += 7
+        cr.stroke(); cr.restore(); cr.save()
+        cr.set_line_cap(cairo.LINE_CAP_ROUND)
+        for width, col in ((6, (.16, .2, .3)), (3.4, (1, 1, 1))):            # the tape along the top
+            cr.set_line_width(width); cr.set_source_rgb(*col); cr.move_to(*a); cr.line_to(*b); cr.stroke()
+        cr.set_line_width(5); cr.set_source_rgb(.55, .61, .75)
+        for x, y in (a, b): cr.move_to(x, floor); cr.line_to(x, y - 3); cr.stroke()
+        cr.restore()
 
 class Football(Match):
     target = 3
@@ -545,7 +578,7 @@ class Family:
         if c:
             if c.mode == "pop" and c.pop_dir < 0: c.pop_dir = 1; c.pop_t = 0.0
             return
-        b = BROTHERS[key]; c = self.make_cube(b["size"], b["style"]); c.t = clamp(self.main.px + (-230 if key == "big" else 230), 80, c.W - 80)
+        b = BROTHERS[key]; c = self.make_cube(b["size"], key); c.t = clamp(self.main.px + (-230 if key == "big" else 230), 80, c.W - 80)
         c.on_popped = lambda: c.say(self.lines.pick("family_%s_hello" % key), 4.0, mood="w")
         self.members[key] = c
     def dismiss(self, key=None):

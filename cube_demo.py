@@ -902,8 +902,8 @@ class World:
         self.cube.on_popped = lambda: self.cube.say(self.greeting(), 5.5, mood="g")
         self.cube.home_anchor = (art.AX, art.AY); self.cube.on_woke = self.woke
         self.family = family.Family(self.cube, self.make_brother, lines)
-    def make_brother(self, size, style):
-        c = Cube(self.W, self.H, self.cube.s * size, self.lines); c.sprites = Sprites(style); c.home_anchor = (art.AX, art.AY)
+    def make_brother(self, size, key):
+        c = Cube(self.W, self.H, self.cube.s * size, self.lines); c.sprites = Sprites(family.brother_style(key, self.cfg)); c.home_anchor = (art.AX, art.AY)
         c.px, c.py = self.W / 2, self.H; c.anchor = c.home_anchor; c.mode = "pop"; c.pop_dir = 1; c.pop_t = 0.0; c.scale = 0.0
         c.mood = "w"; c.kind = c.kind_draw = "happy"; c.pose = "idle"; c.eye = 0
         c.on_woke = lambda: c.say(self.lines.pick("sleep_wake"), 4.0, mood="w")
@@ -941,7 +941,8 @@ class World:
         self.brain.sync()
         if getattr(self, "family", None):
             self.family.stop()
-            for k, m in self.family.members.items(): m.s = c.s * family.BROTHERS[k]["size"]
+            for k, m in self.family.members.items():
+                m.s = c.s * family.BROTHERS[k]["size"]; m.sprites.style = family.brother_style(k, cfg); m.sprites.cache.clear()
     def greeting(self):
         h = int(time.strftime("%H")); L = self.lines
         cat = "greet_morning" if 5 <= h < 12 else "greet_afternoon" if h < 17 else "greet_evening" if h < 21 else "greet_late"
@@ -1053,6 +1054,7 @@ class App:
             if what == "call": [f.call(k) for k in args]
             elif what == "home": f.dismiss(*args)
             elif what == "stop": f.stop()
+            elif what == "style": self.open_style("big")
             elif what == "play":
                 why = f.start(*args)
                 if why: self.world.cube.say(why, 5, mood="w")
@@ -1069,7 +1071,7 @@ class App:
         elif what == "water": c.say(L.pick("water1"), 7, mood="w"); c.react(7, kind="oh", pose="wave")
     def open_settings(self):
         if self.settings_win and self.settings_win.get_visible(): self.settings_win.present_again(); return
-        self.settings_win = ui.SettingsWindow(self.cfg, self.world.apply_settings, self.preview)
+        self.settings_win = ui.SettingsWindow(self.cfg, self.world.apply_settings, self.preview, self.open_style)
         self.settings_win.connect("destroy", lambda *_: setattr(self, "settings_win", None))
     def task_event(self, kind, text):
         c = self.world.cube; L = self.world.lines
@@ -1286,9 +1288,9 @@ class App:
         sound.play()
         self.alarm = ui.TaskAlarm(item, line, (wa.x + wa.width / 2, wa.y + wa.height / 2), done, snooze, ok)
         self.alarm.connect("destroy", lambda *_: (setattr(self, "alarm", None), sound.stop()))
-    def open_style(self):
-        if getattr(self, "style_win", None) and self.style_win.get_visible(): self.style_win.present(); return
-        self.style_win = ui.StyleWindow(self.cfg, self.world.apply_settings)
+    def open_style(self, who="main"):
+        if getattr(self, "style_win", None) and self.style_win.get_visible(): self.style_win.show_who(who); self.style_win.present(); return
+        self.style_win = ui.StyleWindow(self.cfg, self.world.apply_settings, who)
     def open_tasks(self):
         if self.task_win: self.task_win.present(); return
         self.task_win = ui.TaskWindow(self.tasks, self.task_event)

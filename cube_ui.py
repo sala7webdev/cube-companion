@@ -7,12 +7,13 @@ gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gio, Gtk, Gdk, GLib, Rsvg, Pango, PangoCairo
 import cairo
 import cube_art as art
+import cube_family as family
 
 PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "settings.json")
 DEFAULT_ADHAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adhan", "أذان القاهرة (أول ١١ ثانية).mp3")      # the short adhan that ships with Cube
 DEFAULTS = dict(chat_on=True, chat_min=3, water_on=True, water_min=45, stand_on=True, stand_min=60,
                 eyes_on=True, eyes_min=30, nag_min=2, scale=0.42, female=False, name="يا باشا",
-                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_cheeks="none", style_extra="none", cube_name="كيوب", cube_female=False, menu_bg="")
+                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_cheeks="none", style_extra="none", style_shoes="none", bro_big={}, bro_small={}, cube_name="كيوب", cube_female=False, menu_bg="")
 MENU_BG_DIR = os.path.dirname(PATH)
 CUBE = "كيوب"      # Cube's own name, set from the settings at start-up
 
@@ -262,7 +263,7 @@ def card(title, sub=None, glyph=None, color="cyan"):
     return box
 
 class SettingsWindow(Gtk.Window):
-    def __init__(self, cfg, on_change, on_preview=None):
+    def __init__(self, cfg, on_change, on_preview=None, on_style=None):
         install_css()
         super().__init__(title="إعدادات كيوب"); self.cfg, self.on_change, self.on_preview = cfg, on_change, on_preview
         self.set_default_size(520, 720); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
@@ -387,6 +388,12 @@ class SettingsWindow(Gtk.Window):
             elif not w.get_active() and cfg["cube_name"] == "كيوبة": en.set_text("كيوب")
         g2.connect("toggled", gender); c.pack_start(row, False, False, 0)
         h_ = Gtk.Label(label="الجنس بيغيّر طريقة كلامي عن نفسي (جاهزة، فخورة..). واللبس تختاره من «شكل كيوب»."); h_.set_xalign(0); h_.set_line_wrap(True); h_.get_style_context().add_class("card-sub"); c.pack_start(h_, False, False, 0)
+        if on_style:
+            c = card("شكلي وشكل إخواتي", "إخواتي بيطلعوا زيي بلون مختلف، وغيّر أي واحد فينا براحتك.", "✦", "pink"); body.pack_start(c, False, False, 0)
+            row = Gtk.Box(spacing=8); row.set_homogeneous(True)
+            for key, nm in (("main", cfg["cube_name"]), ("big", "أخويا الكبير"), ("small", "أخويا الصغير")):
+                b = Gtk.Button(label=nm); b.get_style_context().add_class("chip"); b.connect("clicked", lambda _w, k=key: on_style(k)); row.pack_start(b, True, True, 0)
+            c.pack_start(row, False, False, 0)
         c = card("اختصار الكيبورد", "دوس الاختصار من أي مكان وتفتحلك شباك «اطلب من كيوب».", "⌨", "green"); body.pack_start(c, False, False, 0)
         import cube_shortcut as sc_
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="الاختصار"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
@@ -779,22 +786,24 @@ PRESETS = [("بنوتي", dict(color="pink", shape="soft", clothes="dress", hat=
            ("جنينة", dict(color="mint", shape="soft", clothes="dress2", hat="flowers", cheeks="hearts", antenna="flower")), ("أرنوبة", dict(color="white", shape="round", clothes="apron", hat="bunny", cheeks="freckles", extra="pearls")),
            ("قطة", dict(color="peach", shape="soft", clothes="sweater", hat="catears", cheeks="blush", antenna="heart")), ("سوبر هيرو", dict(clothes="cape", hat="none", glasses="sun", antenna="star", extra="wings")),
            ("مهندس", dict(color="sky", clothes="vest", hat="cap", glasses="round", antenna="bulb")), ("مدرّج", dict(clothes="tie", hat="grad", glasses="thick")),
-           ("جيمر", dict(color="night", clothes="hoodie", hat="beanie", extra="headphones", glasses="sun", antenna="bulb")), ("ملاك", dict(color="white", clothes="none", hat="halo", extra="wings", cheeks="blush"))]
+           ("جيمر", dict(color="night", clothes="hoodie", hat="beanie", extra="headphones", glasses="sun", antenna="bulb")), ("ملاك", dict(color="white", clothes="none", hat="halo", extra="wings", cheeks="blush")),
+           ("الكابتن", family.OUTFITS["captain"]), ("الرياضي", family.OUTFITS["sporty"])]
 OPTIONS = {
     "color": ("اللون", [("white", "أبيض"), ("sky", "سماوي"), ("pink", "وردي"), ("lavender", "بنفسجي"), ("mint", "نعناع"), ("peach", "خوخي"), ("steel", "رمادي"), ("night", "ليلي")]),
     "shape": ("الشكل", [("sharp", "حاد"), ("square", "مربع"), ("soft", "ناعم"), ("round", "دايرة")]),
-    "glasses": ("النضارة", [("none", "من غير"), ("round", "دايرة"), ("square", "مربعة"), ("sun", "شمس"), ("thick", "تخينة")]),
+    "glasses": ("النضارة", [("none", "من غير"), ("round", "دايرة"), ("square", "مربعة"), ("sun", "شمس"), ("thick", "تخينة"), ("goggles", "نضارة سباحة")]),
     "clothes": ("اللبس", [("none", "من غير"), ("dress", "فستان وردي"), ("dress2", "فستان سماوي"), ("dress3", "فستان أميرة"), ("hoodie", "هودي"), ("sweater", "سويتر مقلّم"), ("apron", "مريلة"),
-                          ("cape", "كاب سوبر"), ("tie", "كرافتة"), ("bow", "فيونكة"), ("scarf", "وشاح"), ("vest", "جاكيت"), ("jersey", "تيشيرت")]),
+                          ("cape", "كاب سوبر"), ("tie", "كرافتة"), ("bow", "فيونكة"), ("scarf", "وشاح"), ("vest", "جاكيت"), ("jersey", "تيشيرت"), ("stripes", "فانلة الكابتن"), ("bigvest", "فانلة سلة واسعة")]),
     "hat": ("الطاقية والراس", [("none", "من غير"), ("bow", "فيونكة"), ("crown", "تاج"), ("flowers", "ورد"), ("catears", "ودان قطة"), ("bunny", "ودان أرنب"), ("beanie", "بيريه صوف"),
-                               ("halo", "هالة"), ("grad", "تخرّج"), ("cap", "كاب"), ("party", "حفلة"), ("fez", "طربوش")]),
+                               ("halo", "هالة"), ("grad", "تخرّج"), ("cap", "كاب"), ("party", "حفلة"), ("fez", "طربوش"), ("sweatband", "عصابة راس"), ("capback", "كاب بالمقلوب")]),
     "antenna": ("راس الأنتينا", [("ball", "كورة"), ("heart", "قلب"), ("star", "نجمة"), ("flower", "وردة"), ("bulb", "لمبة")]),
     "cheeks": ("الخدود", [("none", "من غير"), ("blush", "إحمرار"), ("hearts", "قلوب"), ("freckles", "نمش"), ("sparkle", "لمعة")]),
-    "extra": ("إكسسوار", [("none", "من غير"), ("headphones", "سماعات"), ("wings", "أجنحة"), ("pearls", "عقد لؤلؤ"), ("scarfmini", "كوفية صغيرة")]),
+    "extra": ("إكسسوار", [("none", "من غير"), ("headphones", "سماعات"), ("wings", "أجنحة"), ("pearls", "عقد لؤلؤ"), ("scarfmini", "كوفية صغيرة"), ("coach", "شنب وصفّارة"), ("bandage", "لزقة جروح")]),
+    "shoes": ("الجزمة", [("none", "من غير"), ("boots", "جزمة كورة"), ("sneakers", "كوتشي")]),
 }
 class StyleWindow(Gtk.Window):
-    def __init__(self, cfg, on_change):
-        install_css(); super().__init__(title="شكل كيوب"); self.cfg, self.on_change = cfg, on_change
+    def __init__(self, cfg, on_change, who="main"):
+        install_css(); super().__init__(title="شكل كيوب"); self.cfg, self.on_change = cfg, on_change; self.who = who; self._loading = True
         self.set_default_size(720, 560); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER); self.get_style_context().add_class("cube-win")
         self._save_id = 0; self.t = 0.0
         root = Gtk.Box(spacing=0); self.add(root)
@@ -802,8 +811,14 @@ class StyleWindow(Gtk.Window):
         self.prev = Gtk.DrawingArea(); self.prev.set_size_request(260, -1); self.prev.connect("draw", self.draw_preview); root.pack_start(self.prev, False, False, 0)
         sc = Gtk.ScrolledWindow(); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); root.pack_start(sc, True, True, 0)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14); body.set_border_width(16); sc.add(body)
-        glyphs = {"color": ("◐", "pink"), "shape": ("▣", "blue"), "glasses": ("◎", "yellow"), "clothes": ("❖", "green"), "hat": ("▲", "cyan"), "antenna": ("●", "pink"), "cheeks": ("☺", "yellow"), "extra": ("✧", "blue")}
+        glyphs = {"color": ("◐", "pink"), "shape": ("▣", "blue"), "glasses": ("◎", "yellow"), "clothes": ("❖", "green"), "hat": ("▲", "cyan"), "antenna": ("●", "pink"), "cheeks": ("☺", "yellow"), "extra": ("✧", "blue"), "shoes": ("▬", "green")}
         self.radios = {}
+        wc = card("مين هتلبّسه؟", "إخواته بيطلعوا زي كيوب بلون مختلف، وتقدر تغيّر كل واحد لوحده.", "☺", "cyan"); body.pack_start(wc, False, False, 0)
+        wr = Gtk.Box(spacing=8); wr.set_homogeneous(True); wc.pack_start(wr, False, False, 0)
+        self.who_btns = {}; lead = None
+        for key in ("main", "big", "small"):
+            b = Gtk.RadioButton.new_with_label_from_widget(lead, self.who_name(key)); lead = lead or b; b.set_mode(False); b.get_style_context().add_class("chip")
+            b.connect("toggled", lambda w, k=key: w.get_active() and not self._loading and self.show_who(k)); self.who_btns[key] = b; wr.pack_start(b, True, True, 0)
         pc = card("ستايلات جاهزة", "دوس على واحد وهيلبس كله مرة واحدة.", "★", "yellow"); body.pack_start(pc, False, False, 0)
         pf = Gtk.FlowBox(); pf.set_selection_mode(Gtk.SelectionMode.NONE); pf.set_max_children_per_line(5); pf.set_column_spacing(8); pf.set_row_spacing(8); pc.pack_start(pf, False, False, 0)
         for nm, preset in PRESETS:
@@ -819,29 +834,44 @@ class StyleWindow(Gtk.Window):
                 if key == "color": b.get_style_context().add_class("sw"); b.get_style_context().add_class("sw-" + val); b.set_tooltip_text(label); b.set_size_request(40, 40); b.set_halign(Gtk.Align.CENTER)
                 else: b.set_label(label); b.get_style_context().add_class("chip"); b.get_style_context().add_class("chip-s")
                 self.radios[(key, val)] = b
-                if self.cfg["style_" + key] == val: b.set_active(True)
                 b.connect("toggled", lambda w, k=key, v=val: w.get_active() and self.pick(k, v)); fl.add(b)
             c.pack_start(fl, False, False, 0)
         bar = Gtk.Box(spacing=10); ok = Gtk.Button(label="تمام كده"); ok.get_style_context().add_class("ok"); ok.connect("clicked", lambda *_: self.close())
-        rs = Gtk.Button(label="رجّعني زي الأول"); rs.get_style_context().add_class("ghost"); rs.connect("clicked", self.reset)
+        rs = self.reset_btn = Gtk.Button(label="رجّعني زي الأول"); rs.get_style_context().add_class("ghost"); rs.connect("clicked", self.reset)
         bar.pack_start(ok, False, False, 0); bar.pack_start(rs, False, False, 0); body.pack_start(bar, False, False, 0)
-        self.connect("delete-event", lambda *_: (self.flush(), False)[1]); GLib.timeout_add(40, self.tick); self.show_all()
+        self.connect("delete-event", lambda *_: (self.flush(), False)[1]); GLib.timeout_add(40, self.tick); self.show_all(); self.show_who(who)
+    def who_name(self, key): return CUBE if key == "main" else family.BROTHERS[key]["name"].replace("كيوب", CUBE)
+    def look(self):
+        if self.who == "main": return {k: self.cfg["style_" + k] for k in family.STYLE_KEYS}
+        return family.brother_style(self.who, self.cfg)
+    def show_who(self, who):
+        """Point every choice at the cube being dressed."""
+        self.who = who; self._loading = True; self.who_btns[who].set_active(True)
+        for k, v in self.look().items():
+            if (k, v) in self.radios: self.radios[(k, v)].set_active(True)
+        self.reset_btn.set_label("رجّعني زي الأول" if who == "main" else "خلّيه زي %s" % CUBE); self._loading = False
     def tick(self):
         self.t += .04
         if not self.get_mapped(): return self.get_realized()
         self.prev.queue_draw(); return True
     def apply_preset(self, p):
-        full = dict(color="white", shape=self.cfg["style_shape"], glasses="none", clothes="none", hat="none", antenna="ball", cheeks="none", extra="none"); full.update(p)
+        now = self.look()
+        full = dict(color="white" if self.who == "main" else now["color"], shape=now["shape"], glasses="none", clothes="none", hat="none", antenna="ball", cheeks="none", extra="none", shoes="none"); full.update(p)
         for k, v in full.items():
             if (k, v) in self.radios: self.radios[(k, v)].set_active(True)
     def pick(self, k, v):
-        self.cfg["style_" + k] = v; self.on_change()
+        if self._loading: return
+        if self.who == "main": self.cfg["style_" + k] = v
+        else: self.cfg["bro_" + self.who] = dict(self.cfg["bro_" + self.who], **{k: v})      # a new dict: the default one is shared
+        self.on_change()
         if self._save_id: GLib.source_remove(self._save_id)
         self._save_id = GLib.timeout_add(400, self.flush)
     def flush(self):
         if self._save_id: GLib.source_remove(self._save_id)
         self._save_id = 0; self.cfg.save(); return False
     def reset(self, *_):
+        if self.who != "main":
+            self.cfg["bro_" + self.who] = {}; self.on_change(); self.cfg.save(); self.show_who(self.who); return
         for k in OPTIONS: self.cfg["style_" + k] = DEFAULTS["style_" + k]
         self.on_change(); self.cfg.save(); self.destroy()
     def draw_preview(self, w, cr):
@@ -849,10 +879,14 @@ class StyleWindow(Gtk.Window):
         g = cairo.LinearGradient(0, 0, W, H); g.add_color_stop_rgb(0, .1, .15, .3); g.add_color_stop_rgb(1, .1, .55, .65); cr.set_source(g); cr.paint()
         for i in range(6):
             cr.set_source_rgba(1, 1, 1, .06); cr.arc((i * 83 + 30) % W, H - ((self.t * 18 + i * 61) % (H + 30)) + 10, 14 + (i % 3) * 8, 0, math.tau); cr.fill()
-        h = Rsvg.Handle.new_from_data(art.svg("w", "happy", 0, "wave").encode()); r = Rsvg.Rectangle(); r.x = r.y = 0; r.width = art.VBW; r.height = art.VBH
+        saved = dict(art.STYLE), art.HEAD["w"]
+        art.STYLE.update(self.look()); art.HEAD["w"] = art.COLORS.get(art.STYLE["color"], art.COLORS["white"])
+        try: svg = art.svg("w", "happy", 0, "wave")
+        finally: art.STYLE.update(saved[0]); art.HEAD["w"] = saved[1]
+        h = Rsvg.Handle.new_from_data(svg.encode()); r = Rsvg.Rectangle(); r.x = r.y = 0; r.width = art.VBW; r.height = art.VBH
         s = .78; bob = math.sin(self.t * 2.2) * 4
         cr.save(); cr.translate(W / 2, H * .82 + bob); cr.scale(s, s); cr.translate(-art.AX, -art.AY); h.render_document(cr, r); cr.restore()
-        lay = PangoCairo.create_layout(cr); lay.set_font_description(Pango.FontDescription("Noto Sans Arabic Bold 20")); lay.set_text("شكل كيوب", -1)
+        lay = PangoCairo.create_layout(cr); lay.set_font_description(Pango.FontDescription("Noto Sans Arabic Bold 20")); lay.set_text("شكل " + self.who_name(self.who), -1)
         tw, th = lay.get_pixel_size(); cr.set_source_rgb(1, 1, 1); cr.move_to((W - tw) / 2, 18); PangoCairo.show_layout(cr, lay)
 
 
@@ -1107,6 +1141,7 @@ class FamilyWindow(PopWindow):
         heading("التلاتة مع بعض")
         row(*[button(v[2] + " " + v[0], lambda g=g: again("play", g, ["big", "main", "small"]), on=len(here) == 2) for g, v in three])
         if data["playing"]: row(button("وقّف اللعب", lambda: again("stop")))
+        row(button("غيّر شكل إخواته", lambda: (act("style"), self.destroy())))
         self.box.set_size_request(440, -1); self.finish()
 
 class MeetingWindow(PopWindow):
