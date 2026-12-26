@@ -5,6 +5,8 @@ reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows
 
 Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland). The Windows build is experimental.
 
+**Website:** https://sala7webdev.github.io/cube-companion/
+
 ## Download
 
 - **Windows** (experimental): [CubeSetup.exe](https://github.com/sala7webdev/cube-companion/releases/latest/download/CubeSetup.exe)
