@@ -56,6 +56,8 @@ nav .btn{padding:8px 18px;font-size:15px;box-shadow:0 4px 0 #b87a00;border-radiu
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
 .hero h1{font-size:clamp(44px,6.2vw,84px);margin-bottom:10px}
 .hero h1 em{font-style:normal;color:var(--sun)}
+.hero .hook{font-family:var(--fun);font-weight:700;font-size:clamp(19px,2.1vw,24px);line-height:1.8;margin:6px 0 14px;border-inline-start:5px solid var(--cyan);padding-inline-start:16px;max-width:30em}
+.hero .hook b{display:block;color:var(--cyan)}
 .hero .lead{font-size:clamp(19px,2.2vw,23px);color:#c9d6f5;max-width:34em;margin-bottom:28px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px}
 .hero .note{color:var(--mute);font-size:15px}
@@ -96,7 +98,14 @@ section{padding:96px 0}
 .slot .dot{position:absolute;inset-inline-start:76px;top:24px;width:19px;height:19px;border-radius:50%;background:var(--ink);border:4px solid var(--cyan)}
 .slot .say{font-family:var(--fun);font-size:16px;margin-inline-start:34px;background:var(--ink-3);border:1px solid var(--line);border-radius:6px 22px 22px 22px;padding:14px 22px;max-width:40em}
 .slot .say b{display:block;color:var(--cyan);font-size:14px;letter-spacing:.02em;margin-bottom:2px}
-@media(max-width:640px){.day::before{inset-inline-start:58px}.slot{grid-template-columns:58px 1fr;gap:0 18px}.slot .dot{inset-inline-start:50px}.slot .say{margin-inline-start:20px}.slot time{font-size:20px}}
+.slot .say{display:grid;grid-template-columns:1fr 70px;gap:2px 16px;align-items:center;max-width:46em;border-inline-start:4px solid var(--tag);transition:transform .2s,background .2s}
+.slot .say:hover{transform:translateX(-6px) rotate(-.4deg);background:#21305f}
+.slot .say>b{grid-column:1;display:flex;gap:10px;align-items:center}
+.slot .say b i{font-style:normal;font-family:var(--kufi);font-size:13px;color:#0b1226;background:var(--tag);border-radius:99px;padding:0 12px;transform:rotate(-2deg)}
+.slot .say .face{grid-column:2;grid-row:1/span 3;width:70px;height:88px;object-fit:contain}
+.slot .dot{border-color:var(--tag)}
+@media(max-width:640px){.slot .say{grid-template-columns:1fr 46px;gap:2px 10px;padding:12px 14px}.slot .say .face{width:46px;height:62px}}
+@media(max-width:640px){.day::before{inset-inline-start:70px}.slot{grid-template-columns:62px 1fr;gap:0 26px}.slot .dot{inset-inline-start:62px}.slot .say{margin-inline-start:0}}
 
 /* features */
 .features{background:var(--ink-2);border-block:1px solid var(--line)}
@@ -253,6 +262,8 @@ section,footer{overflow-x:clip}
 .sugg .hint{color:var(--mute);font-size:15px}
 @media(max-width:620px){.sugg .two{grid-template-columns:1fr}}
 #family .games{grid-template-columns:repeat(2,1fr)}
+#feelings .mvgrid{grid-template-columns:repeat(4,1fr)}
+@media(max-width:700px){#feelings .mvgrid{grid-template-columns:repeat(2,1fr)}}
 #family .g img{width:100%;height:auto;aspect-ratio:1080/740;object-fit:cover;object-position:bottom}
 @media(max-width:600px){#family .games{grid-template-columns:1fr}}
 </style>
@@ -272,6 +283,7 @@ section,footer{overflow-x:clip}
     <div>
       <span class="eyebrow">مجاني · مفتوح المصدر · بالمصري</span>
       <h1>كيوب.. زميلك الصغير <em>اللي ساكن على شاشتك</em></h1>
+      <p class="hook">ضهرك اتخشّب من الكرسي، وكوباية المية لسه مليانة من الصبح؟ <b>سيب الزنّ على كيوب.</b></p>
       <p class="lead">روبوت لطيف بيجري على حواف الشاشة، بيفكّرك تشرب مية وتقوم من الكرسي، بيزعّق لما تنسى مهمة، وبيسكت لما تكون في اجتماع. من غير حساب ولا تسجيل.</p>
       <div class="cta">
         <a class="btn btn-sun" href="#install">حمّل كيوب</a>
@@ -280,7 +292,7 @@ section,footer{overflow-x:clip}
       <p class="note">متاح على لينكس وويندوز (تجريبي)، وماك جاي.</p>
     </div>
     <div class="stage" aria-label="كيوب">
-      <div class="bubble" id="bubble" aria-live="polite">صباح الفل يا هندسة! الشغل مش هيخلص لوحده.</div>
+      <div class="bubble" id="bubble" aria-live="polite">صباح الفل يا باشا! الشغل مش هيخلص لوحده.</div>
       <div class="floor"></div>
       <div id="hero-cube"><img src="img/style-classic.svg" alt="كيوب الأصلي" width="234" height="352" class="on"><img src="img/style-captain.svg" alt="كيوب الكابتن" width="234" height="352"><img src="img/style-sporty.svg" alt="كيوب الرياضي" width="234" height="352"><img src="img/style-girl.svg" alt="كيوب كيوبة" width="234" height="352"><img src="img/style-boss.svg" alt="كيوب الموظف" width="234" height="352"><img src="img/style-chill.svg" alt="كيوب الرايق" width="234" height="352"><img src="img/style-hero.svg" alt="كيوب البطل" width="234" height="352"></div>
       <div class="looks"><p>لبّسه على مزاجك: <b id="look-name">الأصلي</b></p><div><button type="button" aria-pressed="true" aria-label="الأصلي" title="الأصلي"><span><img src="img/style-classic.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الكابتن" title="الكابتن"><span><img src="img/style-captain.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الرياضي" title="الرياضي"><span><img src="img/style-sporty.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="كيوبة" title="كيوبة"><span><img src="img/style-girl.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الموظف" title="الموظف"><span><img src="img/style-boss.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الرايق" title="الرايق"><span><img src="img/style-chill.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="البطل" title="البطل"><span><img src="img/style-hero.svg" alt=""></span></button></div></div>
@@ -297,16 +309,18 @@ section,footer{overflow-x:clip}
     <div class="head">
       <span class="eyebrow">يوم موظف عادي</span>
       <h2>يوم كامل مع كيوب</h2>
-      <p>مش بيفضل يرغي طول اليوم. بيعرف إمتى يتكلّم وإمتى يسكت.</p>
+      <p>من أول «صباح الفل» لحد المرواح: بيفكّرك، وبيلعب مع إخواته، وبيعرف إمتى يسكت.. ويوم إجازتك بيريّحك.</p>
     </div>
     <div class="day">
-      <div class="slot"><time>٩:٠٠ ص</time><span class="dot"></span><div class="say"><b>كيوب</b>صباح الفل! النهاردة عندك ٤ مهام، وأول واحدة الساعة ١١.</div></div>
-      <div class="slot"><time>١٠:٣٠ ص</time><span class="dot"></span><div class="say"><b>كيوب</b>قلتلك مية! ماسمعتش؟ حتى النبات بيشرب.</div></div>
-      <div class="slot"><time>١١:٥٧ ص</time><span class="dot"></span><div class="say"><b>كيوب</b>الله أكبر الله أكبر.. الظهر كمان ٥ دقايق، قوم اتوضّى وخد بريك من الشغل.</div></div>
-      <div class="slot"><time>١:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب (في وضع الاجتماع)</b>بقعد ساكت ونعسان.. ولا كلمة لحد ما الاجتماع يخلص.</div></div>
-      <div class="slot"><time>٣:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب</b>٢٥ دقيقة تركيز، ومحدّش هيزعّقلك. وبعدها هقولك: خلّصت.. تزوّد ١٠ دقايق ولا تاخد بريك؟</div></div>
-      <div class="slot"><time>٥:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب</b>يا هندسة! الإيميل لمدير المشروع ميعاده جه.. اصحى!</div></div>
-      <div class="slot"><time>٦:٠٠ م</time><span class="dot"></span><div class="say"><b>كيوب</b>الشغل خلص؟ تستاهل تروّح. الإنجاز النهاردة: ٣ مهام.</div></div>
+      <div class="slot" style="--tag:var(--green)"><time>٩:٠٠ ص</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-joy.webp" alt="" width="220" height="300"><b>كيوب <i>روتين</i></b>صباح الفل! ضفتلك مهام الروتين لوحدي.. عندك ٤ مهام، وأولهم «ستاند أب» الساعة ١١.</div></div>
+      <div class="slot" style="--tag:var(--pink)"><time>١٠:٣٠ ص</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-angry.webp" alt="" width="220" height="300"><b>كيوب <i>مية</i></b>قلتلك مية! ماسمعتش؟ حتى النبات بيشرب.</div></div>
+      <div class="slot" style="--tag:var(--cyan)"><time>١١:٥٧ ص</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-hero.webp" alt="" width="220" height="300"><b>كيوب <i>صلاة</i></b>الله أكبر الله أكبر.. الظهر كمان ٥ دقايق، قوم اتوضّى وخد بريك من الشغل.</div></div>
+      <div class="slot" style="--tag:#a99bff"><time>١:٠٠ م</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-sleepy.webp" alt="" width="220" height="300"><b>كيوب (في وضع الاجتماع) <i>اجتماع</i></b>بقعد ساكت ونعسان.. ولا كلمة لحد ما الاجتماع يخلص.</div></div>
+      <div class="slot" style="--tag:var(--sun)"><time>٢:٠٠ م</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-joy.webp" alt="" width="220" height="300"><b>Cube-1 <i>بريك</i></b>شد الحبل يا رجالة! اللي يخسر يعمل الشاي.</div></div>
+      <div class="slot" style="--tag:var(--cyan)"><time>٣:٠٠ م</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-think.webp" alt="" width="220" height="300"><b>كيوب <i>تركيز</i></b>٢٥ دقيقة تركيز، ومحدّش هيزعّقلك. وبعدها هقولك: خلّصت.. تزوّد ١٠ دقايق ولا تاخد بريك؟</div></div>
+      <div class="slot" style="--tag:#ff9f5a"><time>٥:٠٠ م</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-oh.webp" alt="" width="220" height="300"><b>كيوب <i>مهمة</i></b>يا باشا! الإيميل لمدير المشروع ميعاده جه.. اصحى!</div></div>
+      <div class="slot" style="--tag:var(--green)"><time>٦:٠٠ م</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-joy.webp" alt="" width="220" height="300"><b>كيوب <i>مرواح</i></b>الشغل خلص؟ تستاهل تروّح. الإنجاز النهاردة: ٣ مهام.</div></div>
+      <div class="slot" style="--tag:var(--sun)"><time>الجمعة</time><span class="dot"></span><div class="say"><img class="face" loading="lazy" src="img/face-sleepy.webp" alt="" width="220" height="300"><b>كيوب <i>إجازة</i></b>إجازة! مفيش روتين ولا «قوم من الكرسي».. اشرب مية وارجع نام.</div></div>
     </div>
   </div>
 </section>
@@ -318,13 +332,16 @@ section,footer{overflow-x:clip}
       <h2>صغير، بس شاغل نفسه</h2>
     </div>
     <div class="grid">
+      <div class="card"><div class="ic c4">↻</div><h3>روتينك اليومي</h3><p>احفظ مهامك المتكررة مرة واحدة، وكيوب يضيفها لوحده كل يوم شغل بميعادها.</p></div>
+      <div class="card"><div class="ic c2">☼</div><h3>عارف إجازتك</h3><p>اختار أيام إجازتك (الجمعة والسبت من الأول): مفيش روتين، ولو تحب مفيش «قوم» و«ريّح عينك».</p></div>
+      <div class="card"><div class="ic c3">✎</div><h3>سمّيهم على مزاجك</h3><p>هو Cube وإخواته Cube-1 وCube-2، وتقدر تغيّر أي اسم من الإعدادات.</p></div>
       <div class="card"><div class="ic c1">◆</div><h3>تذكيرات بتتصعّد</h3><p>مية، وقوف، وراحة عين. بيبدأ بلطف، لو اتجاهلته يزعل ويصفرّ ويبقى كلامه أحَد، لحد ما تردّ عليه.</p></div>
       <div class="card"><div class="ic c2">☑</div><h3>مهام بميعاد</h3><p>اكتب «ضيف مهمة أراجع الكود الساعة ٥ م». لما الميعاد يجي يطلع لك بوب أب كبير وكيوب واقف فوقه بيزعّق.</p></div>
       <div class="card"><div class="ic c3">◎</div><h3>وقت تركيز وبريك</h3><p>اختار المدة وهو يسكت. لما تخلص يقولك: زوّد ١٠ دقايق ولا هتاخد بريك.</p></div>
       <div class="card"><div class="ic c4">☪</div><h3>مواقيت الصلاة</h3><p>بتتحسب من مدينتك، مع التاريخ الهجري وتنبيه قبل الأذان بعدد الدقايق اللي تختارها، وصوت أذان من اختيارك.</p></div>
       <div class="card"><div class="ic c5">☂</div><h3>طقس على شاشتك</h3><p>خلفية متحرّكة في القايمة، ولو بتمطّر يظهر فوق راسه سحابة صغيرة بتشتّي.</p></div>
       <div class="card"><div class="ic c6">✎</div><h3>اطلب منه بالمصري</h3><p>«افتح يوتيوب وابحث عن وصفات كحك العيد» أو «ماتش المنتخب امتى؟». ولو ماعرفش يفهمك، يسأل جوجل، ومع إضافة المتصفح يقولك نص أول نتيجة.</p></div>
-      <div class="card"><div class="ic c1">☻</div><h3>عيلة كيوب</h3><p>أخ كبير وأخ صغير يلعبوا معاه ماتشات واحد ضد واحد أو التلاتة مع بعض، وإيديهم بتتحرك مع الكورة والمضرب والحبل.</p></div>
+      <div class="card"><div class="ic c1">☻</div><h3>عيلة كيوب</h3><p>أخ كبير وأخ صغير يلعبوا معاه ماتشات واحد ضد واحد أو التلاتة مع بعض، وإيديهم بتتحرك مع الكورة والمضرب والحبل. وكل أخ ليه قايمته: ينام، يدوّر، أو يلعب.</p></div>
       <div class="card"><div class="ic c2">☾</div><h3>بينام لما تقوله</h3><p>تختار المدة، يطلّع سريره من الشنطة وينام على طرف الشاشة، وطول ما هو نايم مفيش تذكيرات.</p></div>
       <div class="card"><div class="ic c3">◔</div><h3>تأجيل بعدّاد</h3><p>لو أجّلت تذكير، يظهر عدّاد صغير فوق راسه ومايكلمكش عنه لحد ما الوقت يخلص. والقايمة فيها ساعة وخلفية تختارها بنفسك.</p></div>
     </div>
@@ -349,7 +366,7 @@ section,footer{overflow-x:clip}
         <span class="eyebrow">المهام</span>
         <h3>تنبيه ماتقدرش تتجاهله</h3>
         <p>اسم المهمة بخط كبير، وكيوب واقف فوقه بيزعّق، مع نغمة قصيرة. خلّصتها، أجّلها ١٠ دقايق، أو تمام.</p>
-        <ul><li>ميعاد بالساعة والدقيقة واليوم</li><li>تنبيه تمهيدي قبلها بـ ١٠ دقايق</li><li>تعديل أو مسح أي مهمة في أي وقت</li></ul>
+        <ul><li>ميعاد بالساعة والدقيقة واليوم</li><li>تنبيه تمهيدي قبلها بـ ١٠ دقايق</li><li>تعديل أو مسح أي مهمة في أي وقت، وفلتر للي لسه ماخلصش</li></ul>
       </div>
     </div>
 
@@ -368,14 +385,14 @@ section,footer{overflow-x:clip}
 
     <div class="show flip">
       <div class="pair">
-        <div class="shot"><img loading="lazy" src="img/prayer.webp" alt="مواقيت الصلاة والتاريخ الهجري" width="936" height="846"></div>
+        <div class="shot bare"><img loading="lazy" src="img/prayer-popup.webp" alt="تنبيه وقت الأذان وكيوب بيشاور تحت الهلال" width="620" height="520"></div>
         <div class="shot"><img loading="lazy" src="img/settings-day.webp" alt="إعدادات مواقيت الصلاة والأذان" width="1040" height="1440"></div>
       </div>
       <div class="txt">
         <span class="eyebrow">الصلاة</span>
         <h3>قبل الأذان بدقايق</h3>
         <p>كيوب يحسب المواقيت من مدينتك (مصرية أو عربية) ويبدأ تنبيهه بـ«الله أكبر الله أكبر». الأذان نفسه بتختاره إنت من ملفات صوت عندك.</p>
-        <ul><li>تنبيه قبل الأذان بعدد دقايق من اختيارك، وتنبيه عند الأذان نفسه</li><li>التاريخ الهجري مع تعديل يوم لو الرؤية اختلفت</li><li>الحساب فلكي ودقته حوالي دقيقتين، والتقويم الرسمي هو المرجع</li></ul>
+        <ul><li>تنبيه قبل الأذان بعدد دقايق من اختيارك</li><li>وقت الأذان يطلع بوب أب كبير: «صلّيت» أو «تمام»</li><li>التاريخ الهجري مع تعديل يوم لو الرؤية اختلفت</li><li>الحساب فلكي ودقته حوالي دقيقتين، والتقويم الرسمي هو المرجع</li></ul>
       </div>
     </div>
 
@@ -389,6 +406,26 @@ section,footer{overflow-x:clip}
       <div class="solo">
         <div class="shot"><img loading="lazy" src="img/command.webp" alt="شباك اطلب من كيوب" width="1352" height="618"></div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="feelings" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">جديد</span>
+      <h2>بيحس.. ويبان عليه</h2>
+      <p>لون ووش وحركة لكل إحساس. وإخواته بيعملوا نفس الوشوش والحركات بألوانهم.</p>
+    </div>
+    <div class="mvgrid">
+      <div class="mv"><img loading="lazy" src="img/feel-rage.webp" alt="كيوب متعصّب جدًا، لونه أحمر" width="360" height="400"><b>متعصّب جدًا</b><q>لما تطنّشه كتير</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-love.webp" alt="كيوب حب، لونه بمبي" width="360" height="400"><b>حب</b><q>تلعب معاه أو تشرب على طول</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-proud.webp" alt="كيوب فخور، لونه بنفسجي" width="360" height="400"><b>فخور</b><q>لما تخلّص كل مهامك</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-cry.webp" alt="كيوب زعلان وبيعيّط، لونه أزرق" width="360" height="400"><b>زعلان وبيعيّط</b><q>لما تقوله يمشي</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-hot.webp" alt="كيوب حرّان، لونه برتقالي" width="360" height="400"><b>حرّان</b><q>لما الحر يبقى جامد</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-cold.webp" alt="كيوب بردان، لونه تلجي" width="360" height="400"><b>بردان</b><q>لما الدنيا تسقّع</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-shy.webp" alt="كيوب مكسوف، لونه خوخي" width="360" height="400"><b>مكسوف</b><q>لما تقوله يا شاطر</q></div>
+      <div class="mv"><img loading="lazy" src="img/feel-bored.webp" alt="كيوب زهقان، لونه رمادي" width="360" height="400"><b>زهقان</b><q>لما تسيبه كتير</q></div>
     </div>
   </div>
 </section>
@@ -433,17 +470,17 @@ section,footer{overflow-x:clip}
     <div class="head">
       <span class="eyebrow">استراحة</span>
       <h2>٨ ألعاب لدقيقتين بريك</h2>
-      <p>كروت الذاكرة بتلعبها ضد كيوب نفسه، وهو بيفتكر ٦٢٪ بس من الكروت.. علشان تقدر تكسبه.</p>
+      <p>كروت الذاكرة بتلعبها ضد كيوب نفسه، وهو بيفتكر ٦٢٪ بس من الكروت.. علشان تقدر تكسبه. والدومينو لحد أربعة، كل واحد على ناحية من الترابيزة. وأي لعبة تقدر تكبّرها على الشاشة كلها.</p>
     </div>
     <div class="games">
       <div class="g"><img loading="lazy" src="img/game-memory.webp" alt="كروت الذاكرة" width="1112" height="1554"><b>كروت الذاكرة</b></div>
+      <div class="g"><img loading="lazy" src="img/game-domino.webp" alt="دومينو ضد كيوب وإخواته" width="912" height="687"><b>دومينو</b></div>
       <div class="g"><img loading="lazy" src="img/game-xo.webp" alt="إكس أو" width="746" height="1092"><b>إكس أو</b></div>
       <div class="g"><img loading="lazy" src="img/game-snake.webp" alt="الثعبان" width="1032" height="1392"><b>الثعبان</b></div>
       <div class="g"><img loading="lazy" src="img/game-whack.webp" alt="امسك كيوب" width="924" height="1272"><b>امسك كيوب</b></div>
       <div class="g"><img loading="lazy" src="img/game-rocks.webp" alt="كسّر الصخور" width="1192" height="1712"><b>كسّر الصخور</b></div>
       <div class="g"><img loading="lazy" src="img/game-race.webp" alt="عربية السباق" width="1198" height="1712"><b>عربية السباق</b></div>
       <div class="g"><img loading="lazy" src="img/game-rps.webp" alt="حجر ورقة مقص" width="1010" height="938"><b>حجر ورقة مقص</b></div>
-      <div class="g" style="display:grid;place-items:center;padding:18px"><div><div style="font-family:var(--display);font-size:54px;color:var(--sun);line-height:1">؟</div><b>خمّن الرقم</b></div></div>
     </div>
   </div>
 </section>
@@ -453,12 +490,14 @@ section,footer{overflow-x:clip}
     <div class="head">
       <span class="eyebrow">جديد</span>
       <h2>عيلة كيوب.. وكمان بينام</h2>
-      <p>نادي على كيوب الكبير وكيوب الصغير، واتفرج عليهم بيلعبوا: بينج بونج، تنس، كورة طايرة، سلة، قدم، الكورة في النص، البطاطا السخنة ونط الحبل. ولو واحد فيهم نام، الصاحيين يكمّلوا. وإخواته بيطلعوا زيه بلون مختلف، ولبّس كل واحد على مزاجك.</p>
+      <p>نادي على Cube-1 وCube-2، واتفرج عليهم بيلعبوا: بينج بونج، تنس، كورة طايرة، سلة، قدم، الكورة في النص، نط الحبل، شد الحبل، خناقة المخدات والكراسي الموسيقية. ولو واحد فيهم نام، الصاحيين يكمّلوا. وإخواته بيطلعوا زيه بلون مختلف، ولبّس كل واحد على مزاجك.</p>
     </div>
     <div class="games">
-      <div class="g"><img loading="lazy" src="img/family-pingpong.webp" alt="كيوب وأخوه الكبير بيلعبوا بينج بونج" width="1080" height="740"><b>بينج بونج</b></div>
+      <div class="g"><img loading="lazy" src="img/family-pingpong.webp" alt="كيوب وCube-1 بيلعبوا بينج بونج" width="1080" height="740"><b>بينج بونج</b></div>
       <div class="g"><img loading="lazy" src="img/family-rope.webp" alt="التلاتة بينطّوا الحبل" width="1080" height="740"><b>نط الحبل</b></div>
-      <div class="g"><img loading="lazy" src="img/family-potato.webp" alt="التلاتة بيلعبوا البطاطا السخنة" width="1080" height="740"><b>البطاطا السخنة</b></div>
+      <div class="g"><img loading="lazy" src="img/family-tug.webp" alt="شد الحبل" width="1080" height="740"><b>شد الحبل</b></div>
+      <div class="g"><img loading="lazy" src="img/family-pillow.webp" alt="خناقة المخدات" width="1080" height="740"><b>خناقة المخدات</b></div>
+      <div class="g"><img loading="lazy" src="img/family-chairs.webp" alt="الكراسي الموسيقية" width="1080" height="740"><b>الكراسي الموسيقية</b></div>
       <div class="g"><img loading="lazy" src="img/family-sleep.webp" alt="كيوب نايم في سريره" width="700" height="480"><b>نوم بالميعاد اللي تختاره</b></div>
     </div>
   </div>
@@ -469,7 +508,7 @@ section,footer{overflow-x:clip}
     <div class="head">
       <span class="eyebrow">دولاب كيوب</span>
       <h2>فستان، تاج، ودان قطة</h2>
-      <p>غيّر لونه وشكله ولبسه ونضارته وراس الأنتينا، أو دوس على ستايل جاهز. وغيّر اسمه كمان: كيوب، كيوبة، لولو، أو أي اسم تحبه.</p>
+      <p>غيّر لونه وشكله ولبسه ونضارته وراس الأنتينا، أو دوس على ستايل جاهز. والأنتينا كمان ليها أشكال وألوان، أو شيلها خالص. وغيّر اسمه كمان: كيوب، كيوبة، لولو، أو أي اسم تحبه.</p>
     </div>
     <img loading="lazy" src="img/outfits.webp" alt="مجموعة من ستايلات كيوب" width="1560" height="800">
     <div class="chips"><span>٣ فساتين</span><span>هودي وسويتر</span><span>كاب سوبر هيرو</span><span>تاج وهالة</span><span>ودان قطة وأرنب</span><span>سماعات</span><span>أجنحة</span><span>نضارات</span><span>خدود وقلوب</span></div>
@@ -544,7 +583,6 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
     <div class="head"><h2>أسئلة بتتسأل</h2></div>
     <details><summary>هو مجاني فعلاً؟</summary><p>أيوه، مجاني ومفتوح المصدر. مفيش اشتراك ولا إعلانات.</p></details>
     <details><summary>بيبعت بياناتي لأي حد؟</summary><p>مفيش حساب ولا سيرفر بتاعنا، وحاجتك محفوظة على جهازك. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله. ولما تطلب بحث أو تكتب حاجة مش مفهومة، كلامك بيروح لجوجل.</p></details>
-    <details><summary>ليه الأذان مش جوّه البرنامج؟</summary><p>تسجيلات المؤذنين المشهورين عليها حقوق نشر، فمش هنوزّعها من غير إذن. تضيف الملف اللي يعجبك من الإعدادات وبيظهر في القايمة.</p></details>
     <details><summary>هو ذكاء اصطناعي؟</summary><p>لا. كيوب بيفهم كلمات وجمل معروفة، وإجابة البحث نص من جوجل نفسه. ده بيخليه سريع وبيشتغل من غير مفاتيح أو حسابات.</p></details>
     <details><summary>هل أقدر أغيّر كلامه؟</summary><p>كل جمل كيوب في ملف واحد (lines.json). المطوّر بيحدّثه مع الإصدارات، ومفيش شاشة تعديل للمستخدم.</p></details>
     <details><summary>فيه نسخة ويندوز أو ماك؟</summary><p>نسخة ويندوز موجودة بس لسه تجريبية. ماك لسه قيد الشغل.</p></details>
@@ -562,7 +600,7 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
 <script>
 (function(){
   var lines=[
-    "صباح الفل يا هندسة! الشغل مش هيخلص لوحده.",
+    "صباح الفل يا باشا! الشغل مش هيخلص لوحده.",
     "قلتلك مية! ماسمعتش؟",
     "ضهرك هيشتكي! قوم!",
     "الشاي ده مش مشروب، ده نظام تشغيل!",

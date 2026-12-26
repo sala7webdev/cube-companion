@@ -23,7 +23,7 @@ for r in P.RIDES:
     shot("mv-ride-" + r, "idle", ("ride", r, 1, 2), RIDE_LEG.get(r)); rides.append((r, P.RIDES[r]["ar"], quote("ride_" + r)))
 FALLS = [("plain", "من غير حاجة", "fall_plummet", "flailA", None), ("parachute", "باراشوت", "fall_parachute", "dangleA", ("para", 1.0)), ("umbrella", "شمسية", "fall_umbrella", "dangleA", ("umb", 1)),
          ("helicopter", "هليكوبتر", "fall_propeller", "dangleA", ("g", "helicopter", 1, 0)), ("rocket", "صاروخ", "fall_jetpack", "tuck", ("g", "rocket", 1, 0)), ("balloons", "بالونات", "fall_balloons", "dangleA", ("g", "balloons", 1, 0)),
-         ("cape", "عباية سوبر", "fall_cape", "tuck", ("g", "cape", 1, 0)), ("spring", "نطّاطة", "fall_spring", "jump", ("g", "spring", 0, .5)), ("glider", "طيّارة شراعية", "fall_glider", "tuck", ("g", "glider", 1, 0)),
+         ("cape", "عباية سوبر", "fall_cape", "stand", ("g", "cape", 1, 0)), ("spring", "نطّاطة", "fall_spring", "jump", ("g", "spring", 0, .5)), ("glider", "طيّارة شراعية", "fall_glider", "tuck", ("g", "glider", 1, 0)),
          ("ufo", "طبق طائر", "fall_ufo", "dangleA", ("g", "ufo", 1, 0)), ("bubble", "فقاعة", "fall_bubble", "dangleA", ("g", "bubble", 1, 0)), ("wings", "أجنحة", "fall_wings", "tuck", ("g", "wings", 1, 0))]
 falls = []
 for g, ar, cat, leg, props in FALLS:

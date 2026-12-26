@@ -17,7 +17,7 @@ def snap(widget, name, scale=2):
 
 a = argparse.Namespace(scale=0, female=False, name="", fast=1.0, seconds=0, no_reminders=True, debug=False)
 app = D.App(a); app.cfg.save = lambda: None; app.tasks.save = lambda: None
-app.cfg.update(name="يا هندسة", city="القاهرة", style_color="white", style_clothes="none", style_hat="none", style_antenna="ball", style_cheeks="none", style_extra="none", cube_name="كيوب", cube_female=False)
+app.cfg.update(name="يا باشا", city="القاهرة", style_color="white", style_clothes="none", style_hat="none", style_antenna="ball", style_cheeks="none", style_extra="none", cube_name="كيوب", cube_female=False)
 app.world.apply_settings()
 now = time.time()
 app.tasks.items[:] = [dict(text="أراجع الـ pull request بتاع الفريق", done=True), dict(text="أبعت الإيميل لمدير المشروع", done=False, due=now + 3600), dict(text="اجتماع الستاند أب", done=False, due=now + 5400), dict(text="أخلّص صفحة الـ landing", done=False)]
@@ -47,8 +47,8 @@ steps = []
 def step(fn, wait=700): steps.append((fn, wait))
 
 # --- desktop scenes
-step(lambda: desktop("desk-hello", text="صباح الفل يا هندسة! ايه الأخبار؟ الشغل هيخلص بإذن الله.", mood="g", kind="joy", pose="up"), 50)
-step(lambda: desktop("desk-water", text="يا هندسة! بقالك ساعة مشربتش مية.. العضلات بتعيّط!", mood="y", kind="nag", pose="hips"), 50)
+step(lambda: desktop("desk-hello", text="صباح الفل يا باشا! ايه الأخبار؟ الشغل هيخلص بإذن الله.", mood="g", kind="joy", pose="up"), 50)
+step(lambda: desktop("desk-water", text="يا باشا! بقالك ساعة مشربتش مية.. العضلات بتعيّط!", mood="y", kind="nag", pose="hips"), 50)
 step(lambda: desktop("desk-rain", rain=True, text="السما بتشتّي برّه، شايفاني شايل سحابتي؟ خد الشمسية!", mood="w", kind="happy", pose="wave"), 50)
 step(lambda: (app.cfg.update(style_color="pink", style_shape="soft", style_clothes="dress", style_hat="bow", style_cheeks="blush", style_antenna="heart"), desktop("desk-girl", text="كيوبة جاهزة! يلا نخلّص يوم مثمر.", mood="w", kind="joy", pose="up"), app.cfg.update(style_color="white", style_shape="square", style_clothes="none", style_hat="none", style_cheeks="none", style_antenna="ball"), art.set_style(app.cfg), app.world.cube.sprites.cache.clear()), 50)
 
@@ -67,7 +67,7 @@ win(lambda: ui.MeetingWindow(CEN, lambda m: None), "meeting")
 win(lambda: ui.FocusWindow(CEN, lambda m: None), "focus")
 win(lambda: ui.FocusDone(CEN, 25, lambda: None, lambda: None), "focus-done", 1500)
 win(lambda: ui.CommandWindow(CEN, lambda t: None), "command")
-win(lambda: ui.TaskAlarm(app.tasks.items[1], "يا هندسة! الإيميل لمدير المشروع ميعاده جه.. اصحى!", CEN, lambda: None, lambda: None, lambda: None), "alarm", 1800)
+win(lambda: ui.TaskAlarm(app.tasks.items[1], "يا باشا! الإيميل لمدير المشروع ميعاده جه.. اصحى!", CEN, lambda: None, lambda: None, lambda: None), "alarm", 1800)
 def research():
     w = ui.ResearchWindow(CEN, "ماتش المنتخب امتى"); app._w = w; app._n = "research"
     w.fill(dict(items=[dict(title="مواعيد مباريات المنتخب القادمة والقنوات الناقلة", url="https://example.com/national-team/fixtures"), dict(title="جدول المباراة القادمة للمنتخب: التاريخ والتوقيت", url="https://example.com/football/next-match"), dict(title="أخبار المنتخب: التشكيل المتوقع وموعد المباراة", url="https://example.com/football/news")],
