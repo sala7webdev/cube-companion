@@ -246,7 +246,7 @@ img{height:auto}
     <div class="stage" aria-label="كيوب">
       <div class="bubble" id="bubble" aria-live="polite">صباح الفل يا هندسة! الشغل مش هيخلص لوحده.</div>
       <div class="floor"></div>
-      <div id="hero-cube"><svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto" width="400" height="620" viewBox="-60 -175 400 620"><defs><g id="cube">
+      <div id="hero-cube"><svg style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="400" height="620" viewBox="-60 -175 400 620"><defs><g id="cube">
       
       <rect x="88" y="270" width="94" height="84" rx="22" style="fill:#f6f9fc;stroke:#aab6c6" stroke-width="3"/>
       <rect x="108" y="288" width="54" height="28" rx="9" fill="#e8f1ff"/>
@@ -459,19 +459,20 @@ img{height:auto}
     <div class="head">
       <span class="eyebrow">التحميل</span>
       <h2>ثبّته في دقيقة</h2>
-      <p>الإصدار الحالي لينكس (Ubuntu وGNOME). ويندوز وماك قيد الشغل.</p>
+      <p>نزّله على ويندوز أو لينكس (Ubuntu وGNOME). ماك لسه قيد الشغل.</p>
     </div>
     <div class="os">
-      <div class="card on"><h3>لينكس</h3><p>متاح الآن</p><span class="pill ok">شغّال</span></div>
-      <div class="card soon"><h3>ويندوز</h3><p>نسخة تثبيت جاهزة</p><span class="pill wait">قريباً</span></div>
+      <div class="card on"><h3>ويندوز</h3><p><a class="btn btn-sun" href="https://github.com/sala7webdev/cube-companion/releases/latest/download/CubeSetup.exe">⬇ حمّل للويندوز</a></p><span class="pill wait">تجريبي</span></div>
+      <div class="card on"><h3>لينكس</h3><p><a class="btn btn-sun" href="https://github.com/sala7webdev/cube-companion/releases/latest/download/Cube-linux.tar.gz">⬇ حمّل للينكس</a></p><span class="pill ok">شغّال</span></div>
       <div class="card soon"><h3>ماك</h3><p>نسخة تثبيت جاهزة</p><span class="pill wait">قريباً</span></div>
     </div>
+    <p style="margin:14px 0;color:var(--mute);font-size:16px">ويندوز ممكن يحذّرك إن البرنامج مش موقّع: دوس More info وبعدين Run anyway. <a href="https://github.com/sala7webdev/cube-companion/releases" style="color:var(--cyan)">كل الإصدارات</a></p>
     <div class="codewrap">
 <pre id="code"><span class="c"># 1) المتطلبات (Ubuntu / Debian)</span>
 sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-rsvg-2.0 fonts-noto-core
 
 <span class="c"># 2) نزّل كيوب وشغّله</span>
-git clone REPO_URL cube
+git clone https://github.com/sala7webdev/cube-companion.git cube
 cd cube
 GDK_BACKEND=x11 python3 cube_demo.py</pre>
       <button class="copy" id="copy" type="button">انسخ</button>
