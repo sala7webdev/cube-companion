@@ -219,6 +219,10 @@ img{height:auto}
   footer .big{font-size:36px}
 }
 @media(max-width:380px){.hero h1{font-size:40px}.games{grid-template-columns:1fr 1fr}.slot time{font-size:17px}}
+
+/* scroll reveal: the script hides an element only when it can also show it again */
+.pre{opacity:0}
+section,footer{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -236,12 +240,12 @@ img{height:auto}
     <div>
       <span class="eyebrow">مجاني · مفتوح المصدر · بالمصري</span>
       <h1>كيوب.. زميلك الصغير <em>اللي ساكن على شاشتك</em></h1>
-      <p class="lead">روبوت لطيف بيجري على حواف الشاشة، بيفكّرك تشرب مية وتقوم من الكرسي، بيزعّق لما تنسى مهمة، وبيسكت لما تكون في اجتماع. من غير حساب ومن غير ما يبعت حاجة من جهازك.</p>
+      <p class="lead">روبوت لطيف بيجري على حواف الشاشة، بيفكّرك تشرب مية وتقوم من الكرسي، بيزعّق لما تنسى مهمة، وبيسكت لما تكون في اجتماع. من غير حساب ولا تسجيل.</p>
       <div class="cta">
         <a class="btn btn-sun" href="#install">حمّل كيوب</a>
         <a class="btn btn-ghost" href="#day">شوف يومك معاه</a>
       </div>
-      <p class="note">متاح على لينكس دلوقتي، وويندوز وماك جايين.</p>
+      <p class="note">متاح على لينكس وويندوز (تجريبي)، وماك جاي.</p>
     </div>
     <div class="stage" aria-label="كيوب">
       <div class="bubble" id="bubble" aria-live="polite">صباح الفل يا هندسة! الشغل مش هيخلص لوحده.</div>
@@ -300,7 +304,7 @@ img{height:auto}
       <div class="card"><div class="ic c3">◎</div><h3>وقت تركيز وبريك</h3><p>اختار المدة وهو يسكت. لما تخلص يقولك: زوّد ١٠ دقايق ولا هتاخد بريك.</p></div>
       <div class="card"><div class="ic c4">☪</div><h3>مواقيت الصلاة</h3><p>بتتحسب من مدينتك، مع التاريخ الهجري وتنبيه قبل الأذان بعدد الدقايق اللي تختارها، وصوت أذان من اختيارك.</p></div>
       <div class="card"><div class="ic c5">☂</div><h3>طقس على شاشتك</h3><p>خلفية متحرّكة في القايمة، ولو بتمطّر يظهر فوق راسه سحابة صغيرة بتشتّي.</p></div>
-      <div class="card"><div class="ic c6">✎</div><h3>اطلب منه بالمصري</h3><p>«افتح يوتيوب وابحث عن وصفات كحك العيد» أو «ماتش المنتخب امتى؟». ولو ماعرفش يفهمك، يدوّر ويقرا أول ٥ نتايج ويلخّصهالك.</p></div>
+      <div class="card"><div class="ic c6">✎</div><h3>اطلب منه بالمصري</h3><p>«افتح يوتيوب وابحث عن وصفات كحك العيد» أو «ماتش المنتخب امتى؟». ولو ماعرفش يفهمك، يسأل جوجل، ومع إضافة المتصفح يوريك صورة من إجابة جوجل.</p></div>
     </div>
   </div>
 </section>
@@ -357,12 +361,11 @@ img{height:auto}
       <div class="txt">
         <span class="eyebrow">اسأله</span>
         <h3>«ماتش المنتخب امتى؟»</h3>
-        <p>اكتب بالمصري أو بالإنجليزي: يفتح مواقع، يدوّر، يضيف مهام، يبدأ تركيز. ولو الجملة مش مفهومة، يفتح بحث ويقرا أول ٥ نتايج ويطلّعلك ملخّص بالمصادر.</p>
-        <ul><li>أكتر من ٤٠ موقع جاهز، وآلة حاسبة وملفات وتيرمنال من قايمة محدّدة</li><li>الملخّص جمل حقيقية من الصفحات، مش كلام مولَّد</li><li>مفيش أمر بيتنفّذ كـ shell من اللي بتكتبه</li></ul>
+        <p>اكتب بالمصري أو بالإنجليزي: يفتح مواقع، يدوّر، يضيف مهام، يبدأ تركيز. ولو الجملة مش مفهومة، يسأل جوجل. ومع إضافة المتصفح بيصوّرلك الإجابة ويقفل التاب لوحده.</p>
+        <ul><li>أكتر من ٤٠ موقع جاهز، وآلة حاسبة وملفات وتيرمنال من قايمة محدّدة</li><li>الإجابة صورة من صفحة جوجل نفسها. من غير الإضافة، البحث بيفضل مفتوح في متصفحك</li><li>مفيش أمر بيتنفّذ كـ shell من اللي بتكتبه</li></ul>
       </div>
-      <div class="pair">
+      <div class="solo">
         <div class="shot"><img loading="lazy" src="img/command.webp" alt="شباك اطلب من كيوب" width="1352" height="618"></div>
-        <div class="shot"><img loading="lazy" src="img/research.webp" alt="ملخص أول ٥ نتايج بحث" width="1026" height="746"></div>
       </div>
     </div>
   </div>
@@ -444,12 +447,12 @@ img{height:auto}
   <div class="wrap">
     <div class="head">
       <span class="eyebrow">الخصوصية</span>
-      <h2>بياناتك مش بتغادر جهازك</h2>
+      <h2>بياناتك بتفضل على جهازك</h2>
       <p>مفيش حساب ولا تسجيل. المهام والإعدادات ملفات عادية في فولدر الإعدادات.</p>
     </div>
     <div class="priv">
       <div class="box local"><h3>بيفضل عندك</h3><ul><li>المهام والمواعيد والإعدادات والنتايج</li><li>اسمك وطريقة مناداتك</li><li>مواقيت الصلاة (بتتحسب على جهازك)</li><li>ملفات الأذان اللي بتختارها</li></ul></div>
-      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>الكلام اللي مفهمهوش، علشان يدوّر عليه</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li></ul></div>
+      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>كلام البحث والكلام اللي مفهمهوش، بيتبعت لجوجل علشان يدوّر عليه</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li></ul></div>
     </div>
   </div>
 </section>
@@ -485,11 +488,11 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   <div class="wrap" style="max-width:860px">
     <div class="head"><h2>أسئلة بتتسأل</h2></div>
     <details><summary>هو مجاني فعلاً؟</summary><p>أيوه، مجاني ومفتوح المصدر. مفيش اشتراك ولا إعلانات.</p></details>
-    <details><summary>بيبعت بياناتي لأي حد؟</summary><p>لا. كل حاجة محفوظة على جهازك. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله، والبحث بيحصل بس لما تكتب حاجة مش مفهومة.</p></details>
+    <details><summary>بيبعت بياناتي لأي حد؟</summary><p>مفيش حساب ولا سيرفر بتاعنا، وحاجتك محفوظة على جهازك. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله. ولما تطلب بحث أو تكتب حاجة مش مفهومة، كلامك بيروح لجوجل.</p></details>
     <details><summary>ليه الأذان مش جوّه البرنامج؟</summary><p>تسجيلات المؤذنين المشهورين عليها حقوق نشر، فمش هنوزّعها من غير إذن. تضيف الملف اللي يعجبك من الإعدادات وبيظهر في القايمة.</p></details>
-    <details><summary>هو ذكاء اصطناعي؟</summary><p>لا. كيوب بيفهم كلمات وجمل معروفة، وملخّص البحث جمل حقيقية من الصفحات. ده بيخليه سريع وبيشتغل من غير مفاتيح أو حسابات.</p></details>
+    <details><summary>هو ذكاء اصطناعي؟</summary><p>لا. كيوب بيفهم كلمات وجمل معروفة، وإجابة البحث صورة من جوجل نفسه. ده بيخليه سريع وبيشتغل من غير مفاتيح أو حسابات.</p></details>
     <details><summary>هل أقدر أغيّر كلامه؟</summary><p>كل جمل كيوب في ملف واحد (lines.json). المطوّر بيحدّثه مع الإصدارات، ومفيش شاشة تعديل للمستخدم.</p></details>
-    <details><summary>إمتى ويندوز وماك؟</summary><p>بنجهّز نسخة تانية تشتغل على الثلاثة أنظمة. هنعلن عنها هنا.</p></details>
+    <details><summary>فيه نسخة ويندوز أو ماك؟</summary><p>نسخة ويندوز موجودة بس لسه تجريبية. ماك لسه قيد الشغل.</p></details>
   </div>
 </section>
 
@@ -497,7 +500,7 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   <div class="wrap">
     <div class="big">كيوب</div>
     <p>اتعمل بحب في مصر، لكل موظف بيقعد ساعات قدام الشاشة.</p>
-    <p style="margin-top:8px">ترخيص MIT · <a href="REPO_URL">الكود على GitHub</a></p>
+    <p style="margin-top:8px">ترخيص MIT · <a href="https://github.com/sala7webdev/cube-companion">الكود على GitHub</a></p>
   </div>
 </footer>
 
@@ -533,5 +536,32 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   });
 })();
 </script>
+<script>
+(function(){
+  if(!('IntersectionObserver' in window)||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var kinds=[['.head, footer .wrap','up'],['.show .txt','side'],['.show > :not(.txt)','zoom'],['.card, .g > *, .priv .box, details','up'],['#install .wrap > p, #install pre','up']];
+  var seen=[];
+  var io=new IntersectionObserver(function(entries){
+    var n=0;
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      var el=en.target,k=el.dataset.reveal;io.unobserve(el);
+      var from={opacity:0};
+      if(k==='side')from.translate=(el.closest('.flip')?'-':'')+'60px 0';
+      else if(k==='zoom'){from.translate='0 30px';from.scale='.9';}
+      else from.translate='0 40px';
+      el.animate([from,{opacity:1,translate:'0 0',scale:'1'}],{duration:650,delay:Math.min(n++,6)*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+      el.classList.remove('pre');
+    });
+  },{threshold:0,rootMargin:'0px 0px -8% 0px'});
+  kinds.forEach(function(k){
+    document.querySelectorAll(k[0]).forEach(function(el){
+      if(seen.indexOf(el)>-1)return;seen.push(el);
+      el.dataset.reveal=k[1];el.classList.add('pre');io.observe(el);
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
