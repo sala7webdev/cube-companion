@@ -529,11 +529,21 @@ class Cube:
     def sprite_xform(self):
         s = self.s * self.scale
         return self.px, self.py, self.rot, s * self.sx, s * self.sy
-    def bbox(self, full=False):
+    def bubble_box(self):
+        """What the speech bubble has to stay clear of: while falling or riding, the gear counts too, not only him."""
+        if not (self.props and (self.mode in ("fall", "land") or self.ride)): return self.bbox()
+        h = self.sprites.get(self.mood, self.kind_draw, self.eye, self.pose, self.props, self.leg)
+        ink = getattr(h, "ink", None)
+        if ink is None:                                  # where the drawing really has paint on it
+            rec = cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, None); h.render_document(cairo.Context(rec), RECT)
+            x, y, w, ht = rec.ink_extents(); ink = h.ink = (x, y, x + w, y + ht)
+        a, b = self.bbox(), self.bbox(box=ink)
+        return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
+    def bbox(self, full=False, box=None):
         px, py, rot, sx, sy = self.sprite_xform()
         ax, ay = self.anchor
         r = math.radians(rot); c, sn = math.cos(r), math.sin(r)
-        box = (0, 0, art.VBW, art.VBH) if full else ((70, 247, 320, 560 + self.lift) if self.ride else (106, 247, 284, 560 + self.lift))
+        box = box or ((0, 0, art.VBW, art.VBH) if full else ((70, 247, 320, 560 + self.lift) if self.ride else (106, 247, 284, 560 + self.lift)))
         pts = []
         for (x, y) in ((box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])):
             dx, dy = (x - ax) * sx, (y - ay) * sy
@@ -619,7 +629,7 @@ class Cube:
                 btns.append((bid, bl, bl.get_pixel_size()))
             tw = max(tw, sum(s[0] + 28 for _, _, s in btns) + 10); btn_h = max(s[1] for _, _, s in btns) + 10 + 10
         pad = 18; bw, bh = tw + pad * 2, th + fh + btn_h + pad * 2
-        x0, y0, x1, y1 = self.bbox(); cx = (x0 + x1) / 2
+        x0, y0, x1, y1 = self.bubble_box(); cx = (x0 + x1) / 2
         bx = clamp(cx - bw / 2, 10, self.W - bw - 10)
         tr = self.timers_rect; under = bool(tr) and tr[1] > y0         # keep clear of the countdown, wherever it floats
         lift = 34 * len(self.timers) + 14 if tr and not under else 0
