@@ -736,3 +736,6 @@
 التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,مش هفك التكشيرة دي غير لما {task}.
 التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,لسه مستنّي.. {task} ودوس{ي} ع الزرار.
 التأجيل | Snooze,grumble,زعلان وبيلف,Still angry while moving around,y,بتمشّى وأنا متغاظ.. {task} يا {addr}!
+التأجيل | Snooze,still_missing,لسه فاضل حاجة,"One done, others still missing",y,ماشي، واحدة خلصت.. بس لسه فاضل {task}.
+التأجيل | Snooze,still_missing,لسه فاضل حاجة,"One done, others still missing",y,مش هتضحك{ي} عليا بحاجة واحدة.. لسه {task}.
+التأجيل | Snooze,still_missing,لسه فاضل حاجة,"One done, others still missing",y,تمام، بس أنا لسه مكشّر.. باقي {task}.

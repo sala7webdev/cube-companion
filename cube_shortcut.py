@@ -8,6 +8,8 @@ SCHEMA = "org.gnome.settings-daemon.plugins.media-keys"
 KEY = "custom-keybindings"
 PATH = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/cube-companion/"
 DEFAULT = "<Control><Alt>c"
+WINDOWS = sys.platform == "win32"
+TCP = ("127.0.0.1", 47654)          # Windows has no unix sockets here: a local-only port does the same job
 
 def nice(accel):
     for a, b in (("<Primary>", "Ctrl+"), ("<Control>", "Ctrl+"), ("<Alt>", "Alt+"), ("<Shift>", "Shift+"), ("<Super>", "Super+"), ("<Mod1>", "Alt+")): accel = accel.replace(a, b)
@@ -16,12 +18,24 @@ def nice(accel):
 def send(msg="ask"):
     """Client side: tell a running Cube what to do. Returns False if none is running."""
     try:
-        s = socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect(SOCK); s.sendall((msg + "\n").encode()); s.close(); return True
+        s = socket.socket(socket.AF_INET if WINDOWS else socket.AF_UNIX); s.settimeout(1); s.connect(TCP if WINDOWS else SOCK); s.sendall((msg + "\n").encode()); s.close(); return True
     except OSError: return False
 
 def serve(on_message):
     """Server side (inside Cube): call on_message('ask') when a client connects. Returns a keep-alive object."""
     from gi.repository import GLib
+    if WINDOWS:
+        import threading
+        srv = socket.socket(); 
+        try: srv.bind(TCP); srv.listen(4)
+        except OSError: return None
+        def loop():
+            while True:
+                try:
+                    conn, _a = srv.accept(); conn.settimeout(.5); data = conn.recv(64).decode(errors="ignore").strip(); conn.close()
+                except OSError: continue
+                if data == "ask": GLib.idle_add(lambda: (on_message("ask"), False)[1])
+        threading.Thread(target=loop, daemon=True).start(); return srv
     try: os.unlink(SOCK)
     except OSError: pass
     srv = socket.socket(socket.AF_UNIX); srv.bind(SOCK); os.chmod(SOCK, 0o600); srv.listen(4); srv.setblocking(False)
@@ -41,6 +55,7 @@ def _gs(*args):
 
 def install(accel):
     """Register accel in GNOME. Returns (ok, message)."""
+    if WINDOWS: return True, "على ويندوز الاختصار Ctrl+Alt+C بيتعمل مع التثبيت"      # the installer puts it on the Start menu entry
     try:
         cur = _gs("get", SCHEMA, KEY).stdout.strip()
         paths = eval(cur[4:] if cur.startswith("@as ") else cur) if cur else []      # a plain list of strings from gsettings

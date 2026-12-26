@@ -11,7 +11,8 @@ Run:   python3 cube_demo.py            (right-click Cube for the menu, Quit is i
 Stop:  right-click > Quit, or  pkill -f cube_demo.py
 """
 import os, sys, json, math, random, time, argparse, re
-os.environ.setdefault("GDK_BACKEND", "x11")      # Wayland sessions: use XWayland so windows can be positioned
+WINDOWS = os.name == "nt"
+if not WINDOWS: os.environ.setdefault("GDK_BACKEND", "x11")      # Wayland sessions: use XWayland so windows can be positioned
 import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0")
 gi.require_version("Rsvg", "2.0"); gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
@@ -408,16 +409,16 @@ class Cube:
             if self.smash_at is not None and frame == 3 and self.crack is None: self.make_crack()
         elif self.grudge and not self.quiet and self.grudge >= 3 and self.mode in ("roam", "remind") and not self.ride: self.props = ("bat", int(self.clock * 2) % 2)
         elif self.props and self.props[0] == "bat": self.props = None
-        if self.grudge and not self.quiet and self.smash_at is None:      # still cross: it does not wear off by itself
-            self.mood = "y"
-            if self.mode in ("roam", "remind"):
-                self.kind = "nag"
-                if self.pose not in ("walkA", "walkB"): self.pose = "hips"
+        cross = bool(self.grudge) and not self.quiet
+        if cross and self.smash_at is None and self.mode in ("roam", "remind") and self.pose not in ("walkA", "walkB"): self.pose = "hips"
         if self.mode in ("roam", "remind") and self.override:
             for k, v in self.override[1].items(): setattr(self, k, v)
         if self.mode == "roam" and self.override and self.pose == "up" and not self.ride: self.leg = "hopA" if int(self.clock * 7) % 2 == 0 else "hopB"      # happy little hops
         elif self.mode == "roam" and self.override and self.pose == "hips": self.leg = "tapA" if int(self.clock * 4) % 2 == 0 else "tapB"
         if self.quiet and self.mode == "roam" and not self.override: self.leg = None
+        if cross or self.armed:                          # still cross: stays yellow and never smiles, whatever he is doing
+            self.mood = "y"
+            if self.kind in SMILES: self.kind = "nag"
         if not self.allow_color: self.mood = "w"        # always white, except while a reminder is going on
         if self.quiet and self.mode == "roam" and not self.override and not self.bubble: self.kind = self.quiet_kind; self.pose = "idle"
         if self.blink_on > 0 and self.kind in ("happy",): self.kind_draw = "blink"
@@ -595,17 +596,19 @@ REMINDERS = {
 }
 SNOOZE_SECONDS = 300
 SMASH_WINDUP, CRACK_SECONDS = 0.7, 6.0
-YES_LABEL = {"water": "أيوه، شربت", "stand": "أيوه، قمت", "eyes": "أيوه، ريّحت", "task": "أيوه، خلّصت"}
+SMILES = ("happy", "joy", "relax", "blink", "ouch", "think", "sleepy")      # faces an angry Cube must not show
+YES_LABEL = {"pray": "أيوه، صلّيت", "water": "أيوه، شربت", "stand": "أيوه، قمت", "eyes": "أيوه، ريّحت", "task": "أيوه، خلّصت"}
 LATER_LABEL = "فكّرني كمان ٥ دقايق"
-TASK_PHRASE = {"water": "تشرب{ي} مية", "stand": "تقوم{ي} تتحرك{ي}", "eyes": "تريّح{ي} عين{ك|كي}", "task": "تخلّص{ي} المهمة"}
+TASK_PHRASE = {"pray": "تصلّي{ي}", "water": "تشرب{ي} مية", "stand": "تقوم{ي} تتحرك{ي}", "eyes": "تريّح{ي} عين{ك|كي}", "task": "تخلّص{ي} المهمة"}
 class Brain:
     """Scheduler: reminders with escalation, acknowledgement and stats. Pure logic, no GTK."""
     def __init__(self, cube, lines, cfg, fast=1.0, enabled=True):
         self.cube, self.lines, self.cfg, self.fast, self.off = cube, lines, cfg, fast, not enabled
         self.due, self.every = {}, {}
-        self.active = None; self.stats = dict(water=0, stand=0, eyes=0, task=0, pokes=0)
+        self.active = None; self.stats = dict(water=0, stand=0, eyes=0, task=0, pray=0, pokes=0)
         self.snoozes = {}          # how many times in a row each reminder was put off
         self.snooze_items = {}; self.next_grumble = 0
+        self.missed = set(); self.anger = 0
         self.tasks = None; self.pending_task = None; self.alarm_cb = None; self.alarm_busy = lambda: False; self.save_tasks = lambda: None
         self.esc = (120, 120, 120); self.log = []; self.color_until = 0; self.meeting_until = 0; self.focus_until = 0
         self.sync()
@@ -622,29 +625,46 @@ class Brain:
     def now(self): return self.cube.clock
     def in_meeting(self): return time.time() < self.meeting_until
     def in_focus(self): return time.time() < self.focus_until
-    def grudge(self):
-        """(how angry, about which reminder). Two or more delays make him cross until the user says it is done."""
-        worst = (0, None)
-        for k, n in self.snoozes.items():
+    def pending(self):
+        """Reminders that were put off or ignored (and prayers not confirmed) and are still not done."""
+        out = []
+        for k in ("water", "eyes", "stand", "pray", "task"):
+            if k not in self.missed: continue
             if k == "task":
-                if self.snooze_items.get(k, {}).get("done"): continue
-            elif not self.cfg[k + "_on"] or self.off: continue
-            if n >= 2 and n > worst[0]: worst = (n, k)
-        return (min(worst[0], 3), worst[1])
-    def grumble(self):
-        c = self.cube; n, k = self.grudge()
-        self.next_grumble = self.now() + random.uniform(25, 45)
-        if not k: return
-        c.say(self.lines.pick("grumble", task=self.lines.render(TASK_PHRASE[k])), 9, mood="y", buttons=(("done:" + k, YES_LABEL[k]),))
+                if self.snooze_items.get(k, {}).get("done"): self.missed.discard(k); continue
+            elif not self.cfg["prayer_on" if k == "pray" else k + "_on"] or (self.off and k != "pray"): continue
+            out.append(k)
+        return out
+    def grudge(self):
+        """(how angry, about what). Two delays make him cross; he stays cross until EVERY missed reminder is done."""
+        left = self.pending()
+        if not left: self.anger = 0
+        return (self.anger, left[0] if self.anger else None)
+    def phrase(self, keys): return " و".join(self.lines.render(TASK_PHRASE[k]) for k in keys)
+    def done_buttons(self): return tuple(("done:" + k, YES_LABEL[k]) for k in self.pending())
+    def grumble(self, cat="grumble", secs=9):
+        c = self.cube; self.next_grumble = self.now() + random.uniform(25, 45)
+        if not self.grudge()[0]: return
+        c.say(self.lines.pick(cat, task=self.phrase(self.pending())), secs, mood="y", buttons=self.done_buttons())
+    def settle(self, k):
+        """One reminder is done: forget its delays. Anger only goes when nothing is left."""
+        self.snoozes.pop(k, None); self.missed.discard(k)
+        self.cube.grudge = self.grudge()[0]
     def done(self, k):
-        """The user says it is done while he is walking around cross: calm down."""
-        c = self.cube; self.snoozes.pop(k, None); self.stats[k] += 1; self.color_until = self.now() + 4
+        """The user says it is done while he is walking around."""
+        c = self.cube; self.stats[k] += 1; self.color_until = self.now() + 4
         it = self.snooze_items.pop(k, None)
         if it: it["done"] = True; self.save_tasks()
-        if k != "task" and self.cfg[k + "_on"] and not self.off: self.due[k] = self.now() + self.every[k]
-        c.grudge = self.grudge()[0]; c.armed = False; c.mood = "g"; c.allow_color = True
+        if k in self.cfg_timers() and self.cfg[k + "_on"] and not self.off: self.due[k] = self.now() + self.every[k]
+        self.settle(k); c.armed = False; c.allow_color = True
+        if c.grudge: self.grumble("still_missing"); return              # not enough yet
+        c.mood = "g"
         c.say(self.lines.pick(random.choice(("thanks", "compliments"))), 4.0, mood="g")
         c.burst(c.px, c.py - 120 * c.s, "spark", 7); c.react(3.5, mood="g", kind="joy", pose="up")
+    def cfg_timers(self): return ("water", "stand", "eyes")
+    def prayer_called(self):
+        """The adhan: remember the prayer until the user says it is prayed."""
+        self.missed.add("pray")
     def tick(self):
         c = self.cube
         c.grudge = self.grudge()[0]
@@ -700,6 +720,7 @@ class Brain:
         text = self.lines.pick(r["cats"][lv - 1], n=ar(self.stats["water"] + 1 if a["kind"] == "water" else 3), task=(a["item"]["text"] if a.get("item") else "المهمة"))
         n = min(self.snoozes.get(a["kind"], 0), 3)
         if n: text = self.lines.pick("again_%d" % n, task=self.lines.render(TASK_PHRASE[a["kind"]]))
+        elif self.grudge()[0]: text = self.lines.pick("grumble", task=self.phrase([a["kind"]])); n = 2      # already cross about something else
         c.armed = n >= 3
         if n >= 2: c.mood, c.kind, c.pose = "y", "nag", "hips"
         elif lv == 1: c.mood, c.kind, c.pose = "w", r["face"], r["pose"]
@@ -711,7 +732,11 @@ class Brain:
         a = self.active; a["level"] += 1; a["t_level"] = self.now(); self.log.append(("level", a["level"])); self.show(a)
     def press(self, button):
         a = self.active
-        if button.startswith("done:"): sound.stop(); self.done(button[5:]); return
+        if button.startswith("done:"):
+            sound.stop(); k = button[5:]
+            if a and a["kind"] == k and a.get("leave_at") is None: self.ack()
+            else: self.done(k)
+            return
         if not a or a.get("leave_at") is not None: return
         sound.stop()
         if button == "yes": self.ack()
@@ -721,14 +746,17 @@ class Brain:
         c = self.cube; a = self.active; k = a["kind"]
         n = self.snoozes[k] = self.snoozes.get(k, 0) + 1; self.log.append(("snooze", n))
         if a.get("item"): self.snooze_items[k] = a["item"]
+        self.missed.add(k)
+        if n >= 2: self.anger = max(self.anger, min(n, 3))
         self.next_grumble = self.now() + random.uniform(12, 20)
         cat, mood, face, pose, secs = (("snooze_ok", "w", "happy", "wave", 3.0), ("snooze_angry", "y", "nag", "hips", 3.5),
-                                       ("snooze_rage", "y", "nag", "hips", 4.5), ("snooze_smash", "y", "ouch", "idle", SMASH_WINDUP + 3.8))[min(n, 4) - 1]
+                                       ("snooze_rage", "y", "nag", "hips", 4.5), ("snooze_smash", "y", "nag", "idle", SMASH_WINDUP + 3.8))[min(n, 4) - 1]
         a["waiting"] = False; a["leave_at"] = self.now() + secs; c.override = None
         c.mood, c.kind, c.pose = mood, face, pose; c.armed = n >= 3; c.smash_at = c.clock if n >= 4 else None; c.crack = None
         c.say(self.lines.pick(cat, task=self.lines.render(TASK_PHRASE[k])), secs, mood=mood)
     def give_up(self):
-        c = self.cube; a = self.active
+        c = self.cube; a = self.active; self.missed.add(a["kind"])
+        if a.get("item"): self.snooze_items[a["kind"]] = a["item"]
         self.color_until = self.now() + 5
         self.cube.allow_color = True
         c.say(self.lines.pick("ignored"), 5.0, mood="y"); c.mood = "y"; c.react(5, mood="y", kind="sad", pose="idle")
@@ -737,7 +765,7 @@ class Brain:
         c = self.cube; a = self.active; self.color_until = self.now() + 4; c.allow_color = True; self.log.append(("ack", a["kind"] if a else None))
         if not a: return False
         self.stats[a["kind"]] += 1
-        if not keep_anger: self.snoozes.pop(a["kind"], None); c.grudge = self.grudge()[0]
+        if not keep_anger: self.settle(a["kind"])
         c.armed = False; c.smash_at = None
         n = self.stats["water"]
         c.mood = "g"; c.kind = "joy"; c.pose = "up"
@@ -745,7 +773,9 @@ class Brain:
         else: c.bubble = None
         c.burst(c.px, c.py - 120 * c.s, "spark", 7)
         c.react(3.5, mood="g", kind="joy", pose="up")
-        self.finish(a, acked=True); return True
+        self.finish(a, acked=True)
+        if c.grudge and not quiet: c.override = None; self.grumble("still_missing")      # one done, others still waiting
+        return True
     def finish(self, a, acked, later=False):
         c = self.cube; k = a["kind"]; c.armed = False; c.smash_at = None
         if later:
@@ -798,7 +828,7 @@ class World:
         had = c.bubble is not None; c.bubble = None
         a = self.brain.active
         if a and a.get("waiting"):
-            if self.brain.snoozes.get(a["kind"], 0) >= 2: self.brain.show(a)      # angry: only the button counts
+            if self.brain.grudge()[0]: self.brain.show(a)      # angry: only the button counts
             else: self.brain.ack(quiet=True)
             return
         if not a and c.grudge and c.mode == "roam": self.brain.grumble(); return
@@ -984,7 +1014,8 @@ class App:
                         c.say(L.render(ADHAN_OPENING + " " + line.replace("{p}", nm).replace("{m}", ui.ar(n))), 16, mood="w"); c.react(4, kind="oh", pose="wave"); return True
                     if self.cfg["prayer_at_on"] and -60 <= left <= 0 and (k + "_at", t.date()) not in self.prayed:       # the moment of the adhan itself
                         self.prayed.add((k + "_at", t.date())); nm = self.prayer_name(k, t)
-                        c.say(L.render(ADHAN_OPENING + " حان الآن موعد أذان %s يا {addr}." % nm), 16, mood="w"); c.react(4, kind="oh", pose="wave")
+                        self.world.brain.prayer_called()
+                        c.say(L.render(ADHAN_OPENING + " حان الآن موعد أذان %s يا {addr}." % nm), 16, mood="w", buttons=(("done:pray", YES_LABEL["pray"]),)); c.react(4, kind="oh", pose="wave")
                         sound.play_file(self.cfg["adhan_file"])          # the chosen adhan, or a calm chime when none is chosen
                         return True
         return True
@@ -1155,6 +1186,7 @@ class App:
         gw = self.win.get_window()
         if not gw: return
         c = self.world.cube
+        if WINDOWS: return self.clip_window(gw)
         if c.mode == "out" or c.scale < .05 or c.suspended: rect = (0, 0, 1, 1)
         else:
             x0, y0, x1, y1 = c.bbox(); pad = 6
@@ -1167,6 +1199,14 @@ class App:
             region = cairo.Region(cairo.RectangleInt(x, y, w, h))
             for r in extra: region.union(cairo.RectangleInt(*r))
             gw.input_shape_combine_region(region, 0, 0); self.last_shape = rect; self.last_extra = extra
+    def clip_window(self, gw):
+        """Windows: cut the full screen window down to what is being drawn, so every other click reaches your programs."""
+        c = self.world.cube
+        if c.mode == "out" or c.scale < .05 or c.suspended: x0, y0, x1, y1 = 0, 0, 1, 1
+        elif self.prev_dirty: x0, y0, x1, y1 = self.prev_dirty
+        else: x0, y0, x1, y1 = [int(v) for v in c.bbox(full=True)]
+        x, y = max(0, int(x0)), max(0, int(y0)); rect = (x, y, max(1, min(int(x1), self.W) - x), max(1, min(int(y1), self.H) - y))
+        if rect != self.last_shape: gw.shape_combine_region(cairo.Region(cairo.RectangleInt(*rect)), 0, 0); self.last_shape = rect
     def tick(self):
         now = time.monotonic(); dt = min(0.05, now - self.last); self.last = now
         self.world.cube.near = self.pointer_near()

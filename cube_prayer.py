@@ -21,7 +21,13 @@ TZ_CITY = {"Africa/Cairo": "القاهرة", "Asia/Riyadh": "الرياض", "Asi
            "Africa/Khartoum": "الخرطوم", "Africa/Casablanca": "الدار البيضاء", "Africa/Tunis": "تونس", "Africa/Algiers": "الجزائر", "Africa/Tripoli": "طرابلس",
            "Europe/Istanbul": "إسطنبول", "Europe/London": "لندن"}
 
+WINDOWS_ZONES = {"Egypt": "Africa/Cairo", "Arab Standard Time": "Asia/Riyadh", "Arabian Standard Time": "Asia/Dubai", "Jordan": "Asia/Amman", "Morocco": "Africa/Casablanca"}
 def system_timezone():
+    import sys, time
+    if sys.platform == "win32":
+        for key, zone in WINDOWS_ZONES.items():
+            if time.tzname[0].startswith(key): return zone
+        return ""
     try:
         link = os.path.realpath("/etc/localtime"); i = link.find("zoneinfo/")
         if i >= 0: return link[i + 9:]

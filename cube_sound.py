@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """A short friendly tune for task reminders. The WAV file is generated once (no sound files shipped) and played with
 whatever the system has: pw-play, paplay, aplay or ffplay."""
-import random, os, math, wave, struct, shutil, subprocess
+import sys, random, os, math, wave, struct, shutil, subprocess
 
 PATH = os.path.join(os.path.expanduser("~"), ".cache", "cube-companion", "task-tune.wav")
 RATE = 44100
@@ -28,11 +28,27 @@ def make():
         w.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, s)) * 32767)) for s in samples))
     return PATH
 
+WINDOWS = sys.platform == "win32"
+def _mci(cmd):
+    import ctypes
+    return ctypes.windll.winmm.mciSendStringW(cmd, None, 0, None)
+class _WinSound:
+    """Windows has no command line player: use the system's own (plays wav and mp3). Looks enough like a Popen for stop()."""
+    n = 0
+    def __init__(self, path):
+        _WinSound.n += 1; self.alias = "cube%d" % _WinSound.n
+        if _mci('open "%s" type mpegvideo alias %s' % (path, self.alias)) or _mci("play %s" % self.alias): raise OSError("could not play " + path)
+    def poll(self): return None
+    def terminate(self): _mci("close %s" % self.alias)
+
 _proc = None
 def play():
     """Start the tune (does nothing if no player is installed). Returns True when a player was started."""
     global _proc
     stop()
+    if WINDOWS:
+        try: _proc = _WinSound(make()); return True
+        except Exception: return False
     for cmd in (["pw-play"], ["paplay"], ["aplay", "-q"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"]):
         if shutil.which(cmd[0]):
             try: _proc = subprocess.Popen(cmd + [make()], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return True
@@ -94,6 +110,9 @@ def make_smash():
 def smash():
     """Play the glass breaking (on its own player, so it does not cut off an adhan)."""
     path = make_smash()
+    if WINDOWS:
+        try: _WinSound(path); return True
+        except Exception: return False
     for cmd in (["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"], ["pw-play"], ["paplay"], ["mpv", "--no-video", "--really-quiet"]):
         if shutil.which(cmd[0]):
             try: subprocess.Popen(cmd + [path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return True
@@ -106,6 +125,9 @@ def play_file(path):
     stop()
     if not path: path = make_chime()
     if not os.path.isfile(path): path = make_chime()      # the chosen file was moved or deleted: fall back to the calm chime
+    if WINDOWS:
+        try: _proc = _WinSound(path); return True
+        except Exception: return False
     for cmd in (["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"], ["pw-play"], ["paplay"], ["mpv", "--no-video", "--really-quiet"]):
         if shutil.which(cmd[0]):
             try: _proc = subprocess.Popen(cmd + [path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return True

@@ -3,7 +3,12 @@
 A free desktop companion for office workers, speaking funny Egyptian Arabic. Cube is a small animated robot that walks around your screen,
 reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows prayer times, plays short games and opens sites for you.
 
-Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland).
+Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland). The Windows build is experimental.
+
+## Download
+
+- **Windows** (experimental): [CubeSetup.exe](https://github.com/sala7webdev/cube-companion/releases/latest/download/CubeSetup.exe)
+- **Linux**: [Cube-linux.tar.gz](https://github.com/sala7webdev/cube-companion/releases/latest/download/Cube-linux.tar.gz), then follow "Run" below.
 
 ## Run
 
