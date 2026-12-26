@@ -15,16 +15,16 @@ jobs:
       - uses: msys2/setup-msys2@v2
         id: msys
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-python
-            mingw-w64-x86_64-python-gobject
-            mingw-w64-x86_64-python-cairo
-            mingw-w64-x86_64-gtk3
-            mingw-w64-x86_64-librsvg
-            mingw-w64-x86_64-adwaita-icon-theme
-            mingw-w64-x86_64-pyinstaller
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-python-cairo
+            mingw-w64-ucrt-x86_64-gtk3
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme
+            mingw-w64-ucrt-x86_64-pyinstaller
       - name: Run from source (shows any Python error in the log)
         shell: msys2 {0}
         run: timeout 90 python cube_demo.py --seconds 8
@@ -36,7 +36,7 @@ jobs:
       - name: Start the built program and take a screenshot
         shell: pwsh
         run: |
-          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'mingw|msys' }) -join ';'
+          $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'mingw|msys|ucrt' }) -join ';'
           New-Item -ItemType Directory -Force out | Out-Null
           $p = Start-Process dist\Cube\Cube.exe -ArgumentList '--seconds','25' -PassThru
           Start-Sleep -Seconds 14
