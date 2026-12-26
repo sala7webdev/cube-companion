@@ -1,6 +1,6 @@
-"""Tiny local bridge: the Cube browser extension posts a picture of Google's answer here.
+"""Tiny local bridge: the Cube browser extension posts the text of Google's top result here.
 Listens on 127.0.0.1 only and accepts only ids that Cube itself created for a search it just opened."""
-import os, time, json, base64, secrets, threading
+import os, time, json, secrets, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 PORT = 47653
 _pending = {}            # id -> callback(dict)
@@ -25,7 +25,7 @@ class H(BaseHTTPRequestHandler):
         if self.path != "/overview": return self._send(404)
         try:
             n = int(self.headers.get("Content-Length", "0"))
-            if n <= 0 or n > 12_000_000: return self._send(400)          # a PNG picture of the answer box
+            if n <= 0 or n > 200_000: return self._send(400)             # only text
             d = json.loads(self.rfile.read(n).decode("utf-8"))
         except Exception: return self._send(400)
         with _lock: cb = _pending.pop(str(d.get("id", "")), None)
@@ -34,13 +34,9 @@ class H(BaseHTTPRequestHandler):
             p = os.path.join(os.path.expanduser("~"), ".cache", "cube-companion", "last_search_debug.json"); os.makedirs(os.path.dirname(p), exist_ok=True)
             json.dump(dict(time=time.time(), debug=d.get("debug"), kind=d.get("kind"), found=bool(d.get("found"))), open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         except Exception: pass
-        image = b""
-        if d.get("found"):
-            try: image = base64.b64decode(str(d.get("image", "")), validate=True)
-            except Exception: image = b""
-            if not image.startswith(b"\x89PNG"): image = b""
+        text = str(d.get("text") or "").strip()[:5000] if d.get("found") else ""
         kind = "card" if d.get("kind") == "card" else "overview"
-        try: cb(dict(found=bool(image), image=image, kind=kind))
+        try: cb(dict(found=bool(text), text=text, kind=kind))
         finally: self._send(200)
 
 def serve():

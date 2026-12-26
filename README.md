@@ -3,6 +3,10 @@
 A free desktop companion for office workers, speaking funny Egyptian Arabic. Cube is a small animated robot that walks around your screen,
 reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows prayer times, plays short games and opens sites for you.
 
+- **Family:** call Cube's big and little brother and watch them play ping-pong, tennis, volleyball, basketball, football and three-player games.
+- **Sleep:** pick a time and he pulls a bed out of his backpack; no reminders until he wakes.
+- **Snooze countdown:** a snoozed reminder shows a small timer and stays quiet until it ends.
+
 Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland). The Windows build is experimental.
 
 **Website:** https://sala7webdev.github.io/cube-companion/
@@ -26,7 +30,7 @@ Click Cube for his menu, right-click for quick actions, drag him up and let go t
 
 ## Google answers (optional browser extension)
 
-Load the `extension` folder from `chrome://extensions` (Developer mode, "Load unpacked"). See [extension/README.txt](extension/README.txt).
+Load the `extension` folder from `chrome://extensions` (Developer mode, "Load unpacked"). It reads the text of the first Google result and hands it to Cube. See [extension/README.txt](extension/README.txt).
 
 ## Adhan sound
 

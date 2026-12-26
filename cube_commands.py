@@ -200,9 +200,9 @@ def parse(text, now=None):
     m = re.match("^" + OPEN_VERBS + r"\s+(.+)$", norm)
     if m:       # "open something" we don't know: search for it
         q = _strip_connect(orig[m.start(1):])
-        return dict(kind="research", query=q, url=SITES["google"][2] % quote_plus(q), reply="مش عارف «%s» بالظبط، هسأل جوجل." % q)
+        return dict(kind="research", query=q, url=SITES["google"][2] % quote_plus(q), reply="اوك هدور كدا واقولك")
     # anything else: Cube searches for it, reads the top 5 results and summarises them
-    return dict(kind="research", query=orig, url=SITES["google"][2] % quote_plus(orig), reply="مفهمتش طلبك بالظبط يا {addr}، فهسأل جوجل.")
+    return dict(kind="research", query=orig, url=SITES["google"][2] % quote_plus(orig), reply="اوك هدور كدا واقولك")
 
 if __name__ == "__main__":
     tests = ["افتح يوتيوب وابحث عن فيديوهات Vue", "open youtube for vue videos", "افتح يوتيوب", "دور على أحسن مطعم كشري في مصر", "search for python tutorials",

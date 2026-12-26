@@ -12,8 +12,21 @@ PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "setti
 DEFAULT_ADHAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adhan", "أذان القاهرة (أول ١١ ثانية).mp3")      # the short adhan that ships with Cube
 DEFAULTS = dict(chat_on=True, chat_min=3, water_on=True, water_min=45, stand_on=True, stand_min=60,
                 eyes_on=True, eyes_min=30, nag_min=2, scale=0.42, female=False, name="يا باشا",
-                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_cheeks="none", style_extra="none", cube_name="كيوب", cube_female=False)
+                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_cheeks="none", style_extra="none", cube_name="كيوب", cube_female=False, menu_bg="")
+MENU_BG_DIR = os.path.dirname(PATH)
 CUBE = "كيوب"      # Cube's own name, set from the settings at start-up
+
+def import_menu_bg(src):
+    """Keep our own shrunk copy of the user's picture, so moving or deleting the original changes nothing."""
+    from gi.repository import GdkPixbuf
+    pb = GdkPixbuf.Pixbuf.new_from_file_at_size(src, 1600, 1600).apply_embedded_orientation()
+    os.makedirs(MENU_BG_DIR, exist_ok=True)
+    kind = "png" if pb.get_has_alpha() else "jpeg"
+    out = os.path.join(MENU_BG_DIR, "menu-bg-%d.%s" % (int(time.time() * 1000), "png" if kind == "png" else "jpg"))
+    pb.savev(out, kind, ["quality"] if kind == "jpeg" else [], ["90"] if kind == "jpeg" else [])
+    for old in os.listdir(MENU_BG_DIR):
+        if old.startswith("menu-bg-") and os.path.join(MENU_BG_DIR, old) != out: os.remove(os.path.join(MENU_BG_DIR, old))
+    return out
 
 class Settings(dict):
     def __init__(self):
@@ -114,6 +127,7 @@ spinbutton { border-radius: 10px; min-height: 22px; background: #f7f9fc; border:
 .empty { color: #98a4b8; font-size: 13px; font-weight: 700; }
 .home-title { font-size: 26px; font-weight: 900; color: #ffffff; }
 .home-sub { font-size: 13px; font-weight: 600; color: #a9bbe0; }
+.home-clock { font-size: 46px; font-weight: 900; color: #ffe08a; padding: 8px 24px; background: rgba(10,16,38,.38); border-radius: 24px; border: 1px solid rgba(255,255,255,.16); }
 .pill { background: rgba(255,255,255,.09); border-radius: 14px; padding: 6px 14px; color: #e9eefc; font-weight: 800; font-size: 13px; border: 1px solid rgba(255,255,255,.12); }
 .next-task { background: linear-gradient(to right, rgba(255,201,51,.22), rgba(255,159,67,.10)); border: 1px solid rgba(255,201,51,.45); border-radius: 16px; padding: 10px 16px; color: #ffe08a; font-weight: 800; font-size: 14px; }
 button.tile { border-radius: 18px; padding: 8px 4px; border: none; background-image: none; box-shadow: 0 5px 12px rgba(0,0,0,.30); min-height: 74px; }
@@ -341,6 +355,22 @@ class SettingsWindow(Gtk.Window):
         self.switch_row(c, "اعرض الطقس", "weather_on")
         n_ = Gtk.Label(label="بيتبعت لخدمة Open-Meteo المجانية إحداثيات مدينتك بس (من غير اسمك أو أي بيانات)."); n_.set_xalign(0); n_.set_line_wrap(True); n_.get_style_context().add_class("card-sub"); c.pack_start(n_, False, False, 0)
         body = stack.get_child_by_name("me").get_child().get_child()
+        c = card("خلفية القايمة", "حط صورتك المفضّلة ورا القايمة.", "▣", "blue"); body.pack_start(c, False, False, 0)
+        bg_msg = Gtk.Label(); bg_msg.set_xalign(0); bg_msg.set_line_wrap(True); bg_msg.get_style_context().add_class("card-sub")
+        def bg_state(): bg_msg.set_text("فيه صورة محطوطة. افتح القايمة تشوفها." if cfg["menu_bg"] and os.path.exists(cfg["menu_bg"]) else "دلوقتي الخلفية الأصلية.")
+        def pick_bg(*_):
+            dlg = Gtk.FileChooserDialog(title="اختار صورة الخلفية", parent=self, action=Gtk.FileChooserAction.OPEN)
+            dlg.add_buttons("إلغاء", Gtk.ResponseType.CANCEL, "اختار", Gtk.ResponseType.OK)
+            flt = Gtk.FileFilter(); flt.set_name("صور"); flt.add_pixbuf_formats(); dlg.add_filter(flt)
+            chosen = dlg.get_filename() if dlg.run() == Gtk.ResponseType.OK else None
+            dlg.destroy()
+            if not chosen: return
+            try: self.set("menu_bg", import_menu_bg(chosen)); bg_state()
+            except (GLib.Error, OSError): bg_msg.set_text("معرفتش أفتح الصورة دي. جرّب صورة تانية.")
+        row = Gtk.Box(spacing=8)
+        b1 = Gtk.Button(label="اختار صورة من جهازك"); b1.get_style_context().add_class("chip"); b1.connect("clicked", pick_bg); row.pack_start(b1, True, True, 0)
+        b2 = Gtk.Button(label="الخلفية الأصلية"); b2.get_style_context().add_class("ghost"); b2.connect("clicked", lambda *_: (self.set("menu_bg", ""), bg_state())); row.pack_start(b2, False, False, 0)
+        c.pack_start(row, False, False, 0); bg_state(); c.pack_start(bg_msg, False, False, 0)
         c = card("كيوب نفسه", "غيّر اسمي وأنا ولد ولا بنت.", "☺", "yellow"); body.pack_start(c, False, False, 0)
         row = Gtk.Box(spacing=10); l = Gtk.Label(label="اسمي"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         en = Gtk.Entry(); en.set_text(cfg["cube_name"]); en.set_max_length(14); en.connect("changed", lambda w: self.set("cube_name", w.get_text().strip() or "كيوب")); row.pack_start(en, True, True, 0); c.pack_start(row, False, False, 0)
@@ -628,6 +658,7 @@ class HomePopup(Gtk.Window):
         vis = self.get_screen().get_rgba_visual()
         if vis: self.set_visual(vis)
         self.cx, self.cy = center; self.t = 0.0; self.weather = info.get("weather"); self.sky_h = 200
+        self.bg = self.load_bg(info.get("bg")); self.bg_fit = None
         self.connect("draw", self.on_draw); self.connect("key-press-event", lambda w, e: (self.close(), True)[1] if e.keyval == Gdk.KEY_Escape else False)
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); root.set_border_width(24); self.add(root)
         # header: Cube + greeting + close
@@ -640,7 +671,9 @@ class HomePopup(Gtk.Window):
         sub = Gtk.Label(label=info["sub"]); sub.set_xalign(0); sub.get_style_context().add_class("home-sub")
         tb.pack_start(t, False, False, 0); tb.pack_start(sub, False, False, 0)
         x = Gtk.Button(label="✖"); x.get_style_context().add_class("home-x"); x.set_valign(Gtk.Align.START); x.connect("clicked", lambda *_: self.close())
-        hd.pack_start(self.cube_area, False, False, 0); hd.pack_start(tb, True, True, 0); hd.pack_start(x, False, False, 0)
+        hd.pack_start(self.cube_area, False, False, 0); hd.pack_start(tb, True, True, 0)
+        self.clock_label = Gtk.Label(); self.clock_label.get_style_context().add_class("home-clock"); self.clock_label.set_valign(Gtk.Align.CENTER); self.show_clock()
+        hd.pack_start(self.clock_label, False, False, 0); hd.pack_start(x, False, False, 0)
         root.pack_start(hd, False, False, 0)
         pills = Gtk.Box(spacing=10)
         for txt in info["pills"]:
@@ -691,9 +724,27 @@ class HomePopup(Gtk.Window):
     def tick(self):
         self.t += .04
         if not self.get_mapped(): return False
-        self.cube_area.queue_draw()
+        self.cube_area.queue_draw(); self.show_clock()
         if self.weather: self.queue_draw_area(0, 0, self.get_allocated_width(), self.sky_h + 4)
         return True
+    def load_bg(self, path):
+        if not path: return None
+        from gi.repository import GdkPixbuf
+        try: return GdkPixbuf.Pixbuf.new_from_file(path)
+        except GLib.Error: return None
+    def paint_bg(self, cr, W, H):
+        """The user's picture, filling the whole menu (cropped, never stretched), dimmed so the text stays readable."""
+        from gi.repository import GdkPixbuf
+        if not self.bg_fit or self.bg_fit[0] != (W, H):
+            k = max(W / self.bg.get_width(), H / self.bg.get_height())
+            pb = self.bg.scale_simple(max(W, int(self.bg.get_width() * k + .5)), max(H, int(self.bg.get_height() * k + .5)), GdkPixbuf.InterpType.BILINEAR)
+            self.bg_fit = ((W, H), pb)
+        pb = self.bg_fit[1]
+        Gdk.cairo_set_source_pixbuf(cr, pb, (W - pb.get_width()) / 2, (H - pb.get_height()) / 2); cr.fill_preserve()
+        cr.set_source_rgba(.04, .06, .16, .60); cr.fill_preserve()
+    def show_clock(self):
+        now = time.localtime(); text = ar("%d:%02d" % (now.tm_hour % 12 or 12, now.tm_min)) + (" ص" if now.tm_hour < 12 else " م")
+        if self.clock_label.get_text() != text: self.clock_label.set_text(text)
     def draw_cube(self, w, cr):
         s = .26; bob = math.sin(self.t * 2.4) * 3
         cr.translate(48, 104 + bob); cr.scale(s, s); cr.translate(-art.AX, -art.AY); self.h.render_document(cr, self.rect)
@@ -704,6 +755,8 @@ class HomePopup(Gtk.Window):
             cr.new_sub_path(); cr.arc(x + w_ - r_, y + r_, r_, -math.pi / 2, 0); cr.arc(x + w_ - r_, y + h_ - r_, r_, 0, math.pi / 2)
             cr.arc(x + r_, y + h_ - r_, r_, math.pi / 2, math.pi); cr.arc(x + r_, y + r_, r_, math.pi, 1.5 * math.pi); cr.close_path()
         rr(1.5, 1.5, W - 3, H - 3, r)
+        if self.bg:
+            self.paint_bg(cr, W, H); cr.set_source_rgba(1, 1, 1, .22); cr.set_line_width(3); cr.stroke(); return False
         g = cairo.LinearGradient(0, 0, W, H); g.add_color_stop_rgb(0, .09, .12, .25); g.add_color_stop_rgb(.55, .12, .18, .36); g.add_color_stop_rgb(1, .06, .36, .45)
         cr.set_source(g); cr.fill_preserve(); cr.set_source_rgba(1, 1, 1, .22); cr.set_line_width(3); cr.stroke()
         if self.weather is not None or True:
@@ -971,18 +1024,13 @@ class PopWindow(Gtk.Window):
         cr.new_sub_path(); cr.arc(W - 1.5 - r, 1.5 + r, r, -math.pi / 2, 0); cr.arc(W - 1.5 - r, H - 1.5 - r, r, 0, math.pi / 2); cr.arc(1.5 + r, H - 1.5 - r, r, math.pi / 2, math.pi); cr.arc(1.5 + r, 1.5 + r, r, math.pi, 1.5 * math.pi); cr.close_path()
         g = cairo.LinearGradient(0, 0, W, H); g.add_color_stop_rgb(0, .09, .12, .25); g.add_color_stop_rgb(1, .06, .36, .45); cr.set_source(g); cr.fill_preserve(); cr.set_source_rgba(1, 1, 1, .22); cr.set_line_width(3); cr.stroke(); return False
 
-class ShotWindow(PopWindow):
-    """A picture of Google's own answer, taken by the browser extension."""
-    def __init__(self, center, query, png, max_w, max_h):
-        from gi.repository import GdkPixbuf
+class AnswerWindow(PopWindow):
+    """The text of Google's top result, read by the browser extension."""
+    def __init__(self, center, query, text, max_h):
         super().__init__(center, "من جوجل: " + (query if len(query) < 40 else query[:38] + "…"))
-        ld = GdkPixbuf.PixbufLoader(); ld.write(png); ld.close(); pb = ld.get_pixbuf()
-        f = self.get_scale_factor(); w = min(pb.get_width(), int(max_w * f))          # never blown up, shrunk only if too wide
-        if w < pb.get_width(): pb = pb.scale_simple(w, int(pb.get_height() * w / pb.get_width()), GdkPixbuf.InterpType.BILINEAR)
-        img = Gtk.Image.new_from_surface(Gdk.cairo_surface_create_from_pixbuf(pb, f, None))
-        sw = Gtk.ScrolledWindow(); sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        sw.set_size_request(pb.get_width() // f, min(pb.get_height() // f, int(max_h))); sw.add(img)
-        self.box.pack_start(sw, False, False, 0); self.finish()
+        l = Gtk.Label(label=text); l.set_xalign(0); l.set_yalign(0); l.set_line_wrap(True); l.set_max_width_chars(56); l.set_width_chars(46); l.set_selectable(True); l.get_style_context().add_class("res-point")
+        sw = Gtk.ScrolledWindow(); sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); sw.set_propagate_natural_height(True); sw.set_max_content_height(int(max_h)); sw.add(l)
+        self.box.pack_start(sw, False, False, 0); self.finish(); l.select_region(0, 0)
 
 class PrayerWindow(PopWindow):
     def __init__(self, center, data):
@@ -1000,6 +1048,66 @@ class PrayerWindow(PopWindow):
             grid.attach(a, 0, i, 1, 1); grid.attach(b, 1, i, 1, 1)
         n = Gtk.Label(label=data["next_text"]); n.set_xalign(0); n.get_style_context().add_class("next-task"); self.box.pack_start(n, False, False, 0)
         self.finish()
+
+class SleepWindow(PopWindow):
+    """Who sleeps (Cube or a brother) and for how long; or wake a sleeper."""
+    def __init__(self, center, who, on_sleep, on_wake):
+        """who: [(key, name, minutes of sleep left or 0), ...]"""
+        super().__init__(center, "نوم " + CUBE, "هيطلّع سريره من الشنطة وينام. طول ما %s نايم مفيش تذكيرات ولا أذان، ولو كانوا بيلعبوا الصاحيين يكمّلوا." % CUBE)
+        def done(fn, *a): self.destroy(); GLib.idle_add(lambda: (fn(*a), False)[1])
+        def button(label, fn):
+            b = Gtk.Button(label=label); b.get_style_context().add_class("cmd-go"); b.connect("clicked", lambda *_: fn()); return b
+        for key, name, left in who:
+            if left: self.box.pack_start(button("صحّي %s (باقي %s د)" % (name, ar(left)), lambda k=key: done(on_wake, k)), False, False, 0)
+        pick = Gtk.ComboBoxText(); pick.connect("scroll-event", pass_scroll)
+        for key, name, left in who: pick.append(key, "ينيّم: " + name)
+        pick.set_active(0)
+        if len(who) > 1: self.box.pack_start(pick, False, False, 0)
+        fl = Gtk.FlowBox(); fl.set_selection_mode(Gtk.SelectionMode.NONE); fl.set_column_spacing(8); fl.set_row_spacing(8); fl.set_max_children_per_line(3); fl.set_size_request(400, -1); self.box.pack_start(fl, False, False, 0)
+        for mins, label in ((10, "١٠ دقايق"), (20, "٢٠ دقيقة"), (30, "نص ساعة"), (60, "ساعة"), (120, "ساعتين"), (240, "٤ ساعات")):
+            fl.add(button(label, lambda m=mins: done(on_sleep, m, pick.get_active_id())))
+        row = Gtk.Box(spacing=8); l = Gtk.Label(label="أو اكتب بنفسك:"); l.get_style_context().add_class("home-sub"); row.pack_start(l, False, False, 0)
+        sp = Gtk.SpinButton.new_with_range(1, 720, 5); sp.set_value(45); sp.connect("scroll-event", pass_scroll); row.pack_start(sp, False, False, 0)
+        l = Gtk.Label(label="دقيقة"); l.get_style_context().add_class("home-sub"); row.pack_start(l, False, False, 0)
+        row.pack_end(button("نام", lambda: (sp.update(), done(on_sleep, sp.get_value_as_int(), pick.get_active_id()))), False, False, 0)
+        self.box.pack_start(row, False, False, 0); self.finish()
+
+class FamilyWindow(PopWindow):
+    """Call the big and little brother, and start a game between them."""
+    def __init__(self, center, data, act):
+        super().__init__(center, "عيلة " + CUBE, "نادي على إخواته واتفرج عليهم وهما بيلعبوا.", close_on_blur=False)
+        here, names = data["members"], data["names"]
+        def button(label, fn, cls="cmd-go", on=True):
+            b = Gtk.Button(label=label); b.get_style_context().add_class(cls); b.set_sensitive(on); b.connect("clicked", lambda *_: fn()); return b
+        def row(*widgets):
+            r = Gtk.Box(spacing=8); r.set_homogeneous(True)
+            for w in widgets: r.pack_start(w, True, True, 0)
+            self.box.pack_start(r, False, False, 0)
+        def heading(s):
+            l = Gtk.Label(label=s); l.set_xalign(0); l.get_style_context().add_class("sec-title"); self.box.pack_start(l, False, False, 0)
+        def again(*what):
+            act(*what); self.destroy()
+            if what[0] != "play": GLib.idle_add(lambda: (FamilyWindow(center, dict(data, members=members_after(what), playing=False), act), False)[1])
+        def members_after(what):
+            if what[0] == "call": return sorted(set(here) | set(what[1:]))
+            if what[0] == "home": return [k for k in here if len(what) > 1 and k != what[1]]
+            return here
+        row(*[button(("روّح " if k in here else "نادي ") + names[k], (lambda k=k: again("home", k) if k in here else again("call", k))) for k in ("big", "small")])
+        row(button("نادي الاتنين", lambda: again("call", "big", "small"), on=len(here) < 2), button("روّحهم كلهم", lambda: again("home"), on=bool(here)))
+        heading("واحد ضد واحد")
+        cast = ["main"] + [k for k in ("big", "small") if k in here]
+        pairs = [(a, b) for i, a in enumerate(cast) for b in cast[i + 1:]]
+        pick = Gtk.ComboBoxText(); pick.connect("scroll-event", pass_scroll)
+        for a, b in pairs: pick.append(a + "," + b, "%s  ضد  %s" % (names[a], names[b]))
+        if pairs: pick.set_active(0); self.box.pack_start(pick, False, False, 0)
+        two = [(g, v) for g, v in data["games"].items() if v[1] == 2]; three = [(g, v) for g, v in data["games"].items() if v[1] == 3]
+        def play2(g): again("play", g, pick.get_active_id().split(","))
+        for chunk in (two[:3], two[3:]):
+            row(*[button(v[2] + " " + v[0], lambda g=g: play2(g), on=bool(pairs)) for g, v in chunk])
+        heading("التلاتة مع بعض")
+        row(*[button(v[2] + " " + v[0], lambda g=g: again("play", g, ["big", "main", "small"]), on=len(here) == 2) for g, v in three])
+        if data["playing"]: row(button("وقّف اللعب", lambda: again("stop")))
+        self.box.set_size_request(440, -1); self.finish()
 
 class MeetingWindow(PopWindow):
     def __init__(self, center, on_pick):

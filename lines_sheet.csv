@@ -739,3 +739,26 @@
 التأجيل | Snooze,still_missing,لسه فاضل حاجة,"One done, others still missing",y,ماشي، واحدة خلصت.. بس لسه فاضل {task}.
 التأجيل | Snooze,still_missing,لسه فاضل حاجة,"One done, others still missing",y,مش هتضحك{ي} عليا بحاجة واحدة.. لسه {task}.
 التأجيل | Snooze,still_missing,لسه فاضل حاجة,"One done, others still missing",y,تمام، بس أنا لسه مكشّر.. باقي {task}.
+عيلة كيوب | Family,family_big_hello,الأخ الكبير وصل,Big brother arrives,w,أنا الكبير، يعني كلمتي هي اللي تمشي!
+عيلة كيوب | Family,family_big_hello,الأخ الكبير وصل,Big brother arrives,w,وسّع يا صغنن، الكبير وصل.
+عيلة كيوب | Family,family_big_hello,الأخ الكبير وصل,Big brother arrives,w,إيه يا رجالة، مين عايز يتغلب النهاردة؟
+عيلة كيوب | Family,family_small_hello,الأخ الصغير وصل,Little brother arrives,w,أنا جيييت! هنلعب إيه؟
+عيلة كيوب | Family,family_small_hello,الأخ الصغير وصل,Little brother arrives,w,صغير آه.. بس بكسبكم!
+عيلة كيوب | Family,family_small_hello,الأخ الصغير وصل,Little brother arrives,w,ماحدش ياخد مكاني بقى!
+عيلة كيوب | Family,family_bye,الإخوات مروّحين,Brothers leave,w,سلام يا كبير!
+عيلة كيوب | Family,family_bye,الإخوات مروّحين,Brothers leave,w,ماشي.. هنرجع تاني.
+عيلة كيوب | Family,family_bye,الإخوات مروّحين,Brothers leave,w,باي باي!
+عيلة كيوب | Family,family_win,اللي كسب الماتش,Match winner,w,أنا البطل!! حد تاني؟
+عيلة كيوب | Family,family_win,اللي كسب الماتش,Match winner,w,قلتلكم ماتلعبوش معايا!
+عيلة كيوب | Family,family_win,اللي كسب الماتش,Match winner,w,ماتش حلو.. خصوصاً إني كسبت.
+عيلة كيوب | Family,family_angry,مش هيلعب وهو زعلان,Won't play while cross,w,مافيش لعب قبل ما تعمل اللي عليك.
+عيلة كيوب | Family,family_angry,مش هيلعب وهو زعلان,Won't play while cross,w,خلّص اللي فاتك الأول، وبعدين نلعب.
+النوم | Sleep,sleep_start,رايح ينام,Going to sleep,w,تصبحوا على خير.. ماحدش يصحّيني!
+النوم | Sleep,sleep_start,رايح ينام,Going to sleep,w,هاخدلي تعسيلة صغيرة.. خليك شاطر وأنا نايم.
+النوم | Sleep,sleep_start,رايح ينام,Going to sleep,w,السرير وحشني.. سلام!
+النوم | Sleep,sleep_wake,صحي من النوم,Woke up,w,صباح الفل! نمت نومة إيه!
+النوم | Sleep,sleep_wake,صحي من النوم,Woke up,w,صحيت وفايق.. يلا نشتغل!
+النوم | Sleep,sleep_wake,صحي من النوم,Woke up,w,حلمت إني شربت مية كتير.. إنت شربت؟
+النوم | Sleep,sleep_poke,حد بيصحّيه,Poked while asleep,w,ززز.. خمس دقايق كمان..
+النوم | Sleep,sleep_poke,حد بيصحّيه,Poked while asleep,w,همممم.. أنا نايم.
+النوم | Sleep,sleep_poke,حد بيصحّيه,Poked while asleep,w,ززز.. مش أنا اللي أكلت الكشري..
