@@ -1,0 +1,16 @@
+[Unit]
+Description=Cube website suggestions
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/cube-suggest/suggest.py
+Environment=CUBE_DB=/var/lib/cube-suggest/suggestions.db
+DynamicUser=yes
+StateDirectory=cube-suggest
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
