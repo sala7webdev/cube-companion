@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كيوب</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="alternate icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/favicon.png">
 <meta name="claude:search" content="Landing page for Cube (كيوب), a free open-source desktop companion robot for office workers, with Egyptian Arabic humor. It reminds you to drink water, stand up and rest your eyes, runs task alarms, a focus timer, meeting mode, prayer times with Hijri date, weather effects and small games. Dark navy page with a cyan and yellow robot mascot, screenshots, an example day, a wall of the robot's lines and install steps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,9 +45,7 @@ p{text-wrap:pretty}
 nav{position:sticky;top:0;z-index:20;background:rgba(11,18,38,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:26px;padding-block:12px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--kufi);font-weight:700;font-size:30px;text-decoration:none;color:var(--text)}
-.logo i{width:34px;height:34px;border-radius:10px;background:var(--text);position:relative;display:block}
-.logo i::before,.logo i::after{content:"";position:absolute;top:13px;width:6px;height:9px;border-radius:50%;background:#10262c}
-.logo i::before{right:8px;background:var(--cyan)} .logo i::after{left:8px;background:var(--cyan)}
+.logo img{width:42px;height:42px}
 nav .links{display:flex;gap:22px;margin-inline-start:auto;font-weight:700;font-size:16px;color:var(--mute)}
 nav .links a{text-decoration:none} nav .links a:hover{color:var(--text)}
 @media(max-width:860px){nav .wrap{flex-wrap:wrap;gap:6px 14px}nav .links{order:3;flex:1 0 100%;margin:0;gap:18px;overflow-x:auto;white-space:nowrap;padding-bottom:4px;scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}nav .btn{margin-inline-start:auto}}
@@ -58,9 +59,19 @@ nav .btn{padding:8px 18px;font-size:15px;box-shadow:0 4px 0 #b87a00;border-radiu
 .hero .lead{font-size:clamp(19px,2.2vw,23px);color:#c9d6f5;max-width:34em;margin-bottom:28px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:18px}
 .hero .note{color:var(--mute);font-size:15px}
-.stage{position:relative;min-height:520px;display:grid;place-items:end center}
-.stage .floor{position:absolute;inset-inline:6%;bottom:44px;height:18px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(8px)}
-#hero-cube{width:min(340px,72%);animation:bob 3.4s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 20px 24px rgba(0,0,0,.4))}
+.stage{position:relative;min-height:600px;display:grid;align-content:end;justify-items:center}
+.stage .floor{position:absolute;inset-inline:6%;bottom:112px;height:18px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(8px)}
+#hero-cube{width:min(250px,64%);display:grid;animation:bob 3.4s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 20px 24px rgba(0,0,0,.4))}
+#hero-cube img{grid-area:1/1;width:100%;height:auto;opacity:0;scale:.86;transition:opacity .3s,scale .35s cubic-bezier(.2,1.6,.4,1)}
+#hero-cube img.on{opacity:1;scale:1}
+.looks{position:relative;margin-top:22px;text-align:center}
+.looks p{font-family:var(--kufi);font-weight:700;font-size:16px;color:var(--mute);margin-bottom:6px}
+.looks p b{color:var(--sun)}
+.looks div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.looks button{width:52px;height:52px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--ink-3);cursor:pointer;overflow:hidden;position:relative}
+.looks button span{position:absolute;inset:0;overflow:hidden}
+.looks button img{position:absolute;width:66px;max-width:none;left:-9px;top:-7px}
+.looks button[aria-pressed="true"]{border-color:var(--sun);box-shadow:0 0 0 3px rgba(255,201,51,.35)}
 @keyframes bob{50%{transform:translateY(-14px) rotate(1.5deg)}}
 .bubble{position:absolute;inset-inline-end:2%;top:6%;max-width:330px;background:#fff;color:#18213b;font-family:var(--fun);font-weight:700;font-size:17px;line-height:1.7;padding:16px 22px;border-radius:24px;border:3px solid #26324f;box-shadow:6px 7px 0 rgba(0,0,0,.28);transform:rotate(-2deg);min-height:72px}
 .bubble::after{content:"";position:absolute;bottom:-22px;inset-inline-start:46px;width:26px;height:26px;background:#fff;border-inline-end:3px solid #26324f;border-bottom:3px solid #26324f;transform:skewX(22deg) rotate(45deg) translate(-8px,-8px)}
@@ -194,7 +205,8 @@ img{height:auto}
   body{font-size:17px}
   .hero{padding:30px 0 10px}.hero .wrap{gap:0}
   .hero h1{transform:none}
-  .stage{min-height:420px;order:-1;margin-bottom:6px}
+  .stage{min-height:530px;order:-1;margin-bottom:6px}
+  #hero-cube{width:min(215px,60%)}
   .bubble{inset-inline:auto;inset-inline-start:2%;top:0;max-width:min(300px,88%)}
   .hero .cta .btn{flex:1 1 200px;justify-content:center}
   .pair{grid-template-columns:1fr 1fr}
@@ -204,7 +216,8 @@ img{height:auto}
   .wrap{width:calc(100% - 32px)}
   section{padding:56px 0}.head{margin-bottom:30px}
   .eyebrow{font-size:13px}
-  .stage{min-height:360px}.bubble{font-size:15px;padding:12px 16px;border-radius:20px}
+  .stage{min-height:490px}.looks button{width:42px;height:42px}.looks button img{width:54px;left:-8px;top:-6px}.looks div{gap:6px}
+  #hero-cube{width:min(190px,56%)}.bubble{font-size:15px;padding:12px 16px;border-radius:20px}
   .strip ul{gap:6px 18px;font-size:15px;justify-content:flex-start}
   .pair{grid-template-columns:1fr;gap:20px}
   .games{gap:10px}.g{padding:6px 6px 10px;border-radius:14px}.g b{font-size:17px}
@@ -248,7 +261,7 @@ section,footer{overflow-x:clip}
 
 <nav>
   <div class="wrap">
-    <a class="logo" href="#top"><i></i>كيوب</a>
+    <a class="logo" href="#top"><img src="img/logo.svg" alt="" width="42" height="42">كيوب</a>
     <div class="links"><a href="#day">يوم مع كيوب</a><a href="#features">المميزات</a><a href="#moves">الحركات</a><a href="#games">الألعاب</a><a href="#privacy">الخصوصية</a><a href="#faq">أسئلة</a></div>
     <a class="btn btn-sun" href="#install">حمّله</a>
   </div>
@@ -269,7 +282,8 @@ section,footer{overflow-x:clip}
     <div class="stage" aria-label="كيوب">
       <div class="bubble" id="bubble" aria-live="polite">صباح الفل يا هندسة! الشغل مش هيخلص لوحده.</div>
       <div class="floor"></div>
-      <div id="hero-cube"><!--HERO_SVG--></div>
+      <div id="hero-cube"><img src="img/style-classic.svg" alt="كيوب الأصلي" width="234" height="352" class="on"><img src="img/style-captain.svg" alt="كيوب الكابتن" width="234" height="352"><img src="img/style-sporty.svg" alt="كيوب الرياضي" width="234" height="352"><img src="img/style-girl.svg" alt="كيوب كيوبة" width="234" height="352"><img src="img/style-boss.svg" alt="كيوب الموظف" width="234" height="352"><img src="img/style-chill.svg" alt="كيوب الرايق" width="234" height="352"><img src="img/style-hero.svg" alt="كيوب البطل" width="234" height="352"></div>
+      <div class="looks"><p>لبّسه على مزاجك: <b id="look-name">الأصلي</b></p><div><button type="button" aria-pressed="true" aria-label="الأصلي" title="الأصلي"><span><img src="img/style-classic.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الكابتن" title="الكابتن"><span><img src="img/style-captain.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الرياضي" title="الرياضي"><span><img src="img/style-sporty.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="كيوبة" title="كيوبة"><span><img src="img/style-girl.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الموظف" title="الموظف"><span><img src="img/style-boss.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="الرايق" title="الرايق"><span><img src="img/style-chill.svg" alt=""></span></button><button type="button" aria-pressed="false" aria-label="البطل" title="البطل"><span><img src="img/style-hero.svg" alt=""></span></button></div></div>
     </div>
   </div>
 </header>
@@ -439,7 +453,7 @@ section,footer{overflow-x:clip}
     <div class="head">
       <span class="eyebrow">جديد</span>
       <h2>عيلة كيوب.. وكمان بينام</h2>
-      <p>نادي على كيوب الكبير وكيوب الصغير، واتفرج عليهم بيلعبوا: بينج بونج، تنس، كورة طايرة، سلة، قدم، الكورة في النص، البطاطا السخنة ونط الحبل. ولو واحد فيهم نام، الصاحيين يكمّلوا.</p>
+      <p>نادي على كيوب الكبير وكيوب الصغير، واتفرج عليهم بيلعبوا: بينج بونج، تنس، كورة طايرة، سلة، قدم، الكورة في النص، البطاطا السخنة ونط الحبل. ولو واحد فيهم نام، الصاحيين يكمّلوا. وإخواته بيطلعوا زيه بلون مختلف، ولبّس كل واحد على مزاجك.</p>
     </div>
     <div class="games">
       <div class="g"><img loading="lazy" src="img/family-pingpong.webp" alt="كيوب وأخوه الكبير بيلعبوا بينج بونج" width="1080" height="740"><b>بينج بونج</b></div>
@@ -560,6 +574,11 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   ];
   var b=document.getElementById('bubble'),i=0;
   setInterval(function(){i=(i+1)%lines.length;b.textContent=lines[i];b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')},4200);
+
+  var shots=document.querySelectorAll('#hero-cube img'),picks=document.querySelectorAll('.looks button'),cur=0,auto=null;
+  function look(n){cur=n;for(var k=0;k<shots.length;k++){shots[k].classList.toggle('on',k===n);picks[k].setAttribute('aria-pressed',k===n)}document.getElementById('look-name').textContent=picks[n].title}
+  [].forEach.call(picks,function(p,n){p.addEventListener('click',function(){clearInterval(auto);look(n)})});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)auto=setInterval(function(){look((cur+1)%shots.length)},2800);
 
   var wall=[
     ["الفلوس","قال لي: هنام بدري. الساعة ٣ الفجر."],["الشغل ما بيخلصش","هو بس بيتأجّل لبكره."],["رأي كيوب","الإجازة زي الراتب.. بتيجي بسرعة وتخلص أسرع!"],
