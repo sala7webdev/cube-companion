@@ -10,6 +10,7 @@ reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows
 - **Prayer popup:** a big popup at the time of the adhan.
 - **Dominoes:** against one, two or three of the family; with four players each takes a side of the table.
 - **Stays out of the way:** any cube stops while the mouse is on it, and can be dragged. Hide Cube and it stays hidden until you call it back; "go home" sends all three away but keeps the program running, so timed tasks and the adhan still pop up.
+- **Update check:** once a day Cube asks GitHub for the newest version number and offers a download button. Nothing is installed by itself, and it can be switched off in the settings.
 - **Snooze countdown:** a snoozed reminder shows a small timer and stays quiet until it ends.
 
 Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland). The Windows build is experimental.

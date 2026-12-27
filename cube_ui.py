@@ -13,7 +13,7 @@ PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "setti
 DEFAULT_ADHAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adhan", "أذان القاهرة (أول ١١ ثانية).mp3")      # the short adhan that ships with Cube
 DEFAULTS = dict(chat_on=True, chat_min=3, water_on=True, water_min=45, stand_on=True, stand_min=60,
                 eyes_on=True, eyes_min=30, nag_min=2, scale=0.42, female=False, name="يا باشا",
-                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, style_antenna="ball", style_antstem="spring", style_antcolor="auto", style_cheeks="none", style_extra="none", style_shoes="none", bro_big={}, bro_small={}, cube_name="Cube", bro_big_name="Cube-1", bro_small_name="Cube-2", holidays=[4, 5], holiday_quiet=False, cube_female=False, menu_bg="")
+                style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, update_on=True, style_antenna="ball", style_antstem="spring", style_antcolor="auto", style_cheeks="none", style_extra="none", style_shoes="none", bro_big={}, bro_small={}, cube_name="Cube", bro_big_name="Cube-1", bro_small_name="Cube-2", holidays=[4, 5], holiday_quiet=False, cube_female=False, menu_bg="")
 MENU_BG_DIR = os.path.dirname(PATH)
 CUBE = "Cube"      # Cube's own name, set from the settings at start-up
 BRO_NAMES = dict(big="Cube-1", small="Cube-2")
@@ -414,6 +414,9 @@ class SettingsWindow(Gtk.Window):
         for d, nm in ((5, "السبت"), (6, "الأحد"), (0, "الاتنين"), (1, "التلات"), (2, "الأربع"), (3, "الخميس"), (4, "الجمعة")):
             b = Gtk.ToggleButton(label=nm); b.get_style_context().add_class("chip"); b.get_style_context().add_class("chip-s"); b.set_active(d in cfg["holidays"]); b.connect("toggled", day_toggled, d); week.add(b)
         self.switch_row(c, "ريّحني من «قوم» و«ريّح عينك» في الإجازة", "holiday_quiet")
+        import cube_update
+        c = card("التحديثات", "نسختك %s. مرة في اليوم بسأل GitHub لو فيه أحدث، ومابنزّلش حاجة لوحدي." % ar(cube_update.VERSION), "⬇", "blue"); body.pack_start(c, False, False, 0)
+        self.switch_row(c, "قولّي لما تنزل نسخة جديدة", "update_on")
         c = card("اختصار الكيبورد", "دوس الاختصار من أي مكان وتفتحلك شباك «اطلب من %s»." % CUBE, "⌨", "green"); body.pack_start(c, False, False, 0)
         import cube_shortcut as sc_
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="الاختصار"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)

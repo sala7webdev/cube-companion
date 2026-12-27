@@ -36,6 +36,7 @@ import cube_shortcut as shortcut
 import cube_bridge as bridge
 import cube_prayer as prayer
 import cube_weather as wx
+import cube_update as updates
 import datetime
 import cube_sound as sound
 import threading, shutil, subprocess
@@ -1101,7 +1102,7 @@ class App:
         if a.name: self.cfg["name"] = a.name
         lines = Lines(os.path.join(HERE, "lines.json"), self.cfg["female"], self.cfg["name"])
         self.world = World(self.W, self.H, self.cfg, lines, a.fast, not a.no_reminders)
-        self.weather = wx.Weather(); self.prayed = set(); self.was_rain = False; self.was_meeting = False; self.was_focus = False; self.focus_total = 0; self.focus_win = None
+        self.weather = wx.Weather(); self.updates = updates.Checker(); self.update_said = 0.0; self.prayed = set(); self.was_rain = False; self.was_meeting = False; self.was_focus = False; self.focus_total = 0; self.focus_win = None
         self.settings_win = None; self.hub = None; self.mem = None; self.task_win = None; self.tasks = ui.Tasks(); self.world.brain.tasks = self.tasks; self.alarm = None; self.world.brain.alarm_cb = self.show_task_alarm; self.world.brain.alarm_busy = lambda: self.alarm is not None; self.world.brain.save_tasks = self.tasks.save
         self.win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL); w = self.win
         ui.OVERLAY = w; ui.TOP = wa.y
@@ -1297,6 +1298,7 @@ class App:
         c = self.world.cube; L = self.world.lines; loc = self.loc()
         self.new_day()
         self.weather.update(loc[1:3] if loc else None, bool(self.cfg["weather_on"]))
+        self.updates.update(bool(self.cfg["update_on"])); self.tell_update()
         w = self.weather.get(); kind = w["kind"] if w else None
         self.world.moods(w["temp"] if w and self.cfg["weather_on"] else None)
         c.rain = (("storm" if kind == "storm" else "rain") if wx.is_rainy(kind) else None) if self.cfg["weather_on"] else None
@@ -1328,6 +1330,17 @@ class App:
                         self.show_prayer_alarm(self.prayer_name(k, t), t)
                         return True
         return True
+    def tell_update(self):
+        """A newer version is out: Cube says so when he is free, once a day at most."""
+        v = self.updates.found; c = self.world.cube; b = self.world.brain
+        if not v or time.time() - self.update_said < updates.EVERY: return
+        if c.mode != "roam" or c.away or c.bubble or c.quiet or c.suspended or c.grudge or b.active: return
+        self.update_said = time.time()
+        c.say(self.world.lines.render("فيه نسخة جديدة مني يا {addr}! (%s)" % ui.ar(v)), 40, mood="w",
+              buttons=(("update:get", "حمّلها"), ("update:later", "بعدين")))
+    def get_update(self):
+        try: Gio.AppInfo.launch_default_for_uri(updates.DOWNLOAD, None)
+        except Exception as e: self.world.cube.say("مقدرتش أفتح المتصفح: %s" % e, 8, mood="w")
     def show_prayer_alarm(self, name, when):
         c = self.world.cube; L = self.world.lines; wa = self.wa
         if self.alarm is not None: self.alarm.destroy()                                   # yesterday's news
@@ -1492,7 +1505,9 @@ class App:
                 if self.task_win: self.task_win.render()
             extra = [("✔", "green", "خلّصتها!", done_it), ("⏰", "yellow", "أجّلها ١٠ دقايق", snooze), None]
         sec = lambda t: ("§", t)
-        return ((([sec("المهمة دلوقتي")] + extra) if extra else []) + [
+        found = getattr(getattr(self, "updates", None), "found", None)
+        if found: extra = extra + [("⬇", "green", "حمّل النسخة " + ui.ar(found), self.get_update)]
+        return ((([sec("المهمة دلوقتي" if it and not it["done"] else "تحديث")] + extra) if extra else []) + [
             sec("يومي وشغل"),
             ("☪", "green", "مواقيت الصلاة", self.open_prayer),
             ("◎", "red" if b.in_focus() else "cyan", ("إنهاء التركيز (باقي %s د)" % ui.ar(int((b.focus_until - time.time()) / 60) + 1)) if b.in_focus() else "وقت تركيز", self.open_focus),
@@ -1627,7 +1642,13 @@ class App:
         if e.button == 1:
             c = self.world.cube
             for bid, x0, y0, x1, y1 in (c.btn_rects if c.bubble else ()):
-                if x0 <= e.x <= x1 and y0 <= e.y <= y1: self.press = None; self.log("bubble-button", bid); self.world.brain.press(bid); return True
+                if x0 <= e.x <= x1 and y0 <= e.y <= y1:
+                    self.press = None; self.log("bubble-button", bid)
+                    if bid.startswith("update:"):
+                        c.bubble = None
+                        if bid == "update:get": self.get_update()
+                    else: self.world.brain.press(bid)
+                    return True
         if e.button == 1: self.press = dict(x=e.x, y=e.y, t=time.monotonic(), drag=False, who=self.world.family.hit(e.x, e.y) or "main"); self.hist = [(time.monotonic(), e.x, e.y)]; self.log("press", int(e.x), int(e.y))
         return True
     def on_motion(self, w, e):
