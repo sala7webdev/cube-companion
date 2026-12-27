@@ -587,7 +587,7 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
       <div class="trap" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off"></div>
       <button type="submit" class="btn btn-sun">ابعت اقتراحك</button>
       <output role="status"></output>
-      <div class="hint">اللي بتكتبه هنا بيتبعت ويتحفظ عند صاحب المشروع علشان يطوّر كيوب. ماتكتبش كلمات سر أو بيانات خاصة.</div>
+      <div class="hint">اللي بتكتبه هنا بيتبعت لصاحب المشروع عن طريق خدمة Formspree وبيتحفظ علشان يطوّر كيوب. ماتكتبش كلمات سر أو بيانات خاصة.</div>
     </form>
   </div>
 </section>
@@ -607,7 +607,7 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   <div class="wrap">
     <div class="big">كيوب</div>
     <p>اتعمل بحب في مصر، لكل موظف بيقعد ساعات قدام الشاشة.</p>
-    <p style="margin-top:8px">ترخيص MIT · <a href="https://github.com/sala7webdev/cube-companion">الكود على GitHub</a></p>
+    <p style="margin-top:8px">ترخيص MIT · <a href="https://github.com/sala7webdev/cube-companion">الكود على GitHub</a> · <a href="#suggest">ابعت اقتراحك</a></p>
   </div>
 </footer>
 
@@ -677,7 +677,7 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
 <script>
 (function(){
   /* where suggestions are sent: the VPS address or a Formspree form. Empty = the box stays hidden. */
-  var ENDPOINT='';
+  var ENDPOINT='https://formspree.io/f/mvkrlpoq';
   var sec=document.getElementById('suggest');
   if(!ENDPOINT||!sec)return;
   sec.hidden=false;
