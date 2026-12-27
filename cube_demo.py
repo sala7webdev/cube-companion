@@ -1245,7 +1245,12 @@ class App:
         elif r["kind"] == "local":
             exe = next((x for x in r["cmds"] if shutil.which(x)), None)
             if not exe: say("مش لاقي %s على جهازك." % r["name"], "y"); return
-            say(r["reply"]); hop(); subprocess.Popen([exe], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            say(r["reply"]); hop()
+            how = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            if os.name == "nt":
+                if os.path.basename(exe).lower() in ("powershell.exe", "cmd.exe"): how = dict(creationflags=0x10)       # its own console window
+                elif exe.lower().endswith((".cmd", ".bat")): how["creationflags"] = 0x08000000                          # VS Code's launcher: no black window
+            subprocess.Popen([exe], **how)
         elif r["kind"] == "research":
             say("اوك هدور كدا واقولك", "y"); hop()
             url, query = r["url"], r["query"]
@@ -1337,10 +1342,35 @@ class App:
         if c.mode != "roam" or c.away or c.bubble or c.quiet or c.suspended or c.grudge or b.active: return
         self.update_said = time.time()
         c.say(self.world.lines.render("فيه نسخة جديدة مني يا {addr}! (%s)" % ui.ar(v)), 40, mood="w",
-              buttons=(("update:get", "حمّلها"), ("update:later", "بعدين")))
+              buttons=(("update:get", "حدّث دلوقتي" if updates.can_install() else "حمّلها"), ("update:later", "بعدين")))
     def get_update(self):
+        """One click: download, install and come back. Where that is not possible, the download page."""
+        if not updates.can_install(): return self.open_download()
+        if getattr(self, "installing", False): return
+        self.installing = True
+        self.world.cube.say("بحمّل التحديث… ثواني وأرجعلك", 600, mood="w")
+        def work():
+            try: start = updates.install()
+            except Exception as e: GLib.idle_add(lambda err=e: (self.update_failed(err), False)[1])
+            else: GLib.idle_add(lambda: (self.restart_updated(start), False)[1])
+        threading.Thread(target=work, daemon=True).start()
+    def restart_updated(self, start):
+        try: start()
+        except Exception as e: return self.update_failed(e)
+        Gtk.main_quit()
+    def update_failed(self, error):
+        self.installing = False
+        if self.debug: print("update failed:", error)
+        self.world.cube.say("معرفتش أحدّث نفسي. تحب تنزّلها من الموقع؟", 30, mood="w",
+                            buttons=(("update:page", "افتح الصفحة"), ("update:later", "بعدين")))
+    def open_download(self):
         try: Gio.AppInfo.launch_default_for_uri(updates.DOWNLOAD, None)
         except Exception as e: self.world.cube.say("مقدرتش أفتح المتصفح: %s" % e, 8, mood="w")
+    def after_update(self):
+        r = updates.result()
+        if not r: return
+        if r[1]: self.world.cube.say("اتحدّثت خلاص! أنا دلوقتي نسخة %s" % ui.ar(updates.VERSION), 10, mood="w")
+        else: self.update_failed("still on the old version")
     def show_prayer_alarm(self, name, when):
         c = self.world.cube; L = self.world.lines; wa = self.wa
         if self.alarm is not None: self.alarm.destroy()                                   # yesterday's news
@@ -1506,7 +1536,7 @@ class App:
             extra = [("✔", "green", "خلّصتها!", done_it), ("⏰", "yellow", "أجّلها ١٠ دقايق", snooze), None]
         sec = lambda t: ("§", t)
         found = getattr(getattr(self, "updates", None), "found", None)
-        if found: extra = extra + [("⬇", "green", "حمّل النسخة " + ui.ar(found), self.get_update)]
+        if found: extra = extra + [("⬇", "green", ("حدّث للنسخة " if updates.can_install() else "حمّل النسخة ") + ui.ar(found), self.get_update)]
         return ((([sec("المهمة دلوقتي" if it and not it["done"] else "تحديث")] + extra) if extra else []) + [
             sec("يومي وشغل"),
             ("☪", "green", "مواقيت الصلاة", self.open_prayer),
@@ -1649,6 +1679,7 @@ class App:
                     if bid.startswith("update:"):
                         c.bubble = None
                         if bid == "update:get": self.get_update()
+                        elif bid == "update:page": self.open_download()
                     else: self.world.brain.press(bid)
                     return True
         if e.button == 1: self.press = dict(x=e.x, y=e.y, t=time.monotonic(), drag=False, who=self.world.family.hit(e.x, e.y) or "main"); self.hist = [(time.monotonic(), e.x, e.y)]; self.log("press", int(e.x), int(e.y))
@@ -1700,5 +1731,6 @@ def main():
         if m == "ask": app.open_command()
     app.sock = shortcut.serve(lambda m: GLib.idle_add(lambda: (heard(m), False)[1]))
     if a.ask: GLib.timeout_add(600, lambda: (app.open_command(), False)[1])
+    GLib.timeout_add(2500, lambda: (app.after_update(), False)[1])
     Gtk.main()
 if __name__ == "__main__": main()
