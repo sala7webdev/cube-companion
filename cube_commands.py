@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Understands what the user types to Cube (Egyptian Arabic or English) and turns it into an action.
 Pure Python, works offline: it matches keywords and patterns, it is not an AI model."""
-import re, time, datetime
+import os, re, time, datetime
 from urllib.parse import quote_plus
 
 _DIAC = re.compile("[\u064B-\u065F\u0670\u0640]")
@@ -65,6 +65,9 @@ LOCAL = {"calc": (["الالة الحاسبه", "حاسبه", "calculator", "cal
          "text": (["نوت باد", "محرر النصوص", "text editor", "notepad", "gedit"], ["gnome-text-editor", "gedit", "kate", "mousepad"], "محرر النصوص"),
          "code": (["في اس كود", "vscode", "vs code", "visual studio code"], ["code"], "VS Code")}   # fixed list: nothing the user types is ever run as a command
 
+WINDOWS = os.name == "nt"
+LOCAL_WINDOWS = {"calc": ["calc"], "files": ["explorer"], "terminal": ["wt", "powershell", "cmd"], "text": ["notepad"], "code": ["code"]}
+
 def _strip_connect(q):
     q = q.strip(" .,!?")
     while True:
@@ -115,7 +118,7 @@ def parse(text, now=None):
         url = orig if norm.startswith("http") else "https://" + orig
         return dict(kind="url", url=url, reply="حاضر يا {addr}، بفتحلك الموقع ده.")
     # --- add a task / reminder
-    m = re.match(r"^(?:ضيف(?:لي)?|اضف|سجل(?:لي)?|اكتب(?:لي)?|add|ذكرني|فكرني|remind me)\s*(?:انا\s*)?(?:ب|بـ|to)?\s*(?:مهمه|مهمة|task)?\s*(.*)$", norm)
+    m = re.match(r"^(?:ضيف(?:لي)?|اضف|سجل(?:لي)?|اكتب(?:لي)?|add|ذكرني|فكرني|remind me)\s*(?:انا\s*)?(?:(?:بـ|ب(?=\s|ال(?!ليل)|ميعاد|موعد)|to(?![a-z]))\s*)?(?:مهمه|مهمة|task)?\s*(.*)$", norm)
     if m and (m.group(1).strip() or True) and re.match(r"^(?:ضيف|اضف|سجل|اكتب|add|ذكرني|فكرني|remind)", norm):
         body_orig = orig[m.start(1):]; body_norm = norm[m.start(1):]
         due, task = _parse_time(body_norm, body_orig, now)
@@ -124,7 +127,7 @@ def parse(text, now=None):
             return dict(kind="task", text=task, due=due, reply="تمام يا {addr}، ضفتها في مهامك" + (" وهفكّرك في ميعادها." if due else "."))
         return dict(kind="say", reply="ضيف إيه بالظبط يا {addr}؟ اكتب اسم المهمة.")
     # --- focus timer
-    if re.search(r"(?:خلص|وقف|الغي|انهي|اقفل|stop|cancel|end).{0,10}(?:التركيز|تركيز|focus|التايمر|تايمر)", norm):
+    if re.search(r"(?:خلص|خلاص|كفايه|وقف|الغي|الغاء|انهي|انهاء|اقفل|stop|cancel|end).{0,10}(?:التركيز|تركيز|focus|التايمر|تايمر)", norm):
         return dict(kind="app", action="focus_end", reply="")
     if re.search(r"ركز|تركيز|focus|بومودورو|pomodoro|تايمر|timer", norm) and not re.search(r"^(?:ضيف|اضف|add)", norm):
         m = re.search(r"(\d+)\s*(?:دقيقه|دقايق|min|m\b)", norm); h = re.search(r"(\d+(?:\.\d+)?)\s*(?:ساعه|ساعات|ساعة|hour|hours|h\b)", norm); mins = 25
@@ -173,7 +176,7 @@ def parse(text, now=None):
     # --- a few local apps from a fixed list
     for key, (kws, cmds, name) in LOCAL.items():
         if re.match("^" + OPEN_VERBS + r"\s+", norm) and any(re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", norm) for k in kws):
-            return dict(kind="local", cmds=cmds, reply="حاضر يا {addr}، بفتحلك %s." % name, name=name)
+            return dict(kind="local", cmds=LOCAL_WINDOWS[key] if WINDOWS else cmds, reply="حاضر يا {addr}، بفتحلك %s." % name, name=name)
     # --- sites and searches
     site = None; pos = None
     for key, (kws, home, srch, name) in SITES.items():
