@@ -99,7 +99,9 @@ scale:disabled slider { border-color: #c4cddb; }
 switch { min-width: 50px; min-height: 26px; border-radius: 13px; background: #cfd8e6; border: none; }
 switch:checked { background-image: linear-gradient(to right, #19c3d8, #4fd67f); }
 switch slider { min-width: 22px; min-height: 22px; margin: 2px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
-entry { border-radius: 12px; padding: 7px 12px; border: 2px solid #dbe4f0; background: #f7f9fc; font-size: 14px; min-height: 22px; }
+entry { border-radius: 12px; padding: 7px 12px; border: 2px solid #dbe4f0; background: #f7f9fc; font-size: 14px; min-height: 22px; color: #000000; caret-color: #000000; }
+spinbutton entry, combobox button.combo label { color: #000000; caret-color: #000000; }
+@define-color placeholder_text_color #6b7280;
 entry:focus { border-color: #19c3d8; }
 button.chip { border-radius: 14px; padding: 7px 18px; border: 2px solid #dbe4f0; background: #f7f9fc; background-image: none; font-weight: 700; color: #51617d; box-shadow: none; }
 button.chip:checked { background-image: linear-gradient(to right, #19c3d8, #4fd67f); color: #fff; border-color: transparent; }
@@ -128,7 +130,7 @@ button.arrow:hover { background: #d9f3f8; color: #0a8fa3; }
 button.ampm { border-radius: 12px; padding: 6px 14px; min-width: 40px; background: #f3f7fc; background-image: none; border: 2px solid #dbe4f0; color: #6f7f9b; font-weight: 800; box-shadow: none; }
 button.ampm:checked { background-image: linear-gradient(to right, #ffc933, #ff9f43); color: #3b2a00; border-color: transparent; }
 button.chip-s { padding: 4px 12px; min-height: 0; }
-spinbutton { border-radius: 10px; min-height: 22px; background: #f7f9fc; border: 2px solid #dbe4f0; font-weight: 800; }
+spinbutton { border-radius: 10px; min-height: 22px; background: #f7f9fc; border: 2px solid #dbe4f0; font-weight: 800; color: #000000; }
 .empty { color: #98a4b8; font-size: 13px; font-weight: 700; }
 .home-title { font-size: 26px; font-weight: 900; color: #ffffff; }
 .home-sub { font-size: 13px; font-weight: 600; color: #a9bbe0; }
@@ -170,8 +172,8 @@ button.a-done { border-radius: 16px; padding: 12px 28px; background-image: linea
 button.a-snooze { border-radius: 16px; padding: 12px 24px; background-image: linear-gradient(135deg, #ffd23f, #ff9f43); border: none; color: #3b2a00; font-weight: 900; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 button.a-ok { border-radius: 16px; padding: 12px 22px; background: rgba(255,255,255,.08); background-image: none; border: 2px solid rgba(255,255,255,.25); color: #d6def5; font-weight: 800; font-size: 14px; box-shadow: none; }
 button.a-ok:hover { background: rgba(255,255,255,.18); }
-.cmd-entry { border-radius: 16px; padding: 10px 16px; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: #ffffff; font-size: 15px; font-weight: 700; min-height: 26px; }
-.cmd-entry:focus { border-color: #ffd23f; background: rgba(255,255,255,.16); }
+.cmd-entry { border-radius: 16px; padding: 10px 16px; border: 2px solid #dbe4f0; background: #ffffff; color: #000000; caret-color: #000000; font-size: 15px; font-weight: 700; min-height: 26px; }
+.cmd-entry:focus { border-color: #ffd23f; background: #ffffff; }
 button.cmd-go { border-radius: 16px; padding: 10px 22px; background-image: linear-gradient(to right, #ffd23f, #ff9f43); border: none; color: #3b2a00; font-weight: 900; font-size: 15px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
 button.cmd-go:disabled { background-image: none; background-color: #34415f; color: #7f8cab; box-shadow: none; }
 button.cmd-go:disabled label { color: #7f8cab; }

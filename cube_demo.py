@@ -310,7 +310,7 @@ class Cube:
             self.scale = 1 - smooth(u)
             if u >= 1: self.scale = 0.0; self.mode = "out"; self.out_t = 3.5
         x, y, a = perim(self.t, self.W, self.H); self.px, self.py, self.rot = x, y, a
-        if random.random() < .35 and 0.1 < u < .9: self.burst(x, y - 60 * self.s, "spark", 1)
+        if self.pop_dir > 0 and random.random() < .35 and 0.1 < u < .9: self.burst(x, y - 60 * self.s, "spark", 1)
         self.sx = self.sy = 1.0
     def on_popped(self): pass
     def u_out(self, dt):
@@ -1618,6 +1618,8 @@ class App:
         if c.timers_rect: tx0, ty0, tx1, ty1 = c.timers_rect; x0, y0, x1, y1 = min(x0, tx0), min(y0, ty0), max(x1, tx1), max(y1, ty1)
         if c.crack: kx0, ky0, kx1, ky1 = c.crack_rect(); x0, y0, x1, y1 = min(x0, kx0), min(y0, ky0), max(x1, kx1), max(y1, ky1)
         for rx0, ry0, rx1, ry1 in self.world.family.rects(): x0, y0, x1, y1 = min(x0, rx0), min(y0, ry0), max(x1, rx1), max(y1, ry1)
+        for k in [c] + list(self.world.family.members.values()):           # stars and dust fly outside the cube: repaint them too, or they stay behind
+            for p in k.particles: x0, y0, x1, y1 = min(x0, p["x"]), min(y0, p["y"]), max(x1, p["x"]), max(y1, p["y"])
         cur = (int(x0) - 20, int(y0) - 20 - (130 if c.rain else 0), int(x1) + 20, int(y1) + 20)
         u = cur if not self.prev_dirty else (min(cur[0], self.prev_dirty[0]), min(cur[1], self.prev_dirty[1]), max(cur[2], self.prev_dirty[2]), max(cur[3], self.prev_dirty[3]))
         self.prev_dirty = cur

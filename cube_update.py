@@ -3,7 +3,7 @@
 and nothing about the user is sent (GitHub sees the IP address, as with any visit)."""
 import json, threading, time, urllib.request
 
-VERSION = "0.6.0"                  # raise this before every release: the build refuses a number that does not match
+VERSION = "0.6.1"                  # raise this before every release: the build refuses a number that does not match
 LATEST = "https://api.github.com/repos/sala7webdev/cube-companion/releases/latest"
 DOWNLOAD = "https://sala7webdev.github.io/cube-companion/#install"
 EVERY, RETRY = 24 * 3600, 3600
