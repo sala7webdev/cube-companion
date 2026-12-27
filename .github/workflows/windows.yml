@@ -31,6 +31,13 @@ jobs:
       - name: Run from source (shows any Python error in the log)
         shell: msys2 {0}
         run: timeout 90 python cube_demo.py --seconds 8
+      - name: Test the fixed issues on Windows
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          & "${{ steps.msys.outputs.msys2-location }}\ucrt64\bin\python.exe" tests\test_issues.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Build the program
         shell: msys2 {0}
         run: >-
@@ -61,6 +68,11 @@ jobs:
           choco install innosetup -y --no-progress
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=${{ inputs.version }}" packaging\windows\cube.iss
           git -c core.autocrlf=false archive --format=tar.gz --prefix=cube/ -o out/Cube-linux.tar.gz HEAD
+      - name: Test the one-click update on Windows
+        shell: pwsh
+        run: |
+          & "${{ steps.msys.outputs.msys2-location }}\ucrt64\bin\python.exe" tests\test_windows_update.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Publish the release
         shell: pwsh
         env:
