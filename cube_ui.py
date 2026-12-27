@@ -75,9 +75,9 @@ button.tab { border-radius: 16px; padding: 9px 10px; border: none; background: t
 button.tab:hover { background: rgba(255,255,255,.55); }
 button.tab:checked { background-image: linear-gradient(135deg, #19c3d8, #4fd67f); color: #ffffff; box-shadow: 0 3px 10px rgba(25,195,216,.45); }
 .footer { background: #ffffff; border-top: 1px solid #dfe7f3; box-shadow: 0 -4px 14px rgba(30,50,90,.07); }
-scrollbar { background: transparent; border: none; }
-scrollbar slider { min-width: 6px; min-height: 40px; border-radius: 3px; background: #b7c5dc; border: none; margin: 2px; }
-scrollbar slider:hover { background: #8fa3c4; }
+scrollbar { background: #dfe5f0; border: none; }
+scrollbar slider { min-width: 9px; min-height: 40px; border-radius: 5px; background: #4a5875; border: none; margin: 2px; }
+scrollbar slider:hover { background: #25304a; }
 combobox button.combo { border-radius: 12px; padding: 6px 12px; border: 2px solid #dbe4f0; background: #f7f9fc; background-image: none; box-shadow: none; font-weight: 600; color: #34425f; }
 combobox button.combo:hover { border-color: #19c3d8; }
 .card-title { font-weight: 900; font-size: 17px; color: #1d2a44; }
@@ -283,7 +283,7 @@ class SettingsWindow(Gtk.Window):
         stack = Gtk.Stack(); stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT); stack.set_transition_duration(220); outer.pack_start(stack, True, True, 0)
         first = [None]; self.tab_buttons = {}
         def page(key, label, glyph):
-            sc_ = Gtk.ScrolledWindow(); sc_.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            sc_ = Gtk.ScrolledWindow(); sc_.set_overlay_scrolling(False); sc_.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             bd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16); bd.set_border_width(16); bd.set_margin_top(0); sc_.add(bd); stack.add_named(sc_, key)
             rb = Gtk.RadioButton.new_with_label_from_widget(first[0], glyph + "  " + label); first[0] = first[0] or rb
             rb.set_mode(False); rb.get_style_context().add_class("tab"); rb.connect("toggled", lambda w, k=key: w.get_active() and stack.set_visible_child_name(k)); tabs.pack_start(rb, True, True, 0); self.tab_buttons[key] = rb
@@ -651,7 +651,7 @@ class TaskWindow(Gtk.Window):
         def pick(w):
             TaskWindow.open_only = w.get_active(); self.render()
         outer.pack_start(hd, False, False, 0)
-        sc = Gtk.ScrolledWindow(); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); outer.pack_start(sc, True, True, 0)
+        sc = Gtk.ScrolledWindow(); sc.set_overlay_scrolling(False); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); outer.pack_start(sc, True, True, 0)
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); self.box.set_border_width(14); sc.add(self.box)
         add = Gtk.Box(spacing=8); add.set_border_width(14)
         self.entry = Gtk.Entry(); self.entry.set_placeholder_text("اكتب مهمة جديدة واضغط Enter.."); self.entry.connect("activate", self.add_task)
@@ -794,7 +794,7 @@ class HomePopup(Gtk.Window):
         # header: Cube + greeting + close
         hd = Gtk.Box(spacing=16)
         self.cube_area = Gtk.DrawingArea(); self.cube_area.set_size_request(96, 110); self.cube_area.connect("draw", self.draw_cube)
-        self.h = Rsvg.Handle.new_from_data(art.svg("w", "happy", 0, "wave").encode())
+        self.h = info.get("handle") or Rsvg.Handle.new_from_data(art.svg("w", "happy", 0, "wave").encode())
         self.rect = Rsvg.Rectangle(); self.rect.x = self.rect.y = 0; self.rect.width = art.VBW; self.rect.height = art.VBH
         tb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); tb.set_valign(Gtk.Align.CENTER)
         t = Gtk.Label(label=info["title"]); t.set_xalign(0); t.get_style_context().add_class("home-title")
@@ -808,7 +808,7 @@ class HomePopup(Gtk.Window):
         pills = Gtk.Box(spacing=10)
         for txt in info["pills"]:
             p = Gtk.Label(label=txt); p.get_style_context().add_class("pill"); pills.pack_start(p, False, False, 0)
-        root.pack_start(pills, False, False, 0)
+        if info["pills"]: root.pack_start(pills, False, False, 0)
         if info.get("sky"):
             sk = Gtk.Box(spacing=10)
             for txt in info["sky"]:
@@ -816,7 +816,7 @@ class HomePopup(Gtk.Window):
             root.pack_start(sk, False, False, 0)
         if info.get("on_command"):
             cmd = Gtk.Box(spacing=8); self.entry = Gtk.Entry(); self.entry.get_style_context().add_class("cmd-entry")
-            self.entry.set_placeholder_text("اطلب من " + CUBE + ".. مثلاً: ماتش المنتخب امتى؟")
+            self.entry.set_placeholder_text("اطلب من " + info.get("who", CUBE) + ".. مثلاً: ماتش المنتخب امتى؟")
             go = Gtk.Button(label="يلا"); go.get_style_context().add_class("cmd-go")
             def submit(*_):
                 t = self.entry.get_text().strip()
@@ -833,6 +833,7 @@ class HomePopup(Gtk.Window):
                 grid = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True); root.pack_start(grid, False, False, 0); col_i = 0; continue
             glyph, color, label, fn = it
             if glyph == "✖": quit_it = it; continue
+            if grid is None: grid = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True); root.pack_start(grid, False, False, 0); col_i = 0
             b = Gtk.Button(); b.get_style_context().add_class("tile"); b.get_style_context().add_class("t-" + color)
             v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); v.set_valign(Gtk.Align.CENTER)
             g = Gtk.Label(label=glyph); g.get_style_context().add_class("tglyph"); g.set_name("tglyph")
@@ -935,7 +936,7 @@ class StyleWindow(Gtk.Window):
         root = Gtk.Box(spacing=0); self.add(root)
         # preview side
         self.prev = Gtk.DrawingArea(); self.prev.set_size_request(260, -1); self.prev.connect("draw", self.draw_preview); root.pack_start(self.prev, False, False, 0)
-        sc = Gtk.ScrolledWindow(); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); root.pack_start(sc, True, True, 0)
+        sc = Gtk.ScrolledWindow(); sc.set_overlay_scrolling(False); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); root.pack_start(sc, True, True, 0)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14); body.set_border_width(16); sc.add(body)
         glyphs = {"color": ("◐", "pink"), "shape": ("▣", "blue"), "glasses": ("◎", "yellow"), "clothes": ("❖", "green"), "hat": ("▲", "cyan"), "antenna": ("●", "pink"), "antstem": ("⌇", "blue"), "antcolor": ("◐", "green"), "cheeks": ("☺", "yellow"), "extra": ("✧", "blue"), "shoes": ("▬", "green")}
         self.radios = {}
@@ -1233,7 +1234,7 @@ class AnswerWindow(PopWindow):
     def __init__(self, center, query, text, max_h):
         super().__init__(center, "من جوجل: " + (query if len(query) < 40 else query[:38] + "…"))
         l = Gtk.Label(label=text); l.set_xalign(0); l.set_yalign(0); l.set_line_wrap(True); l.set_max_width_chars(56); l.set_width_chars(46); l.set_selectable(True); l.get_style_context().add_class("res-point")
-        sw = Gtk.ScrolledWindow(); sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); sw.set_propagate_natural_height(True); sw.set_max_content_height(int(max_h)); sw.add(l)
+        sw = Gtk.ScrolledWindow(); sw.set_overlay_scrolling(False); sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); sw.set_propagate_natural_height(True); sw.set_max_content_height(int(max_h)); sw.add(l)
         self.box.pack_start(sw, False, False, 0); self.finish(); l.select_region(0, 0)
 
 class PrayerWindow(PopWindow):

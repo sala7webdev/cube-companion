@@ -51,8 +51,8 @@ def update(c, dt):
     if s["left"] <= 0 and s["phase"] in ("walk", "unpack", "lie", "asleep"): wake(c)
     p, t = s["phase"], s["t"]
     if p == "walk":
-        d = start_x - c.px; mv = clamp(d, -WALK * dt, WALK * dt); c.px += mv; c.py, c.rot = c.H, 0.0
-        step = "walkA" if int(t * 4) % 2 == 0 else "walkB"; c.pose = c.leg = step; c.eye = 8 if d > 0 else -8; c.kind = "happy"
+        d = start_x - c.px; mv = 0 if c.near else clamp(d, -WALK * dt, WALK * dt); c.px += mv; c.py, c.rot = c.H, 0.0
+        step = "stand" if c.near else "walkA" if int(t * 4) % 2 == 0 else "walkB"; c.pose, c.leg = "idle" if c.near else step, step; c.eye = 8 if d > 0 else -8; c.kind = "happy"
         if abs(d) < 3: s["phase"], s["t"] = "unpack", 0.0
     elif p == "unpack":
         c.px, c.py, c.rot = start_x, c.H, 0.0; c.pose, c.leg, c.eye, c.kind = "out", "crouch" if t < 1.0 else "stand", side * 8, "happy"

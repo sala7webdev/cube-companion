@@ -9,6 +9,7 @@ reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows
 - **Reactions:** furious, in love, proud, crying, hot, cold, shy and bored, each with its own colour and animation (the brothers keep their colours).
 - **Prayer popup:** a big popup at the time of the adhan.
 - **Dominoes:** against one, two or three of the family; with four players each takes a side of the table.
+- **Stays out of the way:** any cube stops while the mouse is on it, and can be dragged. Hide Cube and it stays hidden until you call it back; "go home" sends all three away but keeps the program running, so timed tasks and the adhan still pop up.
 - **Snooze countdown:** a snoozed reminder shows a small timer and stays quiet until it ends.
 
 Linux first (tested on Ubuntu 24.04, GNOME, Wayland through XWayland). The Windows build is experimental.
@@ -30,7 +31,7 @@ sudo apt install python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0 gir1.2
 bash run_cube.sh
 ```
 
-Click Cube for his menu, right-click for quick actions, drag him up and let go to watch him fall. The shortcut Ctrl+Alt+C opens the request box.
+Click any cube for its menu, right-click for quick actions, drag one up and let go to watch it fall. The shortcut Ctrl+Alt+C opens the request box and calls a hidden Cube back; so does starting the program again. To close it completely use «اقفل البرنامج» in the menu.
 
 ## Google answers (optional browser extension)
 

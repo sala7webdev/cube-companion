@@ -181,7 +181,7 @@ class Cube:
         self.suspended = False; self.quiet = False; self.quiet_kind = "sleepy"; self.rain = None; self.near = False; self.allow_color = False; self.sway = 0.0; self.next_chat = 1e9; self.chat_every = 0
         self.particles = []
         self.bubble = None
-        self.emotion = None; self.leave_at = None
+        self.emotion = None; self.leave_at = None; self.away = False
         self.clock = 0.0; self._le = -1
     # ----- helpers
     def set_chat(self, secs):
@@ -313,6 +313,7 @@ class Cube:
         self.sx = self.sy = 1.0
     def on_popped(self): pass
     def u_out(self, dt):
+        if self.away: return                                      # sent home: stays out until called back
         self.out_t -= dt
         if self.out_t <= 0:
             self.t = random.uniform(self.W * .15, self.W * .85); self.pop_t = 0; self.pop_dir = 1; self.mode = "pop"
@@ -322,15 +323,15 @@ class Cube:
         if self.quiet and self.action != "jump": self.action = "idle"; self.action_t = 1.0
         self.action_t -= dt
         off = 0.0; moving = False
-        if self.action == "roll" and self.near and not self.ride:           # mouse is close (not while riding: he keeps going): stop and wait so he is easy to click
+        if self.action == "roll" and self.near:                             # the mouse is on him: stop (riding too) and wait
             self.action_t += dt
         elif self.action == "roll":
             self.t += self.dir * self.speed * dt; moving = True
             self.walk_t += dt * ((P.RIDES[self.ride]["speed"] if self.ride else self.speed) / 90.0)
             if self.ride and self.clock >= self.ride_until: self.action_t = 0      # the ride time is over
         elif self.action == "jump":
-            self.jump_u += dt / 0.9; u = self.jump_u
-            self.t += self.dir * self.speed * dt; moving = True
+            if not (self.near and self.speed): self.jump_u += dt / 0.9; self.t += self.dir * self.speed * dt      # under the mouse he freezes, even mid-air (a hop on the spot still plays)
+            u = self.jump_u; moving = True
             off = self.jump_h * 4 * clamp(u, 0, 1) * (1 - clamp(u, 0, 1))
             if u < .14: self.sx, self.sy = 1 + .12 * (1 - u / .14), 1 - .16 * (1 - u / .14)
             elif u > .88: self.sx, self.sy = 1 + .14 * ((u - .88) / .12), 1 - .18 * ((u - .88) / .12)
@@ -341,7 +342,8 @@ class Cube:
                 self.step_n = int(ph)
                 if random.random() < .45: self.burst(*perim(self.t, self.W, self.H)[:2], "dust", 1)
         if self.action_t <= 0 and self.action != "jump" or (self.action == "jump" and self.jump_u is None):
-            self.choose()
+            if self.near: self.action, self.action_t = "idle", 1.0       # nothing new while the mouse is on him
+            else: self.choose()
         x, y, a = perim(self.t, self.W, self.H)
         if self.ride:                                       # riding: drives around the whole screen edge, the vehicle turns with the surface
             if self.quiet: self.ride = None
@@ -357,7 +359,7 @@ class Cube:
             self.pose = "idle"
             if self.ride in ("moto", "car") and random.random() < .1: self.burst(x - ux * 0 - self.ride_dir * 70 * self.s * math.cos(math.radians(a)), y - 12 * self.s, "dust", 1)
         else: self.lift = 0.0; self.props = None
-        s = self.surface(); sliding = (s == 3 and self.dir > 0 or s == 1 and self.dir < 0) and self.action == "roll" and self.speed > 150
+        s = self.surface(); sliding = (s == 3 and self.dir > 0 or s == 1 and self.dir < 0) and self.action == "roll" and self.speed > 150 and not self.near
         # appearance
         if self.ride: self.kind = "joy" if self.ride in ("moto", "car", "chair") else "happy"
         elif self.action == "jump": self.pose = "up" if .12 < (self.jump_u or 0) < .9 else "out"; self.kind = "joy" if self.mood == "g" else "happy"
@@ -820,6 +822,7 @@ class Brain:
             for it in self.tasks.items:
                 if not it["done"] and it.get("due") and now >= it["due"] and not it.get("notified"):
                     it["notified"] = True; self.save_tasks(); self.alarm_cb(it); break
+        if c.away: return                                        # sent home: only task alarms (above) and the adhan
         c.allow_color = bool(self.active) or bool(c.grudge) or self.now() < self.color_until
         if c.grudge and not self.active and c.mode == "roam" and not c.bubble and self.now() >= self.next_grumble: self.grumble()
         if self.active:
@@ -967,6 +970,7 @@ class World:
         """Put Cube or one of his brothers to bed. If he was playing, the others carry on."""
         f = self.family; c = f.cube(who)
         if c is None: return
+        if who == "main" and c.away: self.come_back()
         if c.mode == "sleep": c.mode = "roam"
         m = f.match; playing = (m.gid, [p.key for p in m.p]) if m and any(p.key == who for p in m.p) else None
         if playing: f.stop()
@@ -981,7 +985,7 @@ class World:
     def busy(self):
         """Something needs the main Cube: a due reminder ends the game."""
         b = self.brain
-        if self.cube.mode == "sleep": return False                  # he sleeps: nothing will interrupt the others
+        if self.cube.mode == "sleep" or self.cube.away: return False      # asleep or hidden: nothing will interrupt the others
         return bool(b.active) or any(b.now() >= t for t in b.due.values())
     def resize(self, W, H):
         c = self.cube; self.W, self.H = W, H; c.W, c.H = W, H
@@ -1027,7 +1031,7 @@ class World:
         if c.mode == "sleep": c.say(self.lines.pick("sleep_poke"), 2.5, mood="w"); return
         had = c.bubble is not None; c.bubble = None
         self.pokes = [t for t in getattr(self, "pokes", []) if c.clock - t < 8] + [c.clock]
-        if c.leave_at is not None: c.leave_at = None; c.emotion = None                     # you changed your mind: he stays
+        if c.leave_at is not None: c.leave_at = None; c.emotion = None; c.away = False     # you changed your mind: he stays
         a = self.brain.active
         if a and a.get("waiting"):
             if self.brain.grudge()[0]: self.brain.show(a)      # angry: only the button counts
@@ -1038,30 +1042,51 @@ class World:
         if c.mode in ("roam", "remind") and not had:       # nothing to close: just a happy little hop
             c.react(1.2, kind="joy", pose="up")
             c.action, c.action_t = "jump", 1; c.jump_u = 0.0; c.jump_h = 60; c.speed = 0
-    def begin_drag(self, x, y):
-        if self.cube.mode == "sleep": return                       # let him sleep
-        c = self.cube; c.mode = "drag"; c.sway = 0; c.sway_target = 0; c.props = None; c.override = None
+    def begin_drag(self, x, y, who="main"):
+        c = self.family.cube(who)
+        if c is None or c.mode == "sleep": return                  # let him sleep
+        c.mode = "drag"; c.sway = 0; c.sway_target = 0; c.props = None; c.override = None
         c.px, c.py = x, y; c.say(self.lines.pick("pickup"), 6.0, mood="y")
         self.brain_hold()
     def brain_hold(self): pass
-    def drag_to(self, x, y, vx):
-        if self.cube.mode == "sleep": return
-        c = self.cube; c.px, c.py = x, y; c.sway_target = clamp(-vx * 0.04, -28, 28)
-    def drop(self, x, y, vx, vy):
-        c = self.cube
-        if c.mode == "sleep": return
-        self.cube.start_fall(x, y + 299 * c.s, vx, vy)
-        if self.brain.active: self.brain.active["waiting"] = False
+    def drag_to(self, x, y, vx, who="main"):
+        c = self.family.cube(who)
+        if c is None or c.mode != "drag": return
+        c.px, c.py = x, y; c.sway_target = clamp(-vx * 0.04, -28, 28)
+    def drop(self, x, y, vx, vy, who="main"):
+        c = self.family.cube(who)
+        if c is None or c.mode != "drag": return
+        c.start_fall(x, y + 299 * c.s, vx, vy)
+        if who == "main" and self.brain.active: self.brain.active["waiting"] = False
     def drop_from_top(self):
         c = self.cube
         if c.mode == "sleep": return
         c.start_fall(random.uniform(self.W * .15, self.W * .85), 10, 0, 0, None)
         if self.brain.active: self.brain.active["waiting"] = False
-    def hide(self):
+    def go_away(self, everyone=True, line=None):
+        """Off the screen until you call him back. The program keeps running, so task alarms still show."""
         c = self.cube
-        if c.mode in ("roam",) and c.leave_at is None:
-            if c.feel("cry", 3.0): c.leave_at = c.clock + 3.0
-            else: c.mode = "pop"; c.pop_dir = -1; c.pop_t = 0
+        if c.away: return
+        sound.stop(); self.brain.active = None
+        if everyone: self.family.dismiss()
+        elif self.family.match and any(p.key == "main" for p in self.family.match.p): self.family.stop(); self.lines.mute = None
+        if c.mode != "roam": c.t = clamp(c.px, 160 * c.s, self.W - 160 * c.s)
+        c.mode = "roam"; c.anchor = c.home_anchor; c.action, c.action_t = "idle", 9.0
+        c.armed = False; c.smash_at = None; c.crack = None; c.suspended = False; c.ride = None; c.lift = 0.0; c.props = None; c.override = None; c.emotion = None; c.timers = []
+        c.away = True; c.leave_at = c.clock + 3.0
+        c.say(self.lines.render(line or "ماشي يا {addr}.. لو عندك مهمة هاجي أفكّرك. وعايزني؟ افتح البرنامج تاني."), 3.0, mood="w")
+    def come_back(self):
+        c = self.cube
+        if not c.away: return
+        c.away = False; c.leave_at = None
+        if c.mode == "out" or c.mode == "pop" and c.pop_dir < 0:
+            c.t = random.uniform(self.W * .35, self.W * .65); c.mode = "pop"; c.pop_dir = 1; c.pop_t = 0.0; c.scale = 0.0
+            c.on_popped = lambda: c.say(self.greeting(), 5.5, mood="g"); self.brain.wake_up()
+    def hide(self):
+        """Only Cube hides, and he stays hidden until you call him."""
+        if self.cube.away: return
+        self.go_away(everyone=False, line="حاضر.. هستخبّى. لما تعوزني نادي عليّا.")
+        self.cube.feel("cry", 3.0, say=False)
 
 # --------------------------------------------------------------------------- the GTK shell
 class App:
@@ -1085,9 +1110,11 @@ class App:
         w.set_default_size(self.W, self.H)
         vis = w.get_screen().get_rgba_visual()
         if vis: w.set_visual(vis)
-        w.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.BUTTON1_MOTION_MASK)
+        w.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.BUTTON1_MOTION_MASK | Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK)
+        self.pointer = None
         w.connect("draw", self.on_draw); w.connect("button-press-event", self.on_press)
         w.connect("button-release-event", self.on_release); w.connect("motion-notify-event", self.on_motion)
+        w.connect("enter-notify-event", self.on_enter); w.connect("leave-notify-event", self.on_leave)
         w.connect("realize", self.on_realize); w.connect("destroy", lambda *_: Gtk.main_quit())
         w.get_screen().connect("monitors-changed", self.screens_changed)
         self.press = None; self.hist = []; self.last_shape = None; self.prev_dirty = None; self.last = time.monotonic()
@@ -1393,7 +1420,9 @@ class App:
         wa = self.wa
         c.suspended = True; c.bubble = None
         def back():
-            c.suspended = False; c.mode = "pop"; c.pop_dir = 1; c.pop_t = 0.0; c.scale = 0.0; c.action = "idle"; c.on_popped = lambda: None
+            c.suspended = False
+            if c.away: c.mode = "out"; c.scale = 0.0; c.leave_at = None; return       # back to being away
+            c.mode = "pop"; c.pop_dir = 1; c.pop_t = 0.0; c.scale = 0.0; c.action = "idle"; c.on_popped = lambda: None
         def done():
             item["done"] = True; self.tasks.save(); self.task_event("all_done" if self.tasks.open_count() == 0 else "done", item["text"]); back()
             if self.task_win: self.task_win.render()
@@ -1434,6 +1463,7 @@ class App:
                    ("☾", "blue", "خليه ينام", lambda: self.open_sleep(key)),
                    ("☻", "green", "خليه يهزر", talk),
                    ("♥", "pink", "قوله «شاطر»", lambda: self.praise(key))]
+        if self.world.cube.away: own.insert(0, ("☀", "yellow", "نادي " + ui.CUBE, self.world.come_back))
         return [("§", name)] + own + [
             ("▦", "pink", "العبوا سوا", self.open_family),
             ("⚅", "green", "دومينو", self.open_domino), None,
@@ -1476,7 +1506,8 @@ class App:
             ("♥", "pink", "قوله «شاطر»", self.praise),
             ("✦", "yellow", "شكل " + ui.CUBE, self.open_style),
             ("⚙", "blue", "الإعدادات", self.open_settings),
-            ("✖", "red", "سيبني أروّح", Gtk.main_quit)])
+            ("■", "gray", "اقفل البرنامج", Gtk.main_quit),
+            ("✖", "red", "سيبني أروّح", self.world.go_away)])
     def make_menu(self): return ui.build_menu(self.menu_items())
     def sky_pills(self):
         out = []; loc = self.loc(); w = self.weather.get(); today = datetime.date.today()
@@ -1490,8 +1521,25 @@ class App:
         if self.world.brain.in_meeting(): out.append("◔ في اجتماع")
         if self.world.brain.in_focus(): out.append("◎ تركيز: باقي %s د" % ui.ar(int((self.world.brain.focus_until - time.time()) / 60) + 1))
         return out
+    def show_brother_home(self, key):
+        """The big menu with his picture, his name and what you can ask of him."""
+        if getattr(self, "home", None) and self.home.get_visible():
+            same = self.home_who == key; self.home.close()
+            if same: return
+        f = self.world.family; c = f.cube(key)
+        if c is None: return
+        c.bubble = None; name = self.world.lines.bro_names[key]; asleep = f.asleep(key)
+        info = dict(title=name, sub="نايم دلوقتي.." if asleep else "تحت أمرك.. عايز إيه؟", pills=[], bg=self.cfg["menu_bg"],
+                    on_command=None if asleep else lambda t: self.run_command(t, key), who=name,
+                    handle=c.sprites.get("w", "sleepy" if asleep else "happy", 0, "idle" if asleep else "wave"),
+                    weather=(self.weather.get() if self.cfg["weather_on"] else None), sky=self.sky_pills())
+        wa = self.wa; self.home_who = key
+        self.home = ui.HomePopup([it for it in self.brother_items(key) if it is None or it[:2] != ("§", name)], info, (wa.x + wa.width / 2, wa.y + wa.height / 2))
     def show_home(self):
-        if getattr(self, "home", None) and self.home.get_visible(): self.home.close(); return
+        if getattr(self, "home", None) and self.home.get_visible():
+            same = getattr(self, "home_who", "main") == "main"; self.home.close()
+            if same: return
+        self.home_who = "main"
         b = self.world.brain; name = self.cfg["name"]; h = int(time.strftime("%H"))
         sub = ("صباح الفل" if 5 <= h < 12 else "يوم جميل" if h < 17 else "مساء الخير" if h < 21 else "لسه صاحي؟ نام يا باشا") + ".. محتاج حاجة؟"
         open_n = self.tasks.open_count()
@@ -1544,7 +1592,7 @@ class App:
         if rect != self.last_shape: gw.shape_combine_region(cairo.Region(cairo.RectangleInt(*rect)), 0, 0); self.last_shape = rect
     def tick(self):
         now = time.monotonic(); dt = min(0.05, now - self.last); self.last = now
-        self.world.cube.near = self.pointer_near()
+        self.hover()
         self.world.update(dt)
         self.update_shape()
         c = self.world.cube
@@ -1560,14 +1608,16 @@ class App:
         self.prev_dirty = cur
         self.win.queue_draw_area(max(0, u[0]), max(0, u[1]), max(1, u[2] - max(0, u[0])), max(1, u[3] - max(0, u[1])))
         return True
-    def pointer_near(self):
-        try:
-            _s, px, py = Gdk.Display.get_default().get_default_seat().get_pointer().get_position()
-        except Exception: return False
-        c = self.world.cube
-        if c.mode != "roam" or c.scale < .5: return False
-        x0, y0, x1, y1 = c.bbox(); px -= self.wa.x; py -= self.wa.y; m = 90
-        return x0 - m < px < x1 + m and y0 - m < py < y1 + m
+    def hover(self):
+        """Whichever cube is under the mouse stands still."""
+        for c in [self.world.cube] + list(self.world.family.members.values()):
+            near = False
+            if self.pointer and c.scale >= .5 and c.mode in ("roam", "play", "sleep"):
+                x, y = self.pointer; x0, y0, x1, y1 = c.bbox(); m = 8
+                near = x0 - m < x < x1 + m and y0 - m < y < y1 + m
+            c.near = near
+    def on_enter(self, w, e): self.pointer = (e.x, e.y); return False
+    def on_leave(self, w, e): self.pointer = None; return False
     # ----- input
     def on_press(self, w, e):
         self.world.touched()
@@ -1578,22 +1628,20 @@ class App:
             c = self.world.cube
             for bid, x0, y0, x1, y1 in (c.btn_rects if c.bubble else ()):
                 if x0 <= e.x <= x1 and y0 <= e.y <= y1: self.press = None; self.log("bubble-button", bid); self.world.brain.press(bid); return True
-        k = self.world.family.hit(e.x, e.y) if e.button == 1 else None
-        if k: self.log("menu", k); self.show_brother_menu(k, e); return True
-        if e.button == 1: self.press = dict(x=e.x, y=e.y, t=time.monotonic(), drag=False); self.hist = [(time.monotonic(), e.x, e.y)]; self.log("press", int(e.x), int(e.y))
+        if e.button == 1: self.press = dict(x=e.x, y=e.y, t=time.monotonic(), drag=False, who=self.world.family.hit(e.x, e.y) or "main"); self.hist = [(time.monotonic(), e.x, e.y)]; self.log("press", int(e.x), int(e.y))
         return True
     def on_motion(self, w, e):
-        p = self.press
+        self.pointer = (e.x, e.y); p = self.press
         if not p: return False
         now = time.monotonic()
         if not p["drag"] and math.hypot(e.x - p["x"], e.y - p["y"]) > 8:
-            p["drag"] = True; self.world.begin_drag(e.x, e.y); self.log("drag-start")
+            p["drag"] = True; self.world.begin_drag(e.x, e.y, p["who"]); self.log("drag-start", p["who"])
         if p["drag"]:
             if self.follow_pointer(e.x_root, e.y_root): self.hist = []        # crossed to the other screen: old positions no longer compare
             x, y = e.x_root - self.wa.x, e.y_root - self.wa.y
             self.hist.append((now, x, y)); self.hist = self.hist[-6:]
             vx = (self.hist[-1][1] - self.hist[0][1]) / max(.016, self.hist[-1][0] - self.hist[0][0])
-            self.world.drag_to(x, y, vx)
+            self.world.drag_to(x, y, vx, p["who"])
         return True
     def on_release(self, w, e):
         p, self.press = self.press, None
@@ -1602,7 +1650,9 @@ class App:
             dt = max(.016, self.hist[-1][0] - self.hist[0][0])
             vx = clamp((self.hist[-1][1] - self.hist[0][1]) / dt, -900, 900); vy = clamp((self.hist[-1][2] - self.hist[0][2]) / dt, -900, 900)
             x, y = e.x_root - self.wa.x, e.y_root - self.wa.y
-            self.world.drop(x, y, vx, vy); self.log("drop", int(x), int(y), self.world.cube.fall["g"])
+            self.world.drop(x, y, vx, vy, p["who"]); self.log("drop", int(x), int(y), p["who"])
+        elif p["who"] != "main":
+            self.log("menu", p["who"]); self.show_brother_home(p["who"])
         else:
             self.world.poke(); self.log("poke"); self.show_home()
         return True
@@ -1619,9 +1669,13 @@ def main():
     ap.add_argument("--ask", action="store_true", help="open the request window of the running Cube (used by the keyboard shortcut)")
     a = ap.parse_args()
     if a.ask and shortcut.send("ask"): return
+    if not a.ask and not a.seconds and shortcut.send("show"): return      # already running: just call him back
     app = App(a); app.show()
     bridge.serve()
-    app.sock = shortcut.serve(lambda m: GLib.idle_add(lambda: (app.open_command(), False)[1]))
+    def heard(m):
+        app.world.come_back()
+        if m == "ask": app.open_command()
+    app.sock = shortcut.serve(lambda m: GLib.idle_add(lambda: (heard(m), False)[1]))
     if a.ask: GLib.timeout_add(600, lambda: (app.open_command(), False)[1])
     Gtk.main()
 if __name__ == "__main__": main()

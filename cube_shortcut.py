@@ -34,7 +34,7 @@ def serve(on_message):
                 try:
                     conn, _a = srv.accept(); conn.settimeout(.5); data = conn.recv(64).decode(errors="ignore").strip(); conn.close()
                 except OSError: continue
-                if data == "ask": GLib.idle_add(lambda: (on_message("ask"), False)[1])
+                if data in ("ask", "show"): GLib.idle_add(lambda: (on_message(data), False)[1])
         threading.Thread(target=loop, daemon=True).start(); return srv
     try: os.unlink(SOCK)
     except OSError: pass
@@ -42,7 +42,7 @@ def serve(on_message):
     def accept(*_):
         try:
             conn, _a = srv.accept(); conn.settimeout(.5); data = conn.recv(64).decode(errors="ignore").strip(); conn.close()
-            if data == "ask": on_message(data)
+            if data in ("ask", "show"): on_message(data)
         except OSError: pass
         return True
     GLib.io_add_watch(srv.fileno(), GLib.IO_IN, accept); return srv

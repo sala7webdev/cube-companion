@@ -680,6 +680,7 @@ class Family:
         """Who really plays: a sleeper is left in bed and the others play. Returns (game, players, why not)."""
         if len(keys) != GAMES[gid][1]: return gid, keys, "اللعبة دي محتاجة %s" % ar(GAMES[gid][1])
         if any(k not in self.present() for k in keys): return gid, keys, "نادي على إخواته الأول."
+        if "main" in keys and self.main.away: return gid, keys, "%s مستخبّي.. نادي عليه الأول." % self.lines.cube_name
         awake = [k for k in keys if not self.asleep(k)]
         if len(awake) < len(keys):
             need = min(len(keys), 2)
@@ -728,6 +729,7 @@ class Family:
         m = self.match
         if not m: return
         if busy or any(p.cube.mode != "play" for p in m.p) or self.main.suspended or self.main.quiet: self.stop(); return
+        if any(p.cube.near for p in m.p): return            # the mouse is on a player: the game holds still
         m.update(dt)
         if m.done:
             w = m.p[m.winner]; self.stop(); w.cube.say(self.lines.pick("family_win"), 4.0, mood="w"); w.cube.react(3.0, kind="joy", pose="up")
@@ -755,7 +757,7 @@ class Family:
             c.py = c.H - air
             if c.mode == "roam":                                   # no stopping (or turning back) in mid-air
                 if getattr(c, "air_dir", None) is None: c.air_dir = 1 if c.dir >= 0 else -1
-                c.dir = c.air_dir; c.action = "roll"; c.action_t = max(c.action_t, .6); c.speed = max(c.speed, 150); c.near = False
+                c.dir = c.air_dir; c.action = "roll"; c.action_t = max(c.action_t, .6); c.speed = max(c.speed, 150)
                 c.ride = None; c.lift = 0.0; c.anchor = c.home_anchor; c.rot = 6.0 * c.air_dir
                 c.props = ("g", "cape", int(c.clock * 14) % 12, 0); c.pose = "up"; c.leg = "stand"; c.kind = "joy"
         for k in ["main"] + list(self.members):
