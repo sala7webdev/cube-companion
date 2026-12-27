@@ -25,6 +25,9 @@ jobs:
             mingw-w64-ucrt-x86_64-librsvg
             mingw-w64-ucrt-x86_64-adwaita-icon-theme
             mingw-w64-ucrt-x86_64-pyinstaller
+      - name: The program must carry the same version number
+        shell: msys2 {0}
+        run: grep -q '^VERSION = "${{ inputs.version }}"' cube_update.py
       - name: Run from source (shows any Python error in the log)
         shell: msys2 {0}
         run: timeout 90 python cube_demo.py --seconds 8
