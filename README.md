@@ -34,9 +34,13 @@ bash run_cube.sh
 
 Click any cube for its menu, right-click for quick actions, drag one up and let go to watch it fall. The shortcut Ctrl+Alt+C opens the request box and calls a hidden Cube back; so does starting the program again. To close it completely use «اقفل البرنامج» in the menu.
 
-## Google answers (optional browser extension)
+## Questions and answers
 
-Load the `extension` folder from `chrome://extensions` (Developer mode, "Load unpacked"). It reads the text of the first Google result and hands it to Cube. See [extension/README.txt](extension/README.txt).
+Ask a question and Cube answers in its own window, with numbered sources and their dates. No browser extension, key or account.
+
+- Exchange rates ([Rates By Exchange Rate API](https://www.exchangerate-api.com)), latest software versions (nodejs.org, python.org, php.net, npm, PyPI) and "who / where is" (Wikipedia) come straight from the source.
+- Other questions: Cube searches (DuckDuckGo, or Bing), reads the best pages and asks [Pollinations](https://pollinations.ai), a free AI service, to sum them up. It allows one reply every 45 seconds per network; in between, Cube shows sentences from the pages.
+- AI answers can be wrong. Your question and extracts from the pages are sent to Pollinations, so do not type secrets.
 
 ## Adhan sound
 

@@ -33,7 +33,6 @@ import cube_family as family
 import cube_sleep as sleep
 import cube_research as research
 import cube_shortcut as shortcut
-import cube_bridge as bridge
 import cube_prayer as prayer
 import cube_weather as wx
 import cube_update as updates
@@ -1253,18 +1252,7 @@ class App:
             subprocess.Popen([exe], **how)
         elif r["kind"] == "research":
             say("اوك هدور كدا واقولك", "y"); hop()
-            url, query = r["url"], r["query"]
-            if bridge.serve_started:                                           # the Cube browser extension reads the top result and closes this tab
-                waiting = []
-                oid = bridge.expect(lambda res: (waiting.clear(), GLib.idle_add(self.on_overview, query, res, who)))
-                waiting.append(oid); url += "&cube=" + oid
-                def too_late():
-                    bridge.forget(oid)
-                    if waiting: (self.world.family.cube(who) or self.world.cube).say("مقدرتش أقرا رد جوجل.. النتايج مفتوحة في المتصفح.", 7, mood="y")
-                    return False
-                GLib.timeout_add_seconds(25, too_late)
-            try: Gio.AppInfo.launch_default_for_uri(url, None)                 # a new browser tab with exactly what was typed
-            except Exception as e: say("مقدرتش أفتح المتصفح: %s" % e)
+            self.search_answer(r["query"], who)
         elif r["kind"] == "task":
             self.tasks.items.append(dict(text=r["text"], done=False, **({"due": r["due"]} if r.get("due") else {}))); self.tasks.save()
             if self.task_win: self.task_win.render()
@@ -1363,6 +1351,19 @@ class App:
         if self.debug: print("update failed:", error)
         self.world.cube.say("معرفتش أحدّث نفسي. تحب تنزّلها من الموقع؟", 30, mood="w",
                             buttons=(("update:page", "افتح الصفحة"), ("update:later", "بعدين")))
+    def check_update(self):
+        if getattr(self, "installing", False) or getattr(self, "checking", False): return
+        self.checking = True
+        self.world.cube.say("بشوف لو فيه نسخة جديدة…", 20, mood="w")
+        self.updates.check(lambda v, err: GLib.idle_add(lambda: (self.checked(v, err), False)[1]))
+    def checked(self, version, error):
+        self.checking = False; c = self.world.cube
+        if error: c.say("معرفتش أتأكد.. شوف النت وجرّب تاني.", 8, mood="y")
+        elif version:
+            self.update_said = time.time()
+            c.say(self.world.lines.render("فيه نسخة جديدة مني يا {addr}! (%s)" % ui.ar(version)), 40, mood="w",
+                  buttons=(("update:get", "حدّث دلوقتي" if updates.can_install() else "حمّلها"), ("update:later", "بعدين")))
+        else: c.say("انت على آخر نسخة (%s)" % ui.ar(updates.VERSION), 8, mood="g")
     def open_download(self):
         try: Gio.AppInfo.launch_default_for_uri(updates.DOWNLOAD, None)
         except Exception as e: self.world.cube.say("مقدرتش أفتح المتصفح: %s" % e, 8, mood="w")
@@ -1444,15 +1445,29 @@ class App:
         if not self.cfg["weather_on"]: c.say("الطقس مقفول من الإعدادات يا باشا.", 5); return
         if not w: c.say("لسه بجيب الطقس.. ثواني وجرّب تاني.", 5); return
         c.say(self.world.lines.render("الجو في %s: %s، الحرارة %s° والهوا %s كم/س." % (loc[0] if loc else "مدينتك", wx.TEXT[w["kind"]], ui.ar(w["temp"]), ui.ar(w["wind"]))), 8, mood="w")
-    def on_overview(self, query, res, who="main"):
+    def search_answer(self, query, who="main"):
+        """Cube searches and reads by himself: no browser tab and nothing to install."""
+        if getattr(self, "research_win", None): self.research_win.destroy()
+        wa = self.wa
+        def open_url(u):
+            try: Gio.AppInfo.launch_default_for_uri(u, None)
+            except Exception as e: self.world.cube.say("مقدرتش أفتح المتصفح: %s" % e, 8, mood="w")
+        win = self.research_win = ui.ResearchWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), query, open_url)
+        win.connect("destroy", lambda *_: setattr(self, "research_win", None) if self.research_win is win else None)
+        def show(fn, *args):                                     # from the worker thread; a closed window is left alone
+            GLib.idle_add(lambda: (fn(*args) if self.research_win is win else None, False)[1])
+        def work():
+            try: res = research.answer(query, progress=lambda t: show(win.progress, t))
+            except Exception: res = dict(query=query, items=[], summary=[], error="معرفتش أدوّر.. شوف النت وجرّب تاني.")
+            show(self.search_done, win, res, who)
+        threading.Thread(target=work, daemon=True).start()
+    def search_done(self, win, res, who):
+        win.fill(res)
         c = self.world.family.cube(who) or self.world.cube
-        if not res.get("found"): c.say(self.world.lines.render("معرفتش أقرا النتيجة يا {addr}، سيبتلك النتايج مفتوحة."), 6, mood="w"); return False
-        wa = self.wa; text = res["text"]
-        if getattr(self, "answer_win", None): self.answer_win.destroy()
-        self.answer_win = ui.AnswerWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), query, text, wa.height * .6)
+        if not res["summary"]: c.say(self.world.lines.render("ملقيتش إجابة واضحة يا {addr}."), 6, mood="y"); return
+        text = " ".join(re.sub(r"\[\d+\]", "", res["summary"][0]).split())
         first = text if len(text) <= 140 else text[:140].rsplit(" ", 1)[0] + "…"
         c.say(first, clamp(len(first) * .1 + 4, 6, 16), mood="g")
-        return False
     def open_command(self, who="main"):
         if getattr(self, "cmd_win", None) and self.cmd_win.get_visible(): self.cmd_win.destroy()
         wa = self.wa
@@ -1551,6 +1566,7 @@ class App:
             ("♥", "pink", "قوله «شاطر»", self.praise),
             ("✦", "yellow", "شكل " + ui.CUBE, self.open_style),
             ("⚙", "blue", "الإعدادات", self.open_settings),
+            ("↻", "green", "دوّر على تحديث", self.check_update),
             ("■", "gray", "اقفل البرنامج", Gtk.main_quit),
             ("✖", "red", "سيبني أروّح", self.world.go_away)])
     def make_menu(self): return ui.build_menu(self.menu_items())
@@ -1725,7 +1741,6 @@ def main():
     if a.ask and shortcut.send("ask"): return
     if not a.ask and not a.seconds and shortcut.send("show"): return      # already running: just call him back
     app = App(a); app.show()
-    bridge.serve()
     def heard(m):
         app.world.come_back()
         if m == "ask": app.open_command()

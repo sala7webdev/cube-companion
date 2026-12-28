@@ -33,15 +33,21 @@ def import_menu_bg(src):
 class Settings(dict):
     def __init__(self):
         super().__init__(DEFAULTS)
-        try:
-            saved = json.load(open(PATH, encoding="utf-8"))
-            self.update({k: v for k, v in saved.items() if k in DEFAULTS})
-            if "bro_big_name" not in saved and saved.get("cube_name") == "كيوب": self["cube_name"] = "Cube"      # the old default name
-        except Exception: pass
+        for path in (PATH, PATH + ".bak"):                 # the spare copy, if the main file was cut off or lost
+            try:
+                with open(path, encoding="utf-8") as f: saved = json.load(f)
+                self.update({k: v for k, v in saved.items() if k in DEFAULTS})
+                if "bro_big_name" not in saved and saved.get("cube_name") == "كيوب": self["cube_name"] = "Cube"      # the old default name
+                break
+            except Exception: pass
     def save(self):
+        """Write a new file, then swap it in, so switching the computer off never leaves half a file."""
         try:
             os.makedirs(os.path.dirname(PATH), exist_ok=True)
-            json.dump(dict(self), open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            for path in (PATH + ".bak", PATH):
+                with open(path + ".new", "w", encoding="utf-8") as f:
+                    json.dump(dict(self), f, ensure_ascii=False, indent=1); f.flush(); os.fsync(f.fileno())
+                os.replace(path + ".new", path)
         except Exception as e: print("could not save settings:", e)
     def reset(self): self.clear(); self.update(DEFAULTS)
 
@@ -1186,21 +1192,39 @@ class ResearchWindow(Gtk.Window):
         l = Gtk.Label(label=text); l.set_xalign(0); l.set_line_wrap(True); l.set_max_width_chars(60); l.set_selectable(True); l.get_style_context().add_class("res-point"); card.pack_start(l, False, False, 0)
         n = Gtk.Label(label="ده كلام جوجل مش كلامي.. راجعه قبل ما تعتمد عليه."); n.set_xalign(0); n.get_style_context().add_class("home-sub"); card.pack_start(n, False, False, 0)
         self.box.pack_start(card, False, False, 0); self.box.reorder_child(card, 2); card.show_all(); self.resize(1, 1); GLib.idle_add(lambda: (self.place(), False)[1])
+    def sources(self, items):
+        """Numbered links with the site and the page's date."""
+        if not items: return
+        lab = Gtk.Label(label="المصادر:"); lab.set_xalign(0); lab.get_style_context().add_class("sec-title"); self.body.pack_start(lab, False, False, 0)
+        for i, it in enumerate(items, 1):
+            site = __import__("urllib.parse").parse.urlparse(it["url"]).hostname or ""
+            b = Gtk.Button(); b.get_style_context().add_class("cmd-chip"); b.set_halign(Gtk.Align.FILL)
+            l = Gtk.Label(label="[%d] %s\n%s · %s" % (i, (it["title"] or it["url"])[:60], site.replace("www.", ""), it.get("date") or "من غير تاريخ")); l.set_xalign(0); l.set_line_wrap(True); l.set_max_width_chars(54); b.add(l); b.set_tooltip_text(it["url"])
+            b.connect("clicked", lambda _w, u=it["url"]: self.on_open and self.on_open(u)); self.body.pack_start(b, False, False, 0)
+    def google_button(self, query):
+        b = Gtk.Button(label="دوّر في جوجل"); b.get_style_context().add_class("cmd-go")
+        u = "https://www.google.com/search?q=" + __import__("urllib.parse").parse.quote_plus(query)
+        b.connect("clicked", lambda *_: self.on_open and self.on_open(u)); self.body.pack_start(b, False, False, 0)
     def fill(self, res):
+        text = res.get("direct") or res.get("ai")
+        if text:
+            self.status.set_text("من المصدر نفسه:" if res.get("direct") else "إجابة ذكاء اصطناعي من غير مصادر.. راجعها." if res.get("unsourced") else "إجابة ذكاء اصطناعي من الصفحات دي.. ممكن تغلط.")
+            l = Gtk.Label(label=text); l.set_xalign(0); l.set_yalign(0); l.set_line_wrap(True); l.set_max_width_chars(58); l.set_width_chars(46); l.set_selectable(True); l.get_style_context().add_class("res-point")
+            sw = Gtk.ScrolledWindow(); sw.set_overlay_scrolling(False); sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); sw.set_propagate_natural_height(True); sw.set_max_content_height(380); sw.add(l)
+            self.body.pack_start(sw, False, False, 0); self.sources(res["items"]); self.google_button(res.get("query", ""))
+            self.body.show_all(); l.select_region(0, 0); sw.set_min_content_height(min(380, l.get_preferred_height_for_width(sw.get_preferred_width()[1] or 480)[1])); self.resize(1, 1); GLib.idle_add(lambda: (self.place(), False)[1]); return
         if res.get("error") or not res["items"]:
-            self.status.set_text(res.get("error") or "ملقيتش حاجة."); self.resize(1, 1); self.place(); return
-        self.status.set_text("قريت أول %s نتايج وده الملخّص:" % ar(len(res["items"])))
+            self.status.set_text(res.get("error") or "ملقيتش حاجة.")
+            self.google_button(res.get("query", ""))
+            self.body.show_all(); self.resize(1, 1); self.place(); return
+        self.status.set_text("الذكاء الاصطناعي مردّش.. دي جمل من الصفحات نفسها:")
         def label(txt, cls, wrap=60):
             l = Gtk.Label(label=txt); l.set_xalign(0); l.set_line_wrap(True); l.set_max_width_chars(wrap); l.set_selectable(True); l.get_style_context().add_class(cls); return l
         for s in res["summary"]:
             row = Gtk.Box(spacing=8); dot = Gtk.Label(label="●"); dot.get_style_context().add_class("sec-title"); dot.set_valign(Gtk.Align.START)
             row.pack_start(dot, False, False, 0); row.pack_start(label(s if len(s) < 260 else s[:257] + "…", "res-point"), True, True, 0); self.body.pack_start(row, False, False, 0)
         if not res["summary"]: self.body.pack_start(label("مفيش جمل واضحة في الصفحات، افتح المصادر تحت.", "res-point"), False, False, 0)
-        lab = Gtk.Label(label="المصادر:"); lab.set_xalign(0); lab.get_style_context().add_class("sec-title"); self.body.pack_start(lab, False, False, 0)
-        for it in res["items"]:
-            b = Gtk.Button(); b.get_style_context().add_class("cmd-chip"); b.set_halign(Gtk.Align.FILL)
-            l = Gtk.Label(label=it["title"][:80] or it["url"]); l.set_xalign(0); b.add(l); b.set_tooltip_text(it["url"])
-            b.connect("clicked", lambda _w, u=it["url"]: self.on_open and self.on_open(u)); self.body.pack_start(b, False, False, 0)
+        self.sources(res["items"])
         self.body.show_all(); self.resize(1, 1); GLib.idle_add(lambda: (self.place(), False)[1])
     def on_draw(self, w, cr):
         W, H = self.get_allocated_width(), self.get_allocated_height(); r = 26

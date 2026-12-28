@@ -201,7 +201,7 @@ def parse(text, now=None):
             return dict(kind="url", url=srch % quote_plus(query), reply="حاضر يا {addr}! بفتحلك %s وبدوّر على «%s»." % (name, query))
         return dict(kind="url", url=home, reply="حاضر يا {addr}! بفتحلك %s." % name)
     if query:
-        return dict(kind="url", url=SITES["google"][2] % quote_plus(query), reply="حاضر يا {addr}، هدوّرلك في جوجل على «%s»." % query)
+        return dict(kind="research", query=query, url=SITES["google"][2] % quote_plus(query), reply="اوك هدور كدا واقولك")
     m = re.match("^" + OPEN_VERBS + r"\s+(.+)$", norm)
     if m:       # "open something" we don't know: search for it
         q = _strip_connect(orig[m.start(1):])

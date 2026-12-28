@@ -4,7 +4,7 @@ button; then the release is downloaded, checked against GitHub's SHA-256 for it,
 Nothing about the user is sent (GitHub sees the IP address, as with any visit)."""
 import hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
 
-VERSION = "0.7.0"                  # raise this before every release: the build refuses a number that does not match
+VERSION = "0.8.0"                  # raise this before every release: the build refuses a number that does not match
 LATEST = "https://api.github.com/repos/sala7webdev/cube-companion/releases/latest"
 DOWNLOAD = "https://sala7webdev.github.io/cube-companion/#install"
 EVERY, RETRY = 24 * 3600, 3600
@@ -129,9 +129,20 @@ def result():
 
 class Checker:
     """`found` is the newer version's number once there is one, else None."""
-    def __init__(self): self.found = None; self.busy = False; self.next = 0.0
+    def __init__(self): self.found = None; self.busy = False; self.next = 0.0; self.asked = False
+    def check(self, done):
+        """The user asked now: done(newer version or None, error or None). Works with the daily check switched off too."""
+        self.asked = True
+        def work():
+            try: v = fetch()
+            except Exception as e: return done(None, e)
+            self.found = v if newer(v) else None; self.next = time.time() + EVERY
+            done(self.found, None)
+        threading.Thread(target=work, daemon=True).start()
     def update(self, enabled=True):
-        if not enabled: self.found = None; self.next = 0.0; return
+        if not enabled:
+            if not self.asked: self.found = None          # what the user asked for stays on the menu
+            self.next = 0.0; return
         if self.busy or time.time() < self.next: return
         self.busy = True
         def work():
