@@ -5,9 +5,9 @@ import math, os, time, datetime
 
 # name: (lat, lon, country method)   method: egypt | makkah | mwl
 CITIES = {
-    "القاهرة": (30.044, 31.236, "egypt"), "الإسكندرية": (31.200, 29.919, "egypt"), "الجيزة": (30.013, 31.209, "egypt"), "المنصورة": (31.037, 31.381, "egypt"),
-    "طنطا": (30.786, 31.001, "egypt"), "أسيوط": (27.181, 31.184, "egypt"), "الأقصر": (25.687, 32.640, "egypt"), "أسوان": (24.089, 32.899, "egypt"),
-    "بورسعيد": (31.265, 32.302, "egypt"), "السويس": (29.974, 32.527, "egypt"), "شرم الشيخ": (27.915, 34.330, "egypt"), "الغردقة": (27.258, 33.812, "egypt"),
+    "القاهرة": (30.0500, 31.2500, "egypt"), "الإسكندرية": (31.1667, 29.8833, "egypt"), "الجيزة": (30.0131, 31.2089, "egypt"), "المنصورة": (31.0409, 31.3785, "egypt"),
+    "طنطا": (30.7865, 31.0004, "egypt"), "أسيوط": (27.1783, 31.1859, "egypt"), "الأقصر": (25.6872, 32.6396, "egypt"), "أسوان": (24.0875, 32.8998, "egypt"),
+    "بورسعيد": (31.2167, 32.3167, "egypt"), "السويس": (29.9668, 32.5498, "egypt"), "شرم الشيخ": (27.9158, 34.3300, "egypt"), "الغردقة": (27.2579, 33.8116, "egypt"),
     "الرياض": (24.714, 46.675, "makkah"), "مكة": (21.389, 39.858, "makkah"), "جدة": (21.543, 39.173, "makkah"), "المدينة": (24.468, 39.610, "makkah"),
     "دبي": (25.205, 55.271, "mwl"), "أبوظبي": (24.454, 54.377, "mwl"), "الدوحة": (25.285, 51.531, "makkah"), "الكويت": (29.376, 47.977, "makkah"),
     "المنامة": (26.228, 50.586, "makkah"), "مسقط": (23.588, 58.383, "mwl"), "عمّان": (31.954, 35.911, "mwl"), "بيروت": (33.894, 35.502, "mwl"),
@@ -57,6 +57,9 @@ def _sun(jd):
 
 METHODS = {"egypt": (19.5, 17.5, None), "mwl": (18.0, 17.0, None), "makkah": (18.5, None, 90)}   # fajr angle, isha angle, isha = maghrib + N min
 
+# metres above sea level, only where the sunrise / sunset times need it (the other cities are taken as sea level)
+HEIGHT = {(30.0131, 31.2089): 26, (31.0409, 31.3785): 9, (27.1783, 31.1859): 61}
+
 def prayer_times(date, lat, lon, method="egypt"):
     """Returns dict name -> datetime (local, naive) for the given date."""
     fajr_a, isha_a, isha_min = METHODS.get(method, METHODS["egypt"])
@@ -67,16 +70,18 @@ def prayer_times(date, lat, lon, method="egypt"):
         c = (-math.sin(_d2r(ang)) - math.sin(dec) * math.sin(_d2r(lat))) / (math.cos(dec) * math.cos(_d2r(lat)))
         if abs(c) > 1: return None                                               # no sunrise/twilight at this latitude/date
         return mid + (-1 if ccw else 1) * _r2d(math.acos(c)) / 15
+    horizon = .833 + .0347 * math.sqrt(HEIGHT.get((lat, lon), 0))      # higher up, the sun rises earlier and sets later
+    egypt = method == "egypt"                                           # checked against timesprayer.com for all of 2027
     def asr(t):
         dec, eqt = _sun(jd0 + t); mid = _fix(12 - eqt, 24)
         a = -_r2d(math.atan(1 / (1 + math.tan(abs(_d2r(lat) - dec)))))
         c = (-math.sin(_d2r(a)) - math.sin(dec) * math.sin(_d2r(lat))) / (math.cos(dec) * math.cos(_d2r(lat)))
         return mid + _r2d(math.acos(c)) / 15 if abs(c) <= 1 else None
     t = dict(fajr=5 / 24, sunrise=6 / 24, dhuhr=12 / 24, asr=13 / 24, maghrib=18 / 24, isha=18 / 24); out = {}
-    for _ in range(2):
+    for _ in range(1 if egypt else 2):
         mid = _fix(12 - _sun(jd0 + t["dhuhr"])[1], 24)
-        out = dict(fajr=angle_time(fajr_a, t["fajr"], True), sunrise=angle_time(.833, t["sunrise"], True), dhuhr=mid + 2 / 60,
-                   asr=asr(t["asr"]), maghrib=angle_time(.833, t["maghrib"], False))
+        out = dict(fajr=angle_time(fajr_a, t["fajr"], True), sunrise=angle_time(horizon, t["sunrise"], True), dhuhr=mid + (0 if egypt else 2 / 60),
+                   asr=asr(t["asr"]), maghrib=angle_time(horizon, t["maghrib"], False))
         out["isha"] = (out["maghrib"] + isha_min / 60) if (isha_min and out["maghrib"]) else angle_time(isha_a, t["isha"], False)
         t = {k: (v / 24 if v is not None else t[k]) for k, v in out.items()}
     res = {}

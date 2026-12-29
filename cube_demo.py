@@ -728,6 +728,7 @@ class Brain:
         self.missed = set(); self.anger = 0
         self.tasks = None; self.pending_task = None; self.alarm_cb = None; self.alarm_busy = lambda: False; self.save_tasks = lambda: None
         self.esc = (120, 120, 120); self.log = []; self.color_until = 0; self.meeting_until = 0; self.focus_until = 0
+        self.store = None; self.stored = {}; self.seen = None      # where countdowns are kept, and (real time, Cube's time) at the last tick
         self.sync()
     def sync(self):
         """Re-read the settings. A reminder whose interval or switch changed restarts its countdown."""
@@ -741,6 +742,37 @@ class Brain:
             self.every[k] = ev
         n = self.cfg["nag_min"] * 60; self.esc = (n, n, n)    # seconds per nag level (not sped up by --fast)
     def now(self): return self.cube.clock
+    # ---- the countdowns of water / stand / eyes follow the real clock and survive a restart
+    def remember(self, path):
+        """Carry on the countdowns saved in path; one that ran out while Cube was closed comes up after a minute."""
+        self.store = path
+        try:
+            with open(path, encoding="utf-8") as f: saved = json.load(f)
+            for k in self.cfg_timers():
+                if k in self.due and saved.get(k, {}).get("min") == self.cfg[k + "_min"]:
+                    self.due[k] = self.now() + min(max(saved[k]["at"] - time.time(), 60), self.every[k])
+        except Exception: pass
+    def keep_time(self):
+        """Time Cube did not count (computer asleep, slow frames) is taken off the countdowns."""
+        real, mine = time.time(), self.now()
+        if self.seen:
+            lost = (real - self.seen[0]) - (mine - self.seen[1])
+            if lost > 0:
+                for k in self.cfg_timers():
+                    if k in self.due: self.due[k] -= lost / self.fast
+                for k in self.rest: self.rest[k] -= lost / self.fast
+        self.seen = (real, mine)
+    def save_times(self):
+        """Write when each reminder is due, only when that changed."""
+        if not self.store or self.fast != 1: return
+        real = time.time()
+        new = {k: dict(min=self.cfg[k + "_min"], at=round(real + self.due[k] - self.now())) for k in self.cfg_timers() if k in self.due}
+        if new.keys() == self.stored.keys() and all(new[k]["min"] == self.stored[k]["min"] and abs(new[k]["at"] - self.stored[k]["at"]) < 5 for k in new): return
+        try:
+            os.makedirs(os.path.dirname(self.store), exist_ok=True)
+            with open(self.store + ".new", "w", encoding="utf-8") as f: json.dump(new, f)
+            os.replace(self.store + ".new", self.store); self.stored = new
+        except OSError: pass
     def in_meeting(self): return time.time() < self.meeting_until
     def in_focus(self): return time.time() < self.focus_until
     def pending(self):
@@ -809,6 +841,7 @@ class Brain:
         self.next_grumble = self.now() + 60
     def tick(self):
         c = self.cube
+        self.keep_time(); self.save_times()
         c.grudge = self.grudge()[0]
         if c.mode == "sleep":
             n = sleep.left(c); c.timers = [("sleep", n, n / c.sl["total"])] if n else []; c.quiet = False; return
@@ -954,6 +987,7 @@ class World:
         self.W, self.H, self.cfg = W, H, cfg
         self.cube = Cube(W, H, cfg["scale"], lines)
         self.brain = Brain(self.cube, lines, cfg, fast, reminders)
+        if reminders and fast == 1: self.brain.remember(os.path.join(os.path.dirname(ui.PATH), "reminders.json"))
         self.lines = lines
         self.apply_settings()
         self.cube.t = random.uniform(W * .35, W * .65)
