@@ -77,4 +77,8 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ inputs.version }}" out/CubeSetup.exe out/Cube-linux.tar.gz --title "Cube ${{ inputs.version }}" --notes "Windows installer (experimental) and Linux source package."
+        # the versioned copies are what people download; the plain names stay for the one-click update in Cube
+        run: |
+          Copy-Item out\CubeSetup.exe "out\CubeSetup-v${{ inputs.version }}.exe"
+          Copy-Item out\Cube-linux.tar.gz "out\Cube-linux-v${{ inputs.version }}.tar.gz"
+          gh release create "v${{ inputs.version }}" out/CubeSetup.exe out/Cube-linux.tar.gz "out/CubeSetup-v${{ inputs.version }}.exe" "out/Cube-linux-v${{ inputs.version }}.tar.gz" --title "Cube ${{ inputs.version }}" --notes "Windows installer (experimental) and Linux source package."
