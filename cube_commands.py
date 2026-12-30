@@ -123,8 +123,10 @@ def parse(text, now=None):
         body_orig = orig[m.start(1):]; body_norm = norm[m.start(1):]
         due, task = _parse_time(body_norm, body_orig, now)
         task = _strip_connect(task)
+        date = None
+        if not due and re.search(r"بكره|tomorrow", body_norm): date = (datetime.date.fromtimestamp(now) + datetime.timedelta(days=1)).isoformat()
         if task:
-            return dict(kind="task", text=task, due=due, reply="تمام يا {addr}، ضفتها في مهامك" + (" وهفكّرك في ميعادها." if due else "."))
+            return dict(kind="task", text=task, due=due, date=date, reply="تمام يا {addr}، ضفتها في مهامك" + (" وهفكّرك في ميعادها." if due else "."))
         return dict(kind="say", reply="ضيف إيه بالظبط يا {addr}؟ اكتب اسم المهمة.")
     # --- focus timer
     if re.search(r"(?:خلص|خلاص|كفايه|وقف|الغي|الغاء|انهي|انهاء|اقفل|stop|cancel|end).{0,10}(?:التركيز|تركيز|focus|التايمر|تايمر)", norm):

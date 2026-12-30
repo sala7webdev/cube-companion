@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Cube UI: persistent settings, the right-click menu and the settings window (GTK3, Arabic / RTL)."""
-import os, json, math, time, datetime, random
+import os, re, json, math, time, datetime, random, threading, urllib.parse
 import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0"); gi.require_version("Rsvg", "2.0")
 gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
@@ -8,10 +8,11 @@ from gi.repository import Gio, Gtk, Gdk, GLib, Rsvg, Pango, PangoCairo
 import cairo
 import cube_art as art
 import cube_family as family
+import cube_google as google
 
 PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "settings.json")
 DEFAULT_ADHAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adhan", "أذان القاهرة (أول ١١ ثانية).mp3")      # the short adhan that ships with Cube
-DEFAULTS = dict(chat_on=True, chat_min=3, water_on=True, water_min=45, stand_on=True, stand_min=60,
+DEFAULTS = dict(task_dark=True, ramadan_mode="auto", suhoor_min=45, season_on=True, late_on=True, late_hour=23, quran_on=True, hide_share_on=True, hide_full_on=True, call_on=True, battery_on=True, net_on=True, chat_on=True, chat_min=3, water_on=True, water_min=45, stand_on=True, stand_min=60,
                 eyes_on=True, eyes_min=30, nag_min=2, scale=0.42, female=False, name="يا باشا",
                 style_color="white", style_shape="square", style_glasses="none", style_clothes="none", style_hat="none", shortcut="<Control><Alt>c", prayer_on=True, prayer_before=5, city="auto", hijri_adjust=0, weather_on=True, prayer_at_on=True, adhan_file=DEFAULT_ADHAN, update_on=True, style_antenna="ball", style_antstem="spring", style_antcolor="auto", style_cheeks="none", style_extra="none", style_shoes="none", bro_big={}, bro_small={}, cube_name="Cube", bro_big_name="Cube-1", bro_small_name="Cube-2", holidays=[4, 5], holiday_quiet=False, cube_female=False, menu_bg="")
 MENU_BG_DIR = os.path.dirname(PATH)
@@ -138,6 +139,112 @@ button.ampm:checked { background-image: linear-gradient(to right, #ffc933, #ff9f
 button.chip-s { padding: 4px 12px; min-height: 0; }
 spinbutton { border-radius: 10px; min-height: 22px; background: #f7f9fc; border: 2px solid #dbe4f0; font-weight: 800; color: #000000; }
 .empty { color: #98a4b8; font-size: 13px; font-weight: 700; }
+.task-title { font-weight: 900; font-size: 22px; color: #1d2a44; }
+.add-card { background: #ffffff; border-radius: 18px; border: 1px solid #e1e9f4; padding: 12px; box-shadow: 0 3px 10px rgba(29,42,68,.08); }
+button.ok-s { padding: 6px 22px; }
+.seg { background: #dfe7f3; border-radius: 14px; padding: 3px; }
+button.seg-b { border-radius: 11px; padding: 5px 8px; min-height: 0; background: transparent; background-image: none; border: none; color: #51617d; font-weight: 800; box-shadow: none; }
+button.seg-b:checked { background: #ffffff; color: #0a8fa3; box-shadow: 0 1px 4px rgba(29,42,68,.18); }
+.section { font-size: 12px; font-weight: 900; color: #6f7f9b; padding: 4px 4px 0 4px; }
+.section-late { color: #c0392b; }
+.task-row-late { border-color: #ffc9c3; }
+.tbox-s { border: none; padding: 0; }
+.tbox-s .tnum { font-size: 24px; min-width: 54px; }
+.tbox-s .tcolon { font-size: 22px; }
+.tbox-s button.arrow { min-height: 16px; }
+.tbox-s button.ampm { padding: 3px 12px; }
+.cube-win.tk-dark { background-image: none; background-color: #151d3b; }
+.tk-dark label { color: #e9eefc; }
+.tk-dark .card-sub, .tk-dark .empty, .tk-dark .section, .tk-dark expander title label { color: #8fa3d0; }
+.tk-dark .section-late { color: #ff9fb6; }
+.tk-dark .tk-count { color: #ffe08a; font-weight: 900; font-size: 16px; }
+.tk-dark button.theme-b { border-radius: 12px; min-width: 34px; min-height: 30px; padding: 0 4px; background: #222c52; background-image: none; border: 1px solid #2c375e; box-shadow: none; }
+.tk-dark progressbar trough { min-height: 6px; background: #2c375e; }
+.tk-dark progressbar progress { min-height: 6px; background-image: none; background-color: #ffc933; }
+.tk-dark .seg { background: #1c2548; }
+.tk-dark button.seg-b label { color: #8fa3d0; }
+.tk-dark button.seg-b:checked { background: #303c6b; }
+.tk-dark button.seg-b:checked label { color: #e9eefc; }
+.tk-dark .tk-next { background: #322f22; border: 1px solid #8a7426; border-radius: 14px; padding: 10px 14px; color: #ffe08a; font-weight: 800; }
+.tk-dark .task-row { background: #222c52; border-color: #2c375e; }
+.tk-dark .task-row:hover { border-color: #8fa3d0; }
+.tk-dark .task-row-late { border-color: #ff9fb6; }
+.tk-dark .task-done { color: #8fa3d0; }
+.tk-dark .due-chip { background: #2c375e; color: #8fa3d0; }
+.tk-dark .due-late { color: #ff9fb6; }
+.tk-dark checkbutton check { min-width: 20px; min-height: 20px; background: transparent; }
+.tk-dark checkbutton.ring-late check { border-color: #ff7aa0; }
+.tk-dark checkbutton.ring-timed check { border-color: #19c3d8; }
+.tk-dark checkbutton.ring-plain check { border-color: #4fd67f; }
+.tk-dark checkbutton check:checked { background-image: linear-gradient(135deg, #19c3d8, #4fd67f); border-color: transparent; }
+.tk-dark .task-row button.edit, .tk-dark .task-row button.del { padding: 2px 4px; min-width: 0; }
+.tk-dark button.edit label, .tk-dark button.del label { color: #8fa3d0; }
+.tk-dark button.edit:hover, .tk-dark button.del:hover { background: #2c375e; }
+.tk-dark button.chip { background: #222c52; border-color: #2c375e; }
+.tk-dark button.chip:checked { background-image: linear-gradient(to right, #19c3d8, #4fd67f); border-color: transparent; }
+.tk-dark button.chip:checked label { color: #ffffff; }
+.tk-dark .add-card { background: #222c52; border-color: #2c375e; padding: 8px; box-shadow: none; }
+.tk-dark button.ok label { color: #3b2a00; }
+.tk-dark entry { background: #ffffff; color: #000000; border-color: #2c375e; }
+.tk-dark entry:focus { border-color: #19c3d8; }
+.tk-dark .tbox { background: #222c52; }
+.tk-dark .tnum, .tk-dark button.arrow, .tk-dark button.ampm { background: #2c375e; border-color: #2c375e; }
+.tk-dark button.arrow label, .tk-dark button.ampm label { color: #8fa3d0; }
+.tk-dark .tnum-off, .tk-dark .tcolon-off { color: #8fa3d0; }
+.tk-dark button.ampm:checked { background-image: linear-gradient(to right, #ffc933, #ff9f43); }
+.tk-dark button.ampm:checked label { color: #3b2a00; }
+.tk-dark popover, .tk-dark calendar { background: #222c52; color: #e9eefc; }
+.tk-dark calendar:selected { background: #19c3d8; color: #ffffff; border-radius: 6px; }
+.tk-dark button.ghost label { color: #8fa3d0; }
+.tk-dark scrollbar, .tk-dark scrollbar trough { background: transparent; border: none; }
+.tk-dark scrollbar slider { background: #8fa3d0; min-width: 6px; border-radius: 4px; }
+
+.cube-win.tk-light { background-image: none; background-color: #eef3fb; }
+.tk-light label { color: #1d2a44; }
+.tk-light .card-sub, .tk-light .empty, .tk-light .section, .tk-light expander title label { color: #6f7f9b; }
+.tk-light .section-late { color: #c0392b; }
+.tk-light .tk-count { color: #b7791f; font-weight: 900; font-size: 16px; }
+.tk-light button.theme-b { border-radius: 12px; min-width: 34px; min-height: 30px; padding: 0 4px; background: #ffffff; background-image: none; border: 1px solid #dbe4f0; box-shadow: none; }
+.tk-light progressbar trough { min-height: 6px; background: #dbe4f0; }
+.tk-light progressbar progress { min-height: 6px; background-image: none; background-color: #ffc933; }
+.tk-light .seg { background: #dfe7f3; }
+.tk-light button.seg-b label { color: #51617d; }
+.tk-light button.seg-b:checked { background: #ffffff; }
+.tk-light button.seg-b:checked label { color: #1d2a44; }
+.tk-light .tk-next { background: #fff4d6; border: 1px solid #f0c14b; border-radius: 14px; padding: 10px 14px; color: #7a5200; font-weight: 800; }
+.tk-light .task-row { background: #ffffff; border-color: #dbe4f0; }
+.tk-light .task-row:hover { border-color: #6f7f9b; }
+.tk-light .task-row-late { border-color: #c0392b; }
+.tk-light .task-done { color: #6f7f9b; }
+.tk-light .due-chip { background: #eef3fa; color: #6f7f9b; }
+.tk-light .due-late { color: #c0392b; }
+.tk-light checkbutton check { min-width: 20px; min-height: 20px; background: transparent; }
+.tk-light checkbutton.ring-late check { border-color: #ff7aa0; }
+.tk-light checkbutton.ring-timed check { border-color: #19c3d8; }
+.tk-light checkbutton.ring-plain check { border-color: #4fd67f; }
+.tk-light checkbutton check:checked { background-image: linear-gradient(135deg, #19c3d8, #4fd67f); border-color: transparent; }
+.tk-light .task-row button.edit, .tk-light .task-row button.del { padding: 2px 4px; min-width: 0; }
+.tk-light button.edit label, .tk-light button.del label { color: #6f7f9b; }
+.tk-light button.edit:hover, .tk-light button.del:hover { background: #dbe4f0; }
+.tk-light button.chip { background: #ffffff; border-color: #dbe4f0; }
+.tk-light button.chip:checked { background-image: linear-gradient(to right, #19c3d8, #4fd67f); border-color: transparent; }
+.tk-light button.chip:checked label { color: #ffffff; }
+.tk-light .add-card { background: #ffffff; border-color: #dbe4f0; padding: 8px; box-shadow: none; }
+.tk-light button.ok label { color: #3b2a00; }
+.tk-light entry { background: #ffffff; color: #000000; border-color: #dbe4f0; }
+.tk-light entry:focus { border-color: #19c3d8; }
+.tk-light .tbox { background: #ffffff; }
+.tk-light .tnum, .tk-light button.arrow, .tk-light button.ampm { background: #eef3fa; border-color: #dbe4f0; }
+.tk-light button.arrow label, .tk-light button.ampm label { color: #6f7f9b; }
+.tk-light .tnum-off, .tk-light .tcolon-off { color: #6f7f9b; }
+.tk-light button.ampm:checked { background-image: linear-gradient(to right, #ffc933, #ff9f43); }
+.tk-light button.ampm:checked label { color: #3b2a00; }
+.tk-light popover, .tk-light calendar { background: #ffffff; color: #1d2a44; }
+.tk-light calendar:selected { background: #19c3d8; color: #ffffff; border-radius: 6px; }
+.tk-light button.ghost label { color: #6f7f9b; }
+.tk-light scrollbar, .tk-light scrollbar trough { background: transparent; border: none; }
+.tk-light scrollbar slider { background: #6f7f9b; min-width: 6px; border-radius: 4px; }
+
 .home-title { font-size: 26px; font-weight: 900; color: #ffffff; }
 .home-sub { font-size: 13px; font-weight: 600; color: #a9bbe0; }
 .home-clock { font-size: 46px; font-weight: 900; color: #ffe08a; padding: 8px 24px; background: rgba(10,16,38,.38); border-radius: 24px; border: 1px solid rgba(255,255,255,.16); }
@@ -371,6 +478,26 @@ class SettingsWindow(Gtk.Window):
         c = card("الطقس", "خلفية متحرّكة في القايمة، وسحابة مطر فوق راسي لو بتمطّر.", "☀", "cyan"); body.pack_start(c, False, False, 0)
         self.switch_row(c, "اعرض الطقس", "weather_on")
         n_ = Gtk.Label(label="بيتبعت لخدمة Open-Meteo المجانية إحداثيات مدينتك بس (من غير اسمك أو أي بيانات)."); n_.set_xalign(0); n_.set_line_wrap(True); n_.get_style_context().add_class("card-sub"); c.pack_start(n_, False, False, 0)
+        c = card("رمضان والمناسبات", "في رمضان مفيش تذكير مية وإنت صايم، وبعدّ معاك للإفطار وأصحّيك للسحور.", "☪", "green"); body.pack_start(c, False, False, 0)
+        row = Gtk.Box(spacing=8); row.get_style_context().add_class("setrow"); l = Gtk.Label(label="وضع رمضان"); l.set_xalign(0); l.get_style_context().add_class("row-label"); row.pack_start(l, True, True, 0)
+        first = None
+        for value, label in (("auto", "لوحده"), ("on", "شغّال"), ("off", "مقفول")):
+            rb = Gtk.RadioButton.new_with_label_from_widget(first, label); first = first or rb
+            rb.set_mode(False); rb.get_style_context().add_class("chip"); rb.get_style_context().add_class("chip-s"); rb.set_active(self.cfg["ramadan_mode"] == value)
+            rb.connect("toggled", lambda w, v=value: w.get_active() and self.set("ramadan_mode", v)); row.pack_start(rb, False, False, 0)
+        c.pack_start(row, False, False, 0)
+        self.slider_row(c, "منبّه السحور قبل الفجر بـ", "suhoor_min", 0, 90, 5, lambda v: "مقفول" if not v else ar(v) + " دقيقة")
+        self.switch_row(c, "ألبس للمناسبات (رمضان والعيد)", "season_on")
+        self.switch_row(c, "أنعس لما تسهر", "late_on")
+        self.slider_row(c, "السهر يبدأ الساعة", "late_hour", 20, 23, 1, lambda v: ar(v - 12) + " بالليل", dep="late_on")
+        c = card("القرآن ومشاركة الشاشة", "ألبس السماعة وأقعد في الركن وإنت بتسمع قرآن، وأختفي وإنت بتعرض شاشتك.", "♫", "cyan"); body.pack_start(c, False, False, 0)
+        self.switch_row(c, "السماعة لما تسمع قرآن", "quran_on")
+        self.switch_row(c, "أختفي وإنت بتشارك الشاشة", "hide_share_on")
+        self.switch_row(c, "أختفي لما حاجة تملا الشاشة", "hide_full_on")
+        c = card("بحس بالكمبيوتر", "بعرف إن المايك أو الكاميرا شغالين من غير ما أسمع ولا أشوف حاجة.", "◉", "blue"); body.pack_start(c, False, False, 0)
+        self.switch_row(c, "أسكت لما المايك أو الكاميرا يشتغلوا", "call_on")
+        self.switch_row(c, "أنبّهك لما البطارية تقرب تخلص", "battery_on")
+        self.switch_row(c, "أقولك لو النت فصل", "net_on")
         body = stack.get_child_by_name("me").get_child().get_child()
         c = card("خلفية القايمة", "حط صورتك المفضّلة ورا القايمة.", "▣", "blue"); body.pack_start(c, False, False, 0)
         bg_msg = Gtk.Label(); bg_msg.set_xalign(0); bg_msg.set_line_wrap(True); bg_msg.get_style_context().add_class("card-sub")
@@ -498,9 +625,63 @@ class SettingsWindow(Gtk.Window):
 
 
 # ------------------------------------------------------------------ tasks
+def fmt_day(day):
+    today = datetime.date.today(); one = datetime.timedelta(days=1)
+    if day == today: return "النهاردة"
+    if day == today + one: return "بكرة"
+    if day == today - one: return "امبارح"
+    return ar(day.day) + "/" + ar(day.month) + ("" if day.year == today.year else "/" + ar(day.year))
+def task_day(t):
+    """The day a task belongs to: its due time, else its date. None for an old finished task that never had one."""
+    if t.get("due"): return datetime.date.fromtimestamp(t["due"])
+    d = t.get("date") or t.get("day")
+    return datetime.date.fromisoformat(d) if d else None
+def for_today(t, today=None):
+    """Today's list: today's tasks, unfinished ones left from earlier days, and whatever was finished today."""
+    today = today or datetime.date.today(); day = task_day(t)
+    if t["done"]: return day == today or t.get("done_on") == today.isoformat()
+    return day is None or day <= today
+# -- meetings also go to Google Calendar: a filled-in event page, nothing to sign up for or store
+MEETING = re.compile(r"اجتماع|ميتينج|ميتنج|مقابل[ةه]|انترفيو|إنترفيو|meeting|interview", re.I)
+def calendar_url(item, holidays=None):
+    """holidays is given for a daily routine task: the event then repeats on the working days."""
+    q = dict(action="TEMPLATE", text=item["text"])
+    if item.get("due"):
+        start = datetime.datetime.fromtimestamp(item["due"]); end = start + datetime.timedelta(hours=1)
+        q["dates"] = start.strftime("%Y%m%dT%H%M%S") + "/" + end.strftime("%Y%m%dT%H%M%S")      # the calendar's own time zone
+    else:
+        day = task_day(item) or datetime.date.today()
+        q["dates"] = day.strftime("%Y%m%d") + "/" + (day + datetime.timedelta(days=1)).strftime("%Y%m%d")
+    if holidays is not None:
+        days = [n for i, n in enumerate(("MO", "TU", "WE", "TH", "FR", "SA", "SU")) if i not in holidays]
+        if days: q["recur"] = "RRULE:FREQ=WEEKLY;BYDAY=" + ",".join(days)
+    return "https://calendar.google.com/calendar/render?" + urllib.parse.urlencode(q)
+CALENDAR_SAY = None          # set by the app, so Cube can say how the automatic saving ended
+OPEN_PAGE = "فتحتلك تقويم جوجل.. دوس «حفظ» عشان الاجتماع يتسجّل."
+def _open(url):
+    try: Gio.AppInfo.launch_default_for_uri(url, None); return True
+    except Exception as e: print("could not open the browser:", e); return False
+def _say(line):
+    if CALENDAR_SAY: CALENDAR_SAY(line)
+    return False
+def add_to_calendar(item, holidays=None):
+    """For a meeting task: what Cube should say, or "" for any other task.
+    Saved by itself once Google sign-in is set up; otherwise the filled-in event page opens."""
+    if not MEETING.search(item["text"]): return ""
+    link = calendar_url(item, holidays)
+    if not google.configured(): return OPEN_PAGE if _open(link) else ""
+    first = not os.path.exists(google.TOKEN_PATH); item = dict(item)
+    def work():
+        try:
+            google.save(item, holidays, lambda u: GLib.idle_add(lambda: (_open(u), False)[1]))
+            GLib.idle_add(_say, "اتسجّل في تقويم جوجل.. هتلاقيه في تقويم «كيوب».")
+        except Exception as e:
+            print("google calendar:", e)
+            GLib.idle_add(lambda: (_open(link), _say("معرفتش أسجّله لوحدي.. " + OPEN_PAGE), False)[2])
+    threading.Thread(target=work, daemon=True).start()
+    return "سجّل دخولك في جوجل من المتصفح.. مرة واحدة بس." if first else "بسجّله في تقويم جوجل.."
 def fmt_due(ts):
-    d = datetime.datetime.fromtimestamp(ts); today = datetime.date.today()
-    day = "النهاردة" if d.date() == today else "بكرة" if d.date() == today + datetime.timedelta(days=1) else ("امبارح" if d.date() == today - datetime.timedelta(days=1) else ar(d.day) + "/" + ar(d.month))
+    d = datetime.datetime.fromtimestamp(ts); day = fmt_day(d.date())
     h = d.hour % 12 or 12
     return "%s %s:%s %s" % (day, ar(h), ar("%02d" % d.minute), "ص" if d.hour < 12 else "م")
 TASKS_PATH = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "tasks.json")
@@ -511,12 +692,18 @@ class Tasks:
         except Exception: self.routine = dict(last="", items=[])
         try: self.items = json.load(open(TASKS_PATH, encoding="utf-8"))
         except Exception: self.items = []
+        for t in self.items:            # tasks saved by older versions have no date
+            if t["done"]: t.setdefault("done_on", None)
+            elif not (t.get("due") or t.get("date") or t.get("day")): t["date"] = datetime.date.today().isoformat()
     def save(self):
+        for t in self.items:
+            if not t["done"]: t.pop("done_on", None)
+            elif "done_on" not in t: t["done_on"] = datetime.date.today().isoformat()
         try:
             os.makedirs(os.path.dirname(TASKS_PATH), exist_ok=True)
             json.dump(self.items, open(TASKS_PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         except Exception as e: print("could not save tasks:", e)
-    def open_count(self): return sum(1 for t in self.items if not t["done"])
+    def open_count(self): return sum(1 for t in self.items if not t["done"] and for_today(t))
     # -- the daily routine: saved once, added to the tasks every working day
     def save_routine(self):
         try:
@@ -595,35 +782,49 @@ class TimePicker(Gtk.Box):
         for w in (self.hl, self.ml): (w.get_style_context().remove_class if on else w.get_style_context().add_class)("tnum-off")
         (self.colon.get_style_context().remove_class if on else self.colon.get_style_context().add_class)("tcolon-off")
 
+class DayPicker(Gtk.Box):
+    """The task's date: today, tomorrow, or any day from a small calendar."""
+    def __init__(self, day, inline=False):
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL if inline else Gtk.Orientation.VERTICAL, spacing=6 if inline else 8); self.set_valign(Gtk.Align.CENTER)
+        self.date = day; self._lock = True
+        self.today_b = Gtk.ToggleButton(label="النهاردة"); self.tom_b = Gtk.ToggleButton(label="بكرة")
+        self.other_b = Gtk.MenuButton()
+        for b in (self.today_b, self.tom_b, self.other_b): b.get_style_context().add_class("chip"); b.get_style_context().add_class("chip-s"); self.pack_start(b, False, False, 0)
+        self.today_b.connect("clicked", lambda *_: self.pick(0)); self.tom_b.connect("clicked", lambda *_: self.pick(1))
+        self.pop = Gtk.Popover(); self.cal = Gtk.Calendar(); self.cal.set_margin_top(8); self.cal.set_margin_bottom(8); self.cal.set_margin_start(8); self.cal.set_margin_end(8)
+        self.pop.add(self.cal); self.cal.show(); self.other_b.set_popover(self.pop)
+        self.cal.connect("day-selected", self.picked); self.cal.connect("day-selected-double-click", lambda *_: self.pop.popdown())
+        self._lock = False; self.set_date(day)
+    def pick(self, days):
+        if not self._lock: self.set_date(datetime.date.today() + datetime.timedelta(days=days))
+    def picked(self, cal):
+        if not self._lock: y, m, d = cal.get_date(); self.set_date(datetime.date(y, m + 1, d))
+    def set_date(self, day):
+        self.date = day; self._lock = True; today = datetime.date.today(); tom = today + datetime.timedelta(days=1)
+        self.today_b.set_active(day == today); self.tom_b.set_active(day == tom)
+        self.cal.select_day(1); self.cal.select_month(day.month - 1, day.year); self.cal.select_day(day.day)
+        self.other_b.set_label(("📅" if self.get_orientation() == Gtk.Orientation.HORIZONTAL else "📅 تاريخ تاني") if day in (today, tom) else "📅 " + fmt_day(day))
+        self._lock = False
+
 class TaskEditWindow(Gtk.Window):
     """Change a task's text, due time and day after it was added."""
     def __init__(self, item, on_save, parent=None):
         install_css(); super().__init__(title="تعديل المهمة"); self.item, self.on_save = item, on_save
         self.get_style_context().add_class("cube-win"); self.set_keep_above(True); self.set_resizable(False)
+        for c in ("tk", "tk-dark", "tk-light"):                  # same colours as the tasks window
+            if parent and parent.get_style_context().has_class(c): self.get_style_context().add_class(c)
         if parent: self.set_transient_for(parent); self.set_position(Gtk.WindowPosition.CENTER_ON_PARENT)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14); box.set_border_width(20); self.add(box)
         t = Gtk.Label(label="تعديل المهمة"); t.set_xalign(0); t.get_style_context().add_class("card-title"); box.pack_start(t, False, False, 0)
         self.entry = Gtk.Entry(); self.entry.set_text(item["text"]); self.entry.set_size_request(380, -1); box.pack_start(self.entry, False, False, 0)
         due = datetime.datetime.fromtimestamp(item["due"]) if item.get("due") else datetime.datetime.now() + datetime.timedelta(hours=1)
-        self.date = due.date(); today = datetime.date.today()
         self.sw = Gtk.Switch(); self.sw.set_active(bool(item.get("due"))); self.sw.set_valign(Gtk.Align.CENTER)
         l = Gtk.Label(label="ليها ميعاد"); l.get_style_context().add_class("row-label")
         top = Gtk.Box(spacing=8); top.pack_start(self.sw, False, False, 0); top.pack_start(l, False, False, 0); box.pack_start(top, False, False, 0)
         self.tp = TimePicker(due)
-        chips = []; first = None
-        def chip(txt):
-            nonlocal first
-            r = Gtk.RadioButton.new_with_label(None, txt) if first is None else Gtk.RadioButton.new_with_label_from_widget(first, txt)
-            first = first or r; r.set_mode(False); r.get_style_context().add_class("chip"); r.get_style_context().add_class("chip-s"); chips.append(r); return r
-        self.c_today = chip("النهاردة"); self.c_tom = chip("بكرة"); self.c_other = None
-        if self.date not in (today, today + datetime.timedelta(days=1)):
-            self.c_other = chip(ar(self.date.day) + "/" + ar(self.date.month)); self.c_other.set_active(True)
-        else: (self.c_today if self.date == today else self.c_tom).set_active(True)
-        day = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); day.set_valign(Gtk.Align.CENTER)
-        for c_ in chips: day.pack_start(c_, False, False, 0)
-        row = Gtk.Box(spacing=12); row.pack_start(self.tp, False, False, 0); row.pack_start(day, False, False, 0); box.pack_start(row, False, False, 0)
-        def en(*_):
-            on = self.sw.get_active(); self.tp.set_enabled(on); [c_.set_sensitive(on) for c_ in chips]
+        self.day = DayPicker(task_day(item) or datetime.date.today())
+        row = Gtk.Box(spacing=12); row.pack_start(self.tp, False, False, 0); row.pack_start(self.day, False, False, 0); box.pack_start(row, False, False, 0)
+        def en(*_): self.tp.set_enabled(self.sw.get_active())
         self.sw.connect("notify::active", en); en()
         bar = Gtk.Box(spacing=10); ok = Gtk.Button(label="احفظ التعديل"); ok.get_style_context().add_class("ok"); ok.connect("clicked", self.save)
         cn = Gtk.Button(label="إلغاء"); cn.get_style_context().add_class("ghost"); cn.connect("clicked", lambda *_: self.destroy())
@@ -632,9 +833,10 @@ class TaskEditWindow(Gtk.Window):
     def save(self, *_):
         text = self.entry.get_text().strip()
         if not text: return
-        old = self.item.get("due"); new = None
+        old = self.item.get("due"); new = None; day = self.day.date
+        self.item["date"] = day.isoformat()
+        if not self.item.get("routine"): self.item.pop("day", None)
         if self.sw.get_active():
-            day = datetime.date.today() if self.c_today.get_active() else datetime.date.today() + datetime.timedelta(days=1) if self.c_tom.get_active() else self.date
             h = self.tp.hour12 % 12 + (12 if self.tp.is_pm else 0)
             dt = datetime.datetime.combine(day, datetime.time(h, self.tp.minute))
             new = dt.timestamp()
@@ -644,67 +846,87 @@ class TaskEditWindow(Gtk.Window):
         self.destroy(); self.on_save(self.item, old != new)
 
 class TaskWindow(Gtk.Window):
-    open_only = False      # remembered while Cube is running
-    def __init__(self, tasks, on_event, holidays=(4, 5)):
+    view = "today"         # every time the window opens it shows today
+    def __init__(self, tasks, on_event, holidays=(4, 5), cfg=None):
         install_css()
         super().__init__(title="مهامي"); self.tasks, self.on_event = tasks, on_event; self.holidays = holidays
-        self.set_default_size(520, 680); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
+        self.cfg = cfg if cfg is not None else dict(task_dark=True)
+        self.set_default_size(540, 700); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
         self.get_style_context().add_class("cube-win")
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); self.add(outer)
-        hd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); hd.set_border_width(16)
-        hd.get_style_context().add_class("task-head")
-        self.heading = Gtk.Label(); self.heading.set_xalign(0); self.heading.get_style_context().add_class("card-title")
-        self.bar = Gtk.ProgressBar(); hd.pack_start(self.heading, False, False, 0); hd.pack_start(self.bar, False, False, 0)
-        fr = Gtk.Box(spacing=8); hd.pack_start(fr, False, False, 0)
-        every = Gtk.RadioButton.new_with_label(None, "الكل"); left = Gtk.RadioButton.new_with_label_from_widget(every, "اللي لسه ماخلصش")
-        for r in (every, left): r.set_mode(False); r.get_style_context().add_class("chip"); r.get_style_context().add_class("chip-s"); fr.pack_start(r, False, False, 0)
-        left.set_active(TaskWindow.open_only); self.filter_btns = (every, left)
-        def pick(w):
-            TaskWindow.open_only = w.get_active(); self.render()
-        outer.pack_start(hd, False, False, 0)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12); outer.set_border_width(16); self.add(outer)
+        def styled(w, *names):
+            for n in names: w.get_style_context().add_class(n)
+            return w
+        # -- title, count, light/dark and progress
+        top = Gtk.Box(spacing=10)
+        titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.heading = styled(Gtk.Label(), "task-title"); self.heading.set_xalign(0)
+        self.when = styled(Gtk.Label(), "card-sub"); self.when.set_xalign(0)
+        titles.pack_start(self.heading, False, False, 0); titles.pack_start(self.when, False, False, 0)
+        self.theme_b = styled(Gtk.Button(), "theme-b"); self.theme_b.set_valign(Gtk.Align.CENTER); self.theme_b.connect("clicked", self.switch_theme)
+        self.count = styled(Gtk.Label(), "tk-count"); self.count.set_valign(Gtk.Align.CENTER)
+        top.pack_start(titles, False, False, 0); top.pack_end(self.theme_b, False, False, 0); top.pack_end(self.count, False, False, 0)
+        self.bar = Gtk.ProgressBar(); outer.pack_start(top, False, False, 0); outer.pack_start(self.bar, False, False, 0)
+        # -- which tasks to show
+        fr = styled(Gtk.Box(), "seg"); fr.set_homogeneous(True)
+        today_r = Gtk.RadioButton.new_with_label(None, "النهاردة"); every = Gtk.RadioButton.new_with_label_from_widget(today_r, "الكل"); left = Gtk.RadioButton.new_with_label_from_widget(today_r, "اللي لسه ماخلصش")
+        for r in (today_r, every, left): r.set_mode(False); styled(r, "seg-b"); fr.pack_start(r, True, True, 0)
+        self.filter_btns = dict(today=today_r, all=every, open=left)
+        def pick(w, name):
+            if w.get_active(): self.view = name; self.render()
+        outer.pack_start(fr, False, False, 0)
+        # -- what comes next
+        self.next_card = styled(Gtk.Label(), "tk-next"); self.next_card.set_xalign(0); self.next_card.set_line_wrap(True); self.next_card.set_no_show_all(True)
+        outer.pack_start(self.next_card, False, False, 0)
         sc = Gtk.ScrolledWindow(); sc.set_overlay_scrolling(False); sc.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC); outer.pack_start(sc, True, True, 0)
-        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); self.box.set_border_width(14); sc.add(self.box)
-        add = Gtk.Box(spacing=8); add.set_border_width(14)
-        self.entry = Gtk.Entry(); self.entry.set_placeholder_text("اكتب مهمة جديدة واضغط Enter.."); self.entry.connect("activate", self.add_task)
-        b = Gtk.Button(label="ضيف"); b.get_style_context().add_class("ok"); b.connect("clicked", self.add_task)
+        self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); sc.add(self.box)
+        # -- add a task, at the bottom: when, then what
+        opts = Gtk.Box(spacing=6)
+        self.day = DayPicker(datetime.date.today(), inline=True); opts.pack_start(self.day, False, False, 0)
+        self.due_sw = styled(Gtk.ToggleButton(label="⏰ وقت"), "chip", "chip-s"); self.due_sw.set_tooltip_text("ليها ميعاد وأنبّهك")
+        self.daily_sw = styled(Gtk.ToggleButton(label="↻ كل يوم"), "chip", "chip-s"); self.daily_sw.set_tooltip_text("تتضاف لوحدها كل يوم شغل")
+        opts.pack_end(self.daily_sw, False, False, 0); opts.pack_end(self.due_sw, False, False, 0); outer.pack_start(opts, False, False, 0)
+        self.tp = TimePicker(datetime.datetime.now() + datetime.timedelta(hours=1)); styled(self.tp, "tbox-s"); self.tp.set_halign(Gtk.Align.CENTER)
+        self.time_box = Gtk.Revealer(); self.time_box.add(self.tp); outer.pack_start(self.time_box, False, False, 0)
+        self.due_sw.connect("toggled", lambda *_: self.time_box.set_reveal_child(self.due_sw.get_active()))
+        add = styled(Gtk.Box(spacing=8), "add-card")
+        self.entry = Gtk.Entry(); self.entry.set_placeholder_text("مهمة جديدة.. اكتبها واضغط Enter"); self.entry.connect("activate", self.add_task)
+        b = styled(Gtk.Button(label="ضيف"), "ok", "ok-s"); b.connect("clicked", self.add_task)
         add.pack_start(self.entry, True, True, 0); add.pack_start(b, False, False, 0); outer.pack_start(add, False, False, 0)
-        dr = Gtk.Box(spacing=8); dr.set_border_width(14); dr.set_margin_top(0)
-        self.due_sw = Gtk.Switch(); self.due_sw.set_valign(Gtk.Align.CENTER)
-        l = Gtk.Label(label="ليها ميعاد"); l.get_style_context().add_class("row-label")
-        soon = datetime.datetime.now() + datetime.timedelta(hours=1)
-        self.tp = TimePicker(soon)
-        d1 = Gtk.RadioButton.new_with_label(None, "النهاردة"); self.tomorrow = Gtk.RadioButton.new_with_label_from_widget(d1, "بكرة")
-        for r in (d1, self.tomorrow): r.set_mode(False); r.get_style_context().add_class("chip"); r.get_style_context().add_class("chip-s"); r.set_valign(Gtk.Align.CENTER)
-        d1.set_active(True)   # default: today
-        def en(w, _p=None):
-            on = self.due_sw.get_active(); self.tp.set_enabled(on); d1.set_sensitive(on); self.tomorrow.set_sensitive(on)
-        self.due_sw.connect("notify::active", en); en(None)
-        top = Gtk.Box(spacing=8); [top.pack_start(x, False, False, 0) for x in (self.due_sw, l)]
-        self.daily_sw = Gtk.Switch(); self.daily_sw.set_valign(Gtk.Align.CENTER)
-        dl_ = Gtk.Label(label="كل يوم (روتين)"); dl_.get_style_context().add_class("row-label")
-        top.pack_end(dl_, False, False, 0); top.pack_end(self.daily_sw, False, False, 0)
-        day = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); day.set_valign(Gtk.Align.CENTER); day.pack_start(d1, False, False, 0); day.pack_start(self.tomorrow, False, False, 0)
-        tl = Gtk.Box(spacing=12); tl.pack_start(self.tp, False, False, 0); tl.pack_start(day, False, False, 0)
-        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); v.pack_start(top, False, False, 0); v.pack_start(tl, False, False, 0)
-        dr.pack_start(v, True, True, 0)
-        outer.pack_start(dr, False, False, 0); outer.reorder_child(dr, 2)
-        left.connect("toggled", pick)
+        styled(self, "tk"); self.paint()
+        self.routine_open = False
+        for name, r in self.filter_btns.items(): r.connect("toggled", pick, name)
         self.render(); self.show_all(); self.entry.grab_focus()
+    def paint(self):
+        dark = bool(self.cfg["task_dark"]); c = self.get_style_context()
+        c.remove_class("tk-light" if dark else "tk-dark"); c.add_class("tk-dark" if dark else "tk-light")
+        self.theme_b.set_label("☀" if dark else "🌙"); self.theme_b.set_tooltip_text("الشكل الفاتح" if dark else "الشكل الغامق")
+    def switch_theme(self, *_):
+        self.cfg["task_dark"] = not self.cfg["task_dark"]; self.paint()
+        if hasattr(self.cfg, "save"): self.cfg.save()          # remembered for next time
     def add_task(self, *_):
         t = self.entry.get_text().strip()
         if not t: return
         item = dict(text=t, done=False)
         if self.daily_sw.get_active():
             at = "%02d:%02d" % (self.tp.hour12 % 12 + (12 if self.tp.is_pm else 0), self.tp.minute) if self.due_sw.get_active() else None
-            self.tasks.add_routine(t, at, self.holidays); self.entry.set_text(""); self.daily_sw.set_active(False); self.render(); self.on_event("added", t)
+            r = self.tasks.add_routine(t, at, self.holidays); self.entry.set_text(""); self.daily_sw.set_active(False); self.render(); self.on_event("added", t)
+            self.to_calendar(self.tasks.routine_copy(r, datetime.datetime.now()), self.holidays)
             return
+        day = self.day.date
         if self.due_sw.get_active():
             h = self.tp.hour12 % 12 + (12 if self.tp.is_pm else 0)
-            day = datetime.date.today() + datetime.timedelta(days=1 if self.tomorrow.get_active() else 0)
             due = datetime.datetime.combine(day, datetime.time(h, self.tp.minute))
-            if due < datetime.datetime.now() and not self.tomorrow.get_active(): due += datetime.timedelta(days=1)   # time already passed today: means tomorrow
-            item["due"] = due.timestamp()
-        self.tasks.items.append(item); self.entry.set_text(""); self.tasks.save(); self.render(); self.on_event("added", t)
+            if due < datetime.datetime.now() and day == datetime.date.today(): due += datetime.timedelta(days=1)   # time already passed today: means tomorrow
+            item["due"] = due.timestamp(); day = due.date()
+        item["date"] = day.isoformat()
+        self.tasks.items.append(item); self.entry.set_text(""); self.day.set_date(datetime.date.today()); self.tasks.save()
+        if self.view == "today" and not for_today(item): self.filter_btns["all"].set_active(True)      # so the new task is not out of sight
+        self.render(); self.on_event("added", t); self.to_calendar(item)
+    def to_calendar(self, item, holidays=None):
+        line = add_to_calendar(item, holidays)
+        if line:
+            self.set_keep_above(False); self.on_event("meeting", line)          # let the browser come in front
     def toggle(self, item, w):
         item["done"] = w.get_active(); self.tasks.save(); self.render()
         if item["done"]: self.on_event("all_done" if self.tasks.open_count() == 0 else "done", item["text"])
@@ -718,47 +940,84 @@ class TaskWindow(Gtk.Window):
         if not item["done"]: self.on_event("deleted", item["text"])
     def render(self):
         for ch in self.box.get_children(): self.box.remove(ch)
-        items = sorted(self.tasks.items, key=lambda t: (t["done"], t.get("due", 1e18)))
+        today = datetime.date.today(); now = time.time()
+        items = sorted(self.tasks.items, key=lambda t: (task_day(t) or datetime.date.min, t.get("due", 1e18)))
+        total = len(items)
+        if self.view == "today": items = [t for t in items if for_today(t)]
         n, d = len(items), sum(1 for t in items if t["done"])
-        self.heading.set_text("مهامي" + ("" if not n else ": " + ar(d) + " من " + ar(n) + " خلصوا"))
+        self.heading.set_text("مهام النهاردة" if self.view == "today" else "كل المهام" if self.view == "all" else "اللي لسه عليك")
+        self.count.set_text(ar(d) + " / " + ar(n)); self.count.set_no_show_all(not n); self.count.set_visible(bool(n))
+        coming = sorted((t for t in self.tasks.items if not t["done"] and t.get("due") and t["due"] >= now and for_today(t)), key=lambda t: t["due"])
+        self.next_card.set_text("التالي: " + coming[0]["text"] + "\n" + fmt_due(coming[0]["due"]) if coming else ""); self.next_card.set_visible(bool(coming))
+        self.when.set_text(["الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الحد"][today.weekday()] + " " + ar(today.day) + "/" + ar(today.month))
         self.bar.set_fraction(d / n if n else 0)
-        if not n:
-            l = Gtk.Label(label="مفيش مهام.. يا بخت اللي ماعندوش شغل!"); l.get_style_context().add_class("empty"); l.set_margin_top(60); self.box.pack_start(l, False, False, 0)
-        if self.open_only:
-            items = [t for t in items if not t["done"]]
-            if n and not items:
-                l = Gtk.Label(label="خلّصت كل اللي وراك.. عاش!"); l.get_style_context().add_class("empty"); l.set_margin_top(60); self.box.pack_start(l, False, False, 0)
-        for it in items:
-            row = Gtk.Box(spacing=10); row.get_style_context().add_class("task-row")
-            cb = Gtk.CheckButton(); cb.set_active(it["done"]); cb.connect("toggled", lambda w, i=it: self.toggle(i, w))
-            l = Gtk.Label(label=it["text"]); l.set_xalign(0); l.set_line_wrap(True); l.get_style_context().add_class("task-text")
-            if it["done"]: l.get_style_context().add_class("task-done"); l.set_markup("<s>%s</s>" % GLib.markup_escape_text(it["text"]))
-            if it.get("due"):
-                dl = Gtk.Label(label=fmt_due(it["due"])); dl.get_style_context().add_class("due-chip")
-                if not it["done"] and it["due"] < time.time(): dl.get_style_context().add_class("due-late")
-                dl.set_valign(Gtk.Align.CENTER)
-            else: dl = None
-            ed = Gtk.Button(label="✎"); ed.get_style_context().add_class("edit"); ed.connect("clicked", lambda w, i=it: self.edit_task(i))
-            rp = Gtk.Button(label="↻"); rp.get_style_context().add_class("edit")
-            if it.get("routine"): rp.set_sensitive(False); rp.set_tooltip_text("في الروتين اليومي")
-            else: rp.set_tooltip_text("ضيفها للروتين اليومي"); rp.connect("clicked", lambda w, i=it: self.make_routine(i))
-            x = Gtk.Button(label="✖"); x.get_style_context().add_class("del"); x.connect("clicked", lambda w, i=it: self.delete_task(i))
-            row.pack_start(cb, False, False, 0); row.pack_start(l, True, True, 0)
-            if dl: row.pack_start(dl, False, False, 0)
-            row.pack_start(rp, False, False, 0); row.pack_start(ed, False, False, 0); row.pack_start(x, False, False, 0)
-            self.box.pack_start(row, False, False, 0)
+        def empty(text):
+            l = Gtk.Label(label=text); l.set_line_wrap(True); l.get_style_context().add_class("empty"); l.set_margin_top(40); l.set_margin_bottom(20); self.box.pack_start(l, False, False, 0)
+        if not n: empty("مفيش مهام للنهاردة.. الباقي تحت «الكل»." if total else "مفيش مهام.. يا بخت اللي ماعندوش شغل!")
+        def late(t): return not t["done"] and ((t.get("due") and t["due"] < now) or (task_day(t) or today) < today)
+        groups = [("متأخرة", [t for t in items if late(t)]),
+                  ("النهاردة", [t for t in items if not t["done"] and not late(t) and (task_day(t) or today) == today]),
+                  ("جاية", [t for t in items if not t["done"] and not late(t) and (task_day(t) or today) > today]),
+                  ("خلصت", [t for t in items if t["done"]] if self.view != "open" else [])]
+        if self.view == "open" and n and n == d: empty("خلّصت كل اللي وراك.. عاش!")
+        for name, group in groups:
+            if not group: continue
+            h = Gtk.Label(label=name + "  " + ar(len(group))); h.set_xalign(0); h.get_style_context().add_class("section")
+            if name == "متأخرة": h.get_style_context().add_class("section-late")
+            self.box.pack_start(h, False, False, 0)
+            for it in group: self.box.pack_start(self.task_row(it, late(it)), False, False, 0)
         if self.tasks.routine["items"]:
-            h = Gtk.Label(label="↻ الروتين اليومي (بيتضاف لوحده كل يوم شغل)"); h.set_xalign(0); h.get_style_context().add_class("card-title"); h.set_margin_top(14); self.box.pack_start(h, False, False, 0)
-        for r in self.tasks.routine["items"]:
-            row = Gtk.Box(spacing=10); row.get_style_context().add_class("task-row")
-            l = Gtk.Label(label=r["text"]); l.set_xalign(0); l.set_line_wrap(True); l.get_style_context().add_class("task-text"); row.pack_start(l, True, True, 0)
-            if r["at"]:
-                h_, m_ = map(int, r["at"].split(":")); tl_ = Gtk.Label(label=ar("%d:%02d " % (h_ % 12 or 12, m_)) + ("م" if h_ >= 12 else "ص")); tl_.get_style_context().add_class("due-chip"); tl_.set_valign(Gtk.Align.CENTER); row.pack_start(tl_, False, False, 0)
-            hb = Gtk.ToggleButton(label="حتى في الإجازة"); hb.get_style_context().add_class("chip"); hb.get_style_context().add_class("chip-s"); hb.set_active(r.get("in_holidays", False))
-            hb.connect("toggled", lambda w, r_=r: (r_.__setitem__("in_holidays", w.get_active()), self.tasks.save_routine())); row.pack_start(hb, False, False, 0)
-            x = Gtk.Button(label="✖"); x.get_style_context().add_class("del"); x.set_tooltip_text("شيلها من الروتين"); x.connect("clicked", lambda w, r_=r: (self.tasks.remove_routine(r_["id"]), self.render())); row.pack_start(x, False, False, 0)
-            self.box.pack_start(row, False, False, 0)
+            ex = Gtk.Expander(label="↻ الروتين اليومي  " + ar(len(self.tasks.routine["items"]))); ex.get_style_context().add_class("section")
+            ex.set_expanded(self.routine_open); ex.set_margin_top(10); ex.connect("notify::expanded", lambda w, _p: setattr(self, "routine_open", w.get_expanded()))
+            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); v.set_margin_top(8); ex.add(v)
+            for r in self.tasks.routine["items"]: v.pack_start(self.routine_row(r), False, False, 0)
+            self.box.pack_start(ex, False, False, 0)
         self.box.show_all()
+    def small(self, label, style, tip, action=None):
+        b = Gtk.Button(label=label); b.get_style_context().add_class(style); b.set_tooltip_text(tip); b.set_valign(Gtk.Align.CENTER)
+        if action: b.connect("clicked", lambda _w: action())
+        return b
+    def text_column(self, text, done=False, chip=None, late=False):
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); v.set_valign(Gtk.Align.CENTER)
+        l = Gtk.Label(label=text); l.set_xalign(0); l.set_line_wrap(True); l.get_style_context().add_class("task-text")
+        if done: l.get_style_context().add_class("task-done"); l.set_markup("<s>%s</s>" % GLib.markup_escape_text(text))
+        v.pack_start(l, False, False, 0)
+        if chip:
+            c = Gtk.Label(label=chip); c.get_style_context().add_class("due-chip"); c.set_halign(Gtk.Align.START)
+            if late: c.get_style_context().add_class("due-late")
+            v.pack_start(c, False, False, 0)
+        return v
+    def task_row(self, it, late):
+        row = Gtk.Box(spacing=8); row.get_style_context().add_class("task-row"); row.text = it["text"]
+        if late: row.get_style_context().add_class("task-row-late")
+        cb = Gtk.CheckButton(); cb.set_valign(Gtk.Align.CENTER); cb.set_active(it["done"]); cb.connect("toggled", lambda w: self.toggle(it, w))
+        cb.get_style_context().add_class("ring-late" if late else "ring-timed" if it.get("due") else "ring-plain")
+        day = task_day(it); today = datetime.date.today(); chip = None
+        if it.get("due"):
+            chip = fmt_due(it["due"])
+            if day == today: chip = chip.split(" ", 1)[1]              # only the time: the day is already clear
+        elif day and day != today: chip = fmt_day(day)
+        row.pack_start(cb, False, False, 0); row.pack_start(self.text_column(it["text"], it["done"]), True, True, 0)
+        if chip:
+            c = Gtk.Label(label=chip); c.set_valign(Gtk.Align.CENTER); c.get_style_context().add_class("due-chip")
+            if late: c.get_style_context().add_class("due-late")
+            row.pack_start(c, False, False, 0)
+        acts = Gtk.Box()
+        rp = self.small("↻", "edit", "في الروتين اليومي" if it.get("routine") else "ضيفها للروتين اليومي", None if it.get("routine") else lambda: self.make_routine(it))
+        rp.set_sensitive(not it.get("routine"))
+        for x in (rp, self.small("✎", "edit", "عدّل", lambda: self.edit_task(it)), self.small("✖", "del", "امسح", lambda: self.delete_task(it))): acts.pack_start(x, False, False, 0)
+        row.pack_start(acts, False, False, 0)
+        return row
+    def routine_row(self, r):
+        row = Gtk.Box(spacing=10); row.get_style_context().add_class("task-row")
+        chip = None
+        if r["at"]:
+            h, m = map(int, r["at"].split(":")); chip = "⏰ " + ar("%d:%02d " % (h % 12 or 12, m)) + ("م" if h >= 12 else "ص")
+        row.pack_start(self.text_column(r["text"], chip=chip), True, True, 0)
+        hb = Gtk.ToggleButton(label="حتى في الإجازة"); hb.get_style_context().add_class("chip"); hb.get_style_context().add_class("chip-s"); hb.set_valign(Gtk.Align.CENTER); hb.set_active(r.get("in_holidays", False))
+        hb.connect("toggled", lambda w: (r.__setitem__("in_holidays", w.get_active()), self.tasks.save_routine())); row.pack_start(hb, False, False, 0)
+        row.pack_start(self.small("✖", "del", "شيلها من الروتين", lambda: (self.tasks.remove_routine(r["id"]), self.render())), False, False, 0)
+        return row
     def make_routine(self, it):
         at = datetime.datetime.fromtimestamp(it["due"]).strftime("%H:%M") if it.get("due") else None
         self.tasks.add_routine(it["text"], at, self.holidays, item=it); self.render()
@@ -1092,7 +1351,7 @@ class TaskAlarm(Gtk.Window):
 
 class PrayerAlarm(TaskAlarm):
     """The adhan: the same big popup as a task, but Cube is calm and himself, waving under a crescent."""
-    def __init__(self, name, line, when, center, on_done, on_ok):
+    def __init__(self, name, line, when, center, on_done, on_ok, pill="ميعاد الصلاة", title=None, done="صلّيت ✓"):
         install_css(); Gtk.Window.__init__(self, type=Gtk.WindowType.TOPLEVEL)
         self.set_decorated(False); self.set_keep_above(True); self.set_skip_taskbar_hint(True); self.set_resizable(False); self.set_app_paintable(True)
         vis = self.get_screen().get_rgba_visual()
@@ -1102,11 +1361,11 @@ class PrayerAlarm(TaskAlarm):
         root = self.root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); self.add(root)
         self.stage = Gtk.DrawingArea(); self.stage.set_size_request(620, self.TOP); self.stage.connect("draw", self.draw_stage); root.pack_start(self.stage, False, False, 0)
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); card.get_style_context().add_class("alarm-card"); root.pack_start(card, False, False, 0)
-        pill = Gtk.Label(label="ميعاد الصلاة"); pill.get_style_context().add_class("alarm-pill"); pill.set_halign(Gtk.Align.CENTER); card.pack_start(pill, False, False, 0)
-        for cls, text in (("alarm-name", "أذان " + name), ("alarm-time", when), ("alarm-line", line)):
+        pill = Gtk.Label(label=pill); pill.get_style_context().add_class("alarm-pill"); pill.set_halign(Gtk.Align.CENTER); card.pack_start(pill, False, False, 0)
+        for cls, text in (("alarm-name", title or "أذان " + name), ("alarm-time", when), ("alarm-line", line)):
             lb = Gtk.Label(label=text); lb.get_style_context().add_class(cls); lb.set_line_wrap(True); lb.set_justify(Gtk.Justification.CENTER); lb.set_max_width_chars(34); card.pack_start(lb, False, False, 2)
         bar = Gtk.Box(spacing=12); bar.set_halign(Gtk.Align.CENTER); card.pack_start(bar, False, False, 6)
-        for cls, txt, fn in (("a-done", "صلّيت ✓", on_done), ("a-ok", "تمام", on_ok)):
+        for cls, txt, fn in (("a-done", done, on_done), ("a-ok", "تمام", on_ok)):
             b = Gtk.Button(label=txt); b.get_style_context().add_class(cls); b.connect("clicked", lambda _w, f=fn: self.leave(f)); bar.pack_start(b, False, False, 0)
         self.show_all(); w, h = self.get_size(); self.move(int(self.cx - w / 2), int(self.cy - h / 2 + 40))
         GLib.timeout_add(33, self.tick); self.present()

@@ -193,3 +193,52 @@ def _heli(a, b):
     w = (62, 40, 62, 14)[a % 4]
     return ('<line x1="135" y1="124" x2="135" y2="96" stroke="#8d9bad" stroke-width="6"/><ellipse cx="135" cy="138" rx="42" ry="16" fill="#e5483a" stroke="#a82a20" stroke-width="3"/>'
             '<ellipse cx="135" cy="92" rx="%d" ry="7" fill="#ffd23f" stroke="#c9971a" stroke-width="2"/><ellipse cx="135" cy="92" rx="%d" ry="11" fill="#ffd23f" opacity=".3"/>') % (w, int(w * .85))
+
+# ------------------------------------------------------------------ what he holds when the computer needs something
+HOLD_HANDS = ((106, 340), (164, 340))
+def holding(kind, frame=0):
+    """"plug": the battery is running low. "cable": the internet is gone, the two ends in his hands."""
+    if kind == "plug":
+        body = ('<path d="M135 356 C135 388 196 366 214 384" fill="none" stroke="#3b4560" stroke-width="8" stroke-linecap="round"/>'
+                '<rect x="112" y="322" width="46" height="36" rx="10" fill="#eef1f7" stroke="#3b4560" stroke-width="4"/>'
+                '<path d="M124 322 V304 M146 322 V304" stroke="#c9971a" stroke-width="8" stroke-linecap="round"/>'
+                '<path d="M139 328 L127 343 H136 L131 353 L145 336 H136 Z" fill="#ffc933" stroke="#8a6a00" stroke-width="1.5"/>')
+    else:
+        spark = "#ffc933" if frame % 2 == 0 else "#ff7aa0"
+        body = ('<path d="M60 384 Q62 346 106 340 L122 336" fill="none" stroke="#3b4560" stroke-width="9" stroke-linecap="round"/>'
+                '<path d="M210 384 Q208 346 164 340 L148 336" fill="none" stroke="#3b4560" stroke-width="9" stroke-linecap="round"/>'
+                '<path d="M122 336 l8 -7 M122 336 l10 1 M122 336 l7 8 M148 336 l-8 -7 M148 336 l-10 1 M148 336 l-7 8" stroke="#c9971a" stroke-width="3" stroke-linecap="round"/>'
+                '<path d="M135 318 V304 M126 321 L118 310 M144 321 L152 310 M135 352 V364" stroke="%s" stroke-width="4" stroke-linecap="round"/>') % spark
+    hands = "".join('<circle cx="%d" cy="%d" r="10" fill="#ffd23f" stroke="#c9971a" stroke-width="2"/>' % h for h in HOLD_HANDS)
+    return "<!--FRONT-->" + body + hands
+
+# ---- things he carries on the two occasions ------------------------------------
+LANTERN_HAND = (222, 296)
+TREAT_HANDS = ((52, 300), (218, 300))
+
+def lantern(angle=0):
+    """A Ramadan فانوس hanging from his right hand; angle makes it swing."""
+    x, y = LANTERN_HAND
+    body = ('<path d="M0 0 V14" stroke="#8a5a00" stroke-width="4"/><circle cx="0" cy="3" r="6" fill="none" stroke="#c28a00" stroke-width="3"/>'
+            '<path d="M-7 22 Q0 6 7 22Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>'
+            '<path d="M-19 30 L-9 21 H9 L19 30Z" fill="#e8a317" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>'
+            '<circle cx="0" cy="52" r="34" fill="#ffe680" opacity=".22"/>'
+            '<path d="M-17 30 L-24 52 L-15 76 H15 L24 52 L17 30Z" fill="#ffd95a" stroke="#8a5a00" stroke-width="3.5" stroke-linejoin="round"/>'
+            '<path d="M-6 30 L-9 52 L-5 76 H5 L9 52 L6 30Z" fill="#fff4b8" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/>'
+            '<path d="M-17 33 L-14 52 L-13 73 L-21 52Z" fill="#e5483a"/><path d="M17 33 L14 52 L13 73 L21 52Z" fill="#2fa86b"/>'
+            '<path d="M-19 76 H19 L13 86 H-13Z" fill="#e8a317" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>'
+            '<circle cx="0" cy="91" r="4" fill="#ffd23f" stroke="#8a5a00" stroke-width="2"/>')
+    return ('<!--FRONT--><g transform="translate(%d %d) rotate(%d)">%s</g>'
+            '<circle cx="%d" cy="%d" r="10" fill="#ffd23f" stroke="#c9971a" stroke-width="2"/>') % (x, y, angle, body, x, y)
+
+def treats(frame=0):
+    """Eid: a peanut in one hand and a biscuit in the other."""
+    (lx, ly), (rx, ry) = TREAT_HANDS; tilt = 10 if frame % 2 else -10
+    peanut = ('<path d="M0 -40 C16 -40 20 -22 11 -13 C7 -9 7 -6 12 -2 C22 8 16 24 0 24 C-16 24 -22 8 -12 -2 C-7 -6 -7 -9 -11 -13 C-20 -22 -16 -40 0 -40Z" fill="#d9a15b" stroke="#8a5a2b" stroke-width="3.5"/>'
+              '<path d="M-9 -30 L7 -18 M-12 -20 L0 -11 M-10 3 L9 17 M-13 12 L-2 20 M3 -34 L11 -27 M1 2 L13 11" stroke="#a9743a" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    biscuit = ('<circle cx="0" cy="-12" r="27" fill="#f2c46d" stroke="#a86f22" stroke-width="3.5" stroke-dasharray="11 3"/><circle cx="0" cy="-12" r="19" fill="none" stroke="#d99f45" stroke-width="2.5"/>'
+               '<g fill="#7a4a1a"><circle cx="-8" cy="-19" r="2.8"/><circle cx="8" cy="-19" r="2.8"/><circle cx="0" cy="-12" r="2.8"/><circle cx="-8" cy="-5" r="2.8"/><circle cx="8" cy="-5" r="2.8"/></g>')
+    out = "<!--FRONT-->"
+    for (x, y), art_, a in (((lx, ly), peanut, tilt), ((rx, ry), biscuit, -tilt)):
+        out += '<g transform="translate(%d %d) rotate(%d)">%s</g><circle cx="%d" cy="%d" r="10" fill="#ffd23f" stroke="#c9971a" stroke-width="2"/>' % (x, y - 4, a, art_, x, y)
+    return out

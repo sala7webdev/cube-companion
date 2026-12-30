@@ -24,6 +24,9 @@ sys.path.insert(0, HERE)
 import cube_art as art
 import cube_feel as feels
 import cube_props as P
+import cube_system as system
+import cube_season as season
+import cube_guests as guests
 import cube_ui as ui
 import cube_games as games
 import cube_games2 as games2
@@ -56,6 +59,7 @@ class Lines:
         self.female, self.name, self.last = female, name, {}
         self.cube_name, self.cube_female = "Cube", False
         self.bro_names = dict(big="Cube-1", small="Cube-2")
+    fasting = False      # Ramadan, between fajr and maghrib
     mute = None          # words Cube must not bring up while a reminder about them is snoozed
     @property
     def pool(self): return self.pools["female" if self.female else "male"]
@@ -83,6 +87,7 @@ class Lines:
     def pick(self, cid, **v):
         lines = self.cats.get(cid) or ["..."]
         if self.mute and cid.startswith(CHATTER): lines = [l for l in lines if not self.mute.search(l)] or ["..."]
+        if self.fasting: lines = [l for l in lines if not season.FOOD.search(l)] or ["رمضان كريم يا {addr}."]
         for _ in range(4):
             l = random.choice(lines)
             if l != self.last.get(cid): break
@@ -117,6 +122,9 @@ class Sprites:
         if k == "g": return P.gadget(p[1], p[2], p[3])
         if k == "bat": return P.bat(p[1])
         if k == "arm": return family.tool_svg(p)
+        if k == "hold": return P.holding(p[1], p[2])
+        if k == "lantern": return P.lantern(p[1])
+        if k == "treats": return P.treats(p[1])
         if k == "feel": return feels.extras(p[1], p[2])
         return ""
     def get(self, mood, kind, dx, pose, props=None, leg=None):
@@ -130,6 +138,9 @@ class Sprites:
             elif props and props[0] == "bat": L, R = P.bat_arms(props[1])
             elif props and props[0] == "feel": L, R = feels.arms(props[1], props[2])
             elif props and props[0] == "arm": L, R = family.arm_path(0, props[1], props[2]), family.arm_path(1, props[3], props[4])
+            elif props and props[0] == "lantern": L, R = art.POSES[pose][0], family.arm_path(1, *P.LANTERN_HAND)
+            elif props and props[0] == "treats": L, R = family.arm_path(0, *P.TREAT_HANDS[0]), family.arm_path(1, *P.TREAT_HANDS[1])
+            elif props and props[0] == "hold": L, R = family.arm_path(0, *P.HOLD_HANDS[0]), family.arm_path(1, *P.HOLD_HANDS[1])
             if len(self.cache) > 1500: self.cache.clear()              # arms in play make many poses
             saved = dict(art.STYLE), art.HEAD["w"], art.HEAD[mood], art.ANT[mood]
             if self.style:
@@ -172,7 +183,7 @@ class Cube:
         self.mode = "pop"                       # pop | roam | drag | fall | land | remind | out
         self.mood, self.kind, self.pose, self.eye = "w", "happy", "idle", 0
         self.px = self.py = 0.0; self.rot = 0.0; self.sx = self.sy = 1.0; self.scale = 0.0
-        self.props = None; self.override = None; self.ride = None; self.lift = 0.0; self.ride_x = None; self.ride_dir = 1; self.ride_until = 0.0; self.ride_dist = 0.0; self.leg = None; self.step_n = 0
+        self.props = None; self.festive = None; self.override = None; self.ride = None; self.lift = 0.0; self.ride_x = None; self.ride_dir = 1; self.ride_until = 0.0; self.ride_dist = 0.0; self.leg = None; self.step_n = 0
         self.armed = False; self.smash_at = None; self.crack = None; self.btn_rects = []; self.grudge = 0; self.timers = []; self.timers_rect = None
         self.anchor = (art.AX, art.AY)
         self.walk_t = 0.0; self.blink = 3.0; self.blink_on = 0.0
@@ -222,6 +233,11 @@ class Cube:
                 else: self.props = None
         else:
             if self.props and self.props[0] == "feel": self.props = None
+        h = getattr(self, "holding", None)                          # the plug or the cut cable
+        if h and self.clock > h[1]: self.holding = h = None
+        if h and not name and self.mode in ("roam", "remind") and not self.ride and not self.quiet and self.grudge < 3:
+            self.props = ("hold", h[0], int(self.clock * 4) % 2); self.pose = "idle"; self.leg = None
+            self.kind = self.kind_draw = "sleepy" if h[0] == "plug" else "oh"
             if self.mood in feels.NAMES: self.mood = "w"
     # ----- state starters
     def start_roam(self):
@@ -286,7 +302,7 @@ class Cube:
         if self.blink <= 0: self.blink_on = 0.13; self.blink = random.uniform(2.5, 5.5)
         if self.blink_on > 0: self.blink_on -= dt
         if self.ride and self.mode != "roam": self.ride = None; self.lift = 0.0; self.props = None
-        if self.props and self.props[0] == "feel": self.props = None
+        if self.props and self.props[0] in ("feel", "hold", "lantern", "treats"): self.props = None
         if self.leave_at is not None and c >= self.leave_at:                           # he cried, now off he goes
             self.leave_at = None; self.emotion = None
             if self.mode == "roam": self.mode = "pop"; self.pop_dir = -1; self.pop_t = 0
@@ -313,7 +329,7 @@ class Cube:
         self.sx = self.sy = 1.0
     def on_popped(self): pass
     def u_out(self, dt):
-        if self.away: return                                      # sent home: stays out until called back
+        if self.away or getattr(self, "trip", False): return      # sent home, or out carrying a message
         self.out_t -= dt
         if self.out_t <= 0:
             self.t = random.uniform(self.W * .15, self.W * .85); self.pop_t = 0; self.pop_dir = 1; self.mode = "pop"
@@ -491,8 +507,17 @@ class Cube:
             if self.kind in SMILES: self.kind = "nag"
         if not self.allow_color: self.mood = "w"        # always white, except while a reminder is going on
         if self.quiet and self.mode == "roam" and not self.override and not self.bubble: self.kind = self.quiet_kind; self.pose = "idle"
+        self.carry()
         if self.blink_on > 0 and self.kind in ("happy",): self.kind_draw = "blink"
         else: self.kind_draw = self.kind
+
+    def carry(self):
+        """The lantern of Ramadan stays in his hand and swings as he walks; the Eid treats come out while he walks."""
+        if self.props and self.props[0] in ("lantern", "treats"): self.props = None
+        if not self.festive or self.props or self.mode != "roam" or self.ride or self.override or self.quiet or self.armed: return
+        walking = self.pose in ("walkA", "walkB")
+        if self.festive == "ramadan": self.props = ("lantern", (0, 14, 22, 14, 0, -14, -22, -14)[int(self.clock * 11) % 8] if walking else 0)
+        elif self.festive == "eid" and walking: self.props = ("treats", int(self.clock * 5) % 2)
 
     # ----- the cracked screen
     def make_crack(self):
@@ -712,6 +737,7 @@ SMASH_WINDUP, CRACK_SECONDS = 0.7, 6.0
 SMILES = ("happy", "joy", "relax", "blink", "ouch", "think", "sleepy")      # faces an angry Cube must not show
 YES_LABEL = {"pray": "أيوه، صلّيت", "water": "أيوه، شربت", "stand": "أيوه، قمت", "eyes": "أيوه، ريّحت", "task": "أيوه، خلّصت"}
 LATER_LABEL = "فكّرني كمان ٥ دقايق"
+PRAY_ASK = 600           # seconds after the adhan before he asks whether you prayed
 TIMER_LABEL = {"sleep": "نوم", "pray": "صلاة", "water": "مية", "stand": "قوم", "eyes": "عينك", "task": "مهمة"}
 TASK_PHRASE = {"pray": "تصلّي{ي}", "water": "تشرب{ي} مية", "stand": "تقوم{ي} تتحرك{ي}", "eyes": "تريّح{ي} عين{ك|كي}", "task": "تخلّص{ي} المهمة"}
 def on_holiday(cfg): return datetime.date.today().weekday() in cfg.get("holidays", ())
@@ -727,7 +753,7 @@ class Brain:
         self.snooze_items = {}; self.next_grumble = 0; self.rest = {}; self.rest_total = {}; self.rest_item = None
         self.missed = set(); self.anger = 0
         self.tasks = None; self.pending_task = None; self.alarm_cb = None; self.alarm_busy = lambda: False; self.save_tasks = lambda: None
-        self.esc = (120, 120, 120); self.log = []; self.color_until = 0; self.meeting_until = 0; self.focus_until = 0
+        self.esc = (120, 120, 120); self.log = []; self.color_until = 0; self.meeting_until = 0; self.focus_until = 0; self.fasting = False; self.quran = False; self.screen = False; self.call = False      # microphone or camera in use
         self.store = None; self.stored = {}; self.seen = None      # where countdowns are kept, and (real time, Cube's time) at the last tick
         self.sync()
     def sync(self):
@@ -848,13 +874,15 @@ class Brain:
         c.timers = self.timers()
         words = [TOPIC_WORDS[k] for k in self.resting() if k in TOPIC_WORDS]
         self.lines.mute = re.compile("|".join(words)) if words else None
-        c.quiet = self.in_meeting() or self.in_focus(); c.quiet_kind = "sleepy" if self.in_meeting() else "think"
-        if c.quiet: return                                     # meeting / focus mode: no reminders, no alarms, no chatter
+        busy = self.in_meeting() or self.in_focus() or self.call or self.screen
+        c.quiet = busy or self.quran; c.quiet_kind = "sleepy" if self.in_meeting() else "think" if busy else "happy"
+        if busy: return                                     # meeting / focus mode: no reminders, no alarms, no chatter
         if self.alarm_cb and self.tasks is not None and not self.alarm_busy():
             now = time.time()
             for it in self.tasks.items:
                 if not it["done"] and it.get("due") and now >= it["due"] and not it.get("notified"):
                     it["notified"] = True; self.save_tasks(); self.alarm_cb(it); break
+        if self.quran: return                                   # listening: tasks and the adhan only
         if c.away: return                                        # sent home: only task alarms (above) and the adhan
         c.allow_color = bool(self.active) or bool(c.grudge) or self.now() < self.color_until
         if c.grudge and not self.active and c.mode == "roam" and not c.bubble and self.now() >= self.next_grumble: self.grumble()
@@ -871,6 +899,7 @@ class Brain:
             return
         if c.mode != "roam" or c.bubble and c.bubble["until"] is None: return
         if c.action != "jump" and self.tasks is not None and self.check_tasks(): return
+        if self.fasting and "water" in self.due: self.due["water"] = max(self.due["water"], self.now() + 900)      # asks again 15 minutes after iftar at the earliest
         for k, t in sorted(self.due.items(), key=lambda kv: kv[1]):
             if self.now() >= t and c.action != "jump": self.start(k); break
     def check_tasks(self):
@@ -983,6 +1012,8 @@ class Brain:
     def trigger(self, kind): self.due[kind] = self.now()
 
 class World:
+    guests = None        # visits from friends (a demo for now): see cube_guests
+    occasion = None      # "ramadan" or "eid": what he is dressed for today
     def __init__(self, W, H, cfg, lines, fast=1.0, reminders=True):
         self.W, self.H, self.cfg = W, H, cfg
         self.cube = Cube(W, H, cfg["scale"], lines)
@@ -1023,11 +1054,16 @@ class World:
         return bool(b.active) or any(b.now() >= t for t in b.due.values())
     def resize(self, W, H):
         c = self.cube; self.W, self.H = W, H; c.W, c.H = W, H
+        if self.guests:
+            for g in self.guests.cubes(): g.W, g.H = W, H
         c.t = c.t % (2 * (W + H)); c.particles = []; c.crack = None
         self.family.resize(W, H)
     def apply_settings(self):
         c, cfg = self.cube, self.cfg
-        art.set_style(cfg); c.sprites.cache.clear()
+        art.set_style(cfg)
+        if self.occasion in season.HAT: art.STYLE["hat"] = season.HAT[self.occasion]
+        if self.brain.quran: art.STYLE["extra"] = "headphones"
+        c.festive = self.occasion; c.sprites.cache.clear()
         c.s = cfg["scale"]; self.lines.female = bool(cfg["female"]); self.lines.name = cfg["name"]
         self.lines.bro_names = dict(big=cfg["bro_big_name"], small=cfg["bro_small_name"]); ui.BRO_NAMES = self.lines.bro_names
         self.lines.cube_name = cfg["cube_name"] or "Cube"; self.lines.cube_female = bool(cfg["cube_female"]); ui.CUBE = self.lines.cube_name
@@ -1057,7 +1093,13 @@ class World:
             if name == weather: self.next_weather = now + 20 * 60
     def update(self, dt):
         self.family.update_match(dt, self.busy()); self.cube.update(dt); self.brain.tick(); self.family.update(dt)
-    def render(self, cr): self.family.draw_back(cr); self.cube.draw(cr); self.family.draw_front(cr)
+        if self.guests: self.guests.update(dt)
+    def render(self, cr):
+        self.family.draw_back(cr); self.cube.draw(cr); self.family.draw_front(cr)
+        if self.guests: self.guests.draw(cr)
+    def make_guest(self, style):
+        """A visiting Cube in his own look. He is not one of the brothers."""
+        c = self.make_brother(1.0, "big"); c.sprites = Sprites(dict(art.STYLE, **guests.full_look(style))); return c
     # ----- interactions
     def poke(self):
         """A click closes the speech bubble (and counts as 'done' for a reminder). No new text."""
@@ -1135,8 +1177,8 @@ class App:
         if a.name: self.cfg["name"] = a.name
         lines = Lines(os.path.join(HERE, "lines.json"), self.cfg["female"], self.cfg["name"])
         self.world = World(self.W, self.H, self.cfg, lines, a.fast, not a.no_reminders)
-        self.weather = wx.Weather(); self.updates = updates.Checker(); self.update_said = 0.0; self.prayed = set(); self.was_rain = False; self.was_meeting = False; self.was_focus = False; self.focus_total = 0; self.focus_win = None
-        self.settings_win = None; self.hub = None; self.mem = None; self.task_win = None; self.tasks = ui.Tasks(); self.world.brain.tasks = self.tasks; self.alarm = None; self.world.brain.alarm_cb = self.show_task_alarm; self.world.brain.alarm_busy = lambda: self.alarm is not None; self.world.brain.save_tasks = self.tasks.save
+        self.weather = wx.Weather(); self.updates = updates.Checker(); self.update_said = 0.0; self.prayed = set(); self.pray_ask = None; self.was_rain = False; self.was_meeting = False; self.was_focus = False; self.focus_total = 0; self.focus_win = None
+        self.show_anyway = False; self.ramadan = season.Ramadan(); self.season_said = set(); self.drowsy_at = 0.0; self.bedtime_at = 0.0; self.iftar_at = None; self.online_ok = True; self.watch = system.Watcher(lambda k: self.cfg[k + "_on"]); self.net_was = True; self.battery_said = None; self.settings_win = None; self.hub = None; self.mem = None; self.task_win = None; self.tasks = ui.Tasks(); self.world.brain.tasks = self.tasks; ui.CALENDAR_SAY = lambda line: self.world.cube.say(line, 8, mood="w"); self.alarm = None; self.world.brain.alarm_cb = self.show_task_alarm; self.world.brain.alarm_busy = lambda: self.alarm is not None; self.world.brain.save_tasks = self.tasks.save
         self.win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL); w = self.win
         ui.OVERLAY = w; ui.TOP = wa.y
         w.set_title("Cube"); w.set_decorated(False); w.set_keep_above(True); w.set_skip_taskbar_hint(True); w.set_skip_pager_hint(True)
@@ -1216,6 +1258,7 @@ class App:
     def task_event(self, kind, text):
         c = self.world.cube; L = self.world.lines
         if kind == "deleted": c.feel("cry", 5.0); return
+        if kind == "meeting": c.say(text, 8, mood="w"); return
         cat = {"added": "task_added", "edited": "task_added", "done": "task_done", "all_done": "tasks_all_done"}[kind]
         c.say(L.pick(cat, task=text), 5.5, mood="g")
         if kind == "all_done" and c.feel("proud", say=False): c.burst(c.px, c.py - 120 * c.s, "spark", 10)
@@ -1288,9 +1331,13 @@ class App:
             say("اوك هدور كدا واقولك", "y"); hop()
             self.search_answer(r["query"], who)
         elif r["kind"] == "task":
-            self.tasks.items.append(dict(text=r["text"], done=False, **({"due": r["due"]} if r.get("due") else {}))); self.tasks.save()
+            item = dict(text=r["text"], done=False, date=r.get("date") or time.strftime("%Y-%m-%d"), **({"due": r["due"]} if r.get("due") else {}))
+            if r.get("due"): item["date"] = time.strftime("%Y-%m-%d", time.localtime(r["due"]))
+            self.tasks.items.append(item); self.tasks.save()
             if self.task_win: self.task_win.render()
-            say(r["reply"] + ((" (" + ui.fmt_due(r["due"]) + ")") if r.get("due") else "")); hop()
+            when = ui.fmt_due(r["due"]) if r.get("due") else (ui.fmt_day(ui.task_day(item)) if r.get("date") else "")
+            meeting = ui.add_to_calendar(item)
+            say(r["reply"] + ((" (" + when + ")") if when else "") + (" " + meeting if meeting else "")); hop()
         elif r["kind"] == "app" and r["action"] in ("focus", "focus_end"):
             if r["action"] == "focus": self.start_focus(r["minutes"])
             elif self.world.brain.in_focus(): self.end_focus()
@@ -1320,6 +1367,132 @@ class App:
         if self.tasks.roll(self.cfg["holidays"]):
             self.world.brain.sync()
             if self.task_win: self.task_win.render()
+    def season_tick(self, now=None):
+        """Fasting, the iftar countdown, the suhoor alarm, the evening question, the outfit and late nights."""
+        now = now or datetime.datetime.now(); today = now.date(); cfg = self.cfg; adj = cfg["hijri_adjust"]; mode = cfg["ramadan_mode"]
+        b = self.world.brain; c = self.world.cube; L = self.world.lines; loc = self.loc(); R = self.ramadan
+        if mode == "auto" and self.online_ok: R.check_later(adj)
+        dress = season.occasion(today, R, mode, adj) if cfg["season_on"] else None
+        if dress != self.world.occasion: self.world.occasion = dress; self.world.apply_settings()
+        ramadan = R.is_ramadan(today, mode, adj)
+        pt = prayer.prayer_times(today, loc[1], loc[2], loc[3]) if loc else {}
+        fajr, maghrib = pt.get("fajr"), pt.get("maghrib")
+        fasting = bool(ramadan and fajr and maghrib and fajr <= now < maghrib)
+        if fasting and not b.fasting:
+            if b.active and b.active["kind"] == "water": b.ack(quiet=True)
+            b.missed.discard("water"); b.rest.pop("water", None); b.snoozes.pop("water", None)
+        b.fasting = L.fasting = fasting
+        self.iftar_at = maghrib if fasting else None
+        free = not (c.quiet or c.away or c.suspended or b.active or self.alarm) and c.mode == "roam" and not c.bubble
+        once = lambda key: key not in self.season_said and not self.season_said.add(key)
+        if fasting and free:
+            left = (maghrib - now).total_seconds() / 60
+            for m in (10, 30, 60):
+                if left <= m:
+                    if once((today, "iftar", m)): c.say(L.render("فاضل %s دقيقة على المغرب يا {addr}.. هانت!" % ui.ar(max(1, int(left + .5)))), 10, mood="w")
+                    break
+        if ramadan and maghrib and 0 <= (now - maghrib).total_seconds() < 300 and free and once((today, "iftar", 0)):
+            c.say(L.render("المغرب أذّن! صومًا مقبولًا وإفطارًا شهيًا يا {addr}."), 20, mood="g"); c.react(4, kind="joy", pose="up")
+        # suhoor: before tomorrow's (or this) fajr, when that day is a fasting day
+        if loc and cfg["suhoor_min"]:
+            for day in (today, today + season.DAY):
+                if not R.is_ramadan(day, mode, adj): continue
+                f = prayer.prayer_times(day, loc[1], loc[2], loc[3]).get("fajr")
+                if not f: continue
+                left = (f - now).total_seconds() / 60
+                if 10 < left <= cfg["suhoor_min"] and not self.alarm and not b.screen and once((day, "suhoor")): self.show_suhoor(f)
+                elif 0 < left <= 10 and free and once((day, "imsak")): c.say(L.render("الفجر كمان %s دقايق.. اشرب آخر كوباية مية يا {addr}." % ui.ar(max(1, int(left + .5)))), 20, mood="y")
+        # the moon has the last word
+        if mode == "auto" and maghrib and now >= maghrib + datetime.timedelta(minutes=30) and free:
+            what = R.question(today, adj)
+            if what:
+                R.data["asked"] = today.isoformat()
+                c.say("رمضان بكرة يا %s؟ 🌙" % cfg["name"] if what == "start" else "العيد بكرة يا %s؟ 🎉" % cfg["name"], 120, mood="w",
+                      buttons=(("moon:%s:yes" % what, "أيوه"), ("moon:%s:no" % what, "لأ")))
+        # late at night
+        late = cfg["late_on"] and not ramadan and (now.hour >= cfg["late_hour"] or now.hour < 5)
+        if late and free and not b.call:
+            if time.time() - self.drowsy_at > 180: self.drowsy_at = time.time(); c.react(25, kind="sleepy", pose="idle")
+            if time.time() - self.bedtime_at > 30 * 60:
+                self.bedtime_at = time.time()
+                c.say(L.render(random.choice(("*تثاؤب* الوقت اتأخر يا {addr}.. مش ناوي تنام؟", "عينيا بتقفل.. وإنت كمان باين عليك. كفاية كده النهاردة.", "الشغل هيستنى للصبح يا {addr}، السرير مش هيستنى.", "أنا نعسان خالص.. احفظ شغلك وقوم نام."))), 10, mood="w")
+    def moon_answer(self, what, yes):
+        today = datetime.date.today(); self.ramadan.answer(what, yes, today, self.cfg["hijri_adjust"])
+        c = self.world.cube; c.bubble = None
+        c.say(self.world.lines.render(("رمضان كريم يا {addr}! من بكرة مش هجيبلك سيرة المية بالنهار." if yes else "تمام.. لسه شوية على رمضان.") if what == "start" else ("كل سنة وإنت طيب يا {addr}! عيدك مبارك." if yes else "تمام.. يوم كمان صيام، هانت.")), 8, mood="g")
+    def show_suhoor(self, fajr):
+        c = self.world.cube; L = self.world.lines; wa = self.wa
+        c.suspended = True; c.bubble = None
+        def back(): c.suspended = False
+        at = "الفجر الساعة " + ui.ar("%d:%02d" % (fajr.hour % 12 or 12, fajr.minute)) + " ص"
+        self.alarm = ui.PrayerAlarm("", L.render("اصحى يا {addr}! السحور بركة، وما تنساش تشرب مية كفاية."), at, (wa.x + wa.width / 2, wa.y + wa.height / 2), back, back,
+                                    pill="ميعاد السحور", title="السحور", done="تسحّرت ✓")
+        def gone(win):
+            if self.alarm is win: self.alarm = None; c.suspended = False
+        self.alarm.connect("destroy", gone); sound.play()
+    def screen_tick(self):
+        """Headphones while the Quran plays; out of sight while the screen is shared or filled by something."""
+        w = self.watch; brain = self.world.brain; c = self.world.cube; cfg = self.cfg
+        auto = bool((w.shared and cfg["hide_share_on"]) or (w.full and cfg["hide_full_on"]))
+        if not auto: self.show_anyway = False
+        hide = auto and not self.show_anyway
+        if hide != brain.screen:
+            brain.screen = hide
+            if hide:
+                if brain.active: brain.ack(quiet=True, keep_anger=True)
+                sound.stop(); c.bubble = None; c.quiet = True
+                if getattr(self, "home", None): self.home.close()
+                self.win.hide()
+            else:
+                c.quiet = brain.in_meeting() or brain.in_focus() or brain.call
+                self.win.show_all(); self.win.move(self.wa.x, self.wa.y); self.win.resize(self.W, self.H)
+        quran = bool(w.quran and cfg["quran_on"])
+        if quran != brain.quran and not (quran and (c.away or c.suspended or c.mode != "roam")):
+            brain.quran = quran; self.world.apply_settings()
+            if quran:
+                if brain.active: brain.ack(quiet=True, keep_anger=True)
+                c.bubble = None; c.quiet = True
+                c.t = self.W - 120; c.mode = "pop"; c.pop_dir = 1; c.pop_t = 0.0; c.scale = 0.0; c.action = "idle"; c.on_popped = lambda: None     # the corner
+            else: c.quiet = brain.in_meeting() or brain.in_focus() or brain.call or brain.screen
+    def show_again(self):
+        """The shortcut or opening Cube again: everyone comes back, even if the screen is still full or shared."""
+        self.show_anyway = True; self.screen_tick()
+    def start_visits(self, delay=None, clock=time.time):
+        friend = guests.FakeFriend(guests.Friends())
+        self.world.guests = guests.Guests(self, friend, self.world.make_guest, clock)
+        if delay is not None: friend.visit(clock(), delay)
+    def watch_system(self):
+        """Once a second: what the watcher thread saw (microphone/camera, internet, battery)."""
+        w = self.watch; brain = self.world.brain; c = self.world.cube; L = self.world.lines
+        self.screen_tick()
+        call = bool(w.call and self.cfg["call_on"])
+        if call != brain.call:
+            brain.call = call
+            if call:
+                if brain.active: brain.ack(quiet=True, keep_anger=True)
+                sound.stop(); c.bubble = None
+            else:
+                c.quiet = brain.in_meeting() or brain.in_focus()
+                if not c.quiet and not c.away: c.say(L.render("خلّصت مكالمتك يا {addr}؟ رجعت أرغي."), 5, mood="g")
+        if c.quiet or c.away or c.suspended or c.mode not in ("roam", "remind"): return True      # said later, when he can
+        self.online_ok = w.net
+        net = w.net or not self.cfg["net_on"]
+        if net != self.net_was:
+            self.net_was = net
+            if net: c.holding = None; c.say(L.render("النت رجع يا {addr}! الحمد لله."), 5, mood="g")
+            else: c.holding = ("cable", c.clock + 15); c.say(L.render("النت فصل يا {addr}! السلك اتقطع في إيدي."), 8, mood="w")
+        power = w.power if self.cfg["battery_on"] else None
+        if power:
+            percent, charging = power
+            step = 10 if percent <= 10 else 20 if percent <= 20 else None
+            if charging:
+                if self.battery_said: c.holding = None; c.say(L.render("أيوه كده.. اتوصّل بالشاحن!"), 4, mood="g")
+                self.battery_said = None
+            elif step and (self.battery_said is None or step < self.battery_said):
+                self.battery_said = step; c.holding = ("plug", c.clock + 15)
+                c.say(L.render("البطارية فاضل فيها %s٪ يا {addr}.. وصّلني بالشاحن!" % ui.ar(percent)), 8, mood="y")
+            elif percent > 25: self.battery_said = None
+        return True
     def housekeeping(self):
         """Every 15 seconds: weather refresh, rain cloud, meeting end, prayer reminder."""
         c = self.world.cube; L = self.world.lines; loc = self.loc()
@@ -1332,8 +1505,9 @@ class App:
         brain = self.world.brain; meeting = brain.in_meeting()
         if self.was_meeting and not meeting: self.end_meeting(natural=True)
         self.was_meeting = meeting
-        if meeting: return True
-        if c.rain and not self.was_rain and c.mode == "roam" and not c.bubble:
+        if meeting or brain.call or brain.screen: return True                              # on a call: no adhan, no words
+        self.ask_prayed()
+        if c.rain and not brain.quran and not self.was_rain and c.mode == "roam" and not c.bubble:
             c.say(L.render(random.choice(("بتمطّر برّه يا {addr}! خد شمسية معاك.", "السما بتشتّي برّه، شايفاني شايل سحابتي؟", "المطر نازل، ما تنساش الشمسية يا {addr}!"))), 7, mood="w"); self.was_rain = True
         if not c.rain: self.was_rain = False
         if self.cfg["prayer_on"] and loc:
@@ -1353,10 +1527,23 @@ class App:
                     if self.cfg["prayer_at_on"] and -60 <= left <= 0 and (k + "_at", t.date()) not in self.prayed:       # the moment of the adhan itself
                         if self.alarm is not None and not isinstance(self.alarm, ui.PrayerAlarm): return True            # a task popup is up: try again shortly
                         self.prayed.add((k + "_at", t.date()))
-                        self.world.brain.prayer_called()
+                        self.world.brain.prayer_called(); self.pray_ask = (t + datetime.timedelta(seconds=PRAY_ASK), self.prayer_name(k, t))
                         self.show_prayer_alarm(self.prayer_name(k, t), t)
                         return True
         return True
+    def ask_prayed(self, now=None):
+        """Ten minutes after the adhan, when nobody has said it is prayed: ask. Waits while he cannot speak."""
+        if not self.pray_ask: return
+        now = now or datetime.datetime.now(); at, name = self.pray_ask; b = self.world.brain; c = self.world.cube
+        if "pray" not in b.missed or not self.cfg["prayer_on"]: self.pray_ask = None; return       # already answered
+        if now < at or b.active or self.alarm is not None or c.away or c.suspended or c.mode != "roam": return
+        self.pray_ask = None; self.pray_name = name
+        c.say(self.world.lines.render("صلّيت %s يا {addr}؟" % name), 600, mood="w", persist=True, buttons=(("done:pray", YES_LABEL["pray"]), ("pray:later", "لسه")))
+        c.react(4, kind="oh", pose="wave")
+    def pray_later(self):
+        name = self.pray_name; c = self.world.cube; c.bubble = None
+        self.pray_ask = (datetime.datetime.now() + datetime.timedelta(seconds=PRAY_ASK), name)
+        c.say(self.world.lines.render("ماشي.. هسألك تاني بعد %s دقايق. ما تأخّرهاش يا {addr}!" % ui.ar(PRAY_ASK // 60)), 7, mood="y")
     def tell_update(self):
         """A newer version is out: Cube says so when he is free, once a day at most."""
         v = self.updates.found; c = self.world.cube; b = self.world.brain
@@ -1532,7 +1719,7 @@ class App:
         self.style_win = ui.StyleWindow(self.cfg, self.world.apply_settings, who)
     def open_tasks(self):
         if self.task_win: self.task_win.present(); return
-        self.task_win = ui.TaskWindow(self.tasks, self.task_event, self.cfg["holidays"])
+        self.task_win = ui.TaskWindow(self.tasks, self.task_event, self.cfg["holidays"], self.cfg)
         self.task_win.connect("destroy", lambda *_: setattr(self, "task_win", None))
     def show_menu(self, e):
         self.menu = self.make_menu(); self.menu.popup_at_pointer(e)
@@ -1594,6 +1781,7 @@ class App:
             ("☑", "green", "مهامي" + (" (" + ui.ar(self.tasks.open_count()) + ")" if self.tasks.open_count() else ""), self.open_tasks),
             ("▦", "pink", "ألعاب", self.open_games),
             ("☻", "cyan", "عيلة " + ui.CUBE, self.open_family),
+            *(self.world.guests.menu_items() if self.world.guests else []),
             ("☾", "blue", ("نايم.. باقي %s د" % ui.ar(int(math.ceil(sleep.left(c) / 60)))) if sleep.left(c) else "نوم " + ui.CUBE, self.open_sleep),
             ("☁", "gray", "استخبّى شوية", self.world.hide),
             sec("هزار وضبط"),
@@ -1613,7 +1801,10 @@ class App:
         if loc and self.cfg["prayer_on"]:
             nx = prayer.next_prayer(loc[1], loc[2], loc[3])
             if nx: out.append("☪ %s %s" % (self.prayer_name(nx[0], nx[2]), self.t12(nx[2])))
+        if self.iftar_at:
+            m = max(0, int((self.iftar_at - datetime.datetime.now()).total_seconds() // 60)); out.insert(0, "🌙 الإفطار بعد %s:%s" % (ui.ar(m // 60), ui.ar("%02d" % (m % 60))))
         if self.world.brain.in_meeting(): out.append("◔ في اجتماع")
+        if self.world.brain.call: out.append("◔ في مكالمة")
         if self.world.brain.in_focus(): out.append("◎ تركيز: باقي %s د" % ui.ar(int((self.world.brain.focus_until - time.time()) / 60) + 1))
         return out
     def show_brother_home(self, key):
@@ -1640,7 +1831,7 @@ class App:
         open_n = self.tasks.open_count()
         nxt = sorted([t for t in self.tasks.items if not t["done"] and t.get("due")], key=lambda t: t["due"])
         info = dict(title="أهلاً " + name, sub=sub,
-                    pills=["مية: " + ui.ar(b.stats["water"]), "قمت: " + ui.ar(b.stats["stand"]), "مهام مفتوحة: " + ui.ar(open_n)],
+                    pills=["مية: " + ui.ar(b.stats["water"]), "قمت: " + ui.ar(b.stats["stand"]), "مهام النهاردة: " + ui.ar(open_n)],
                     bg=self.cfg["menu_bg"], on_command=self.run_command, weather=(self.weather.get() if self.cfg["weather_on"] else None), sky=self.sky_pills(),
                     
                     next=("أقرب ميعاد: " + nxt[0]["text"] + "  —  " + ui.fmt_due(nxt[0]["due"])) if nxt else None)
@@ -1651,7 +1842,7 @@ class App:
         if self.debug: print(*x, flush=True)
     def show(self):
         self.win.show_all(); self.win.move(self.wa.x, self.wa.y); self.win.resize(self.W, self.H)
-        GLib.timeout_add(16, self.tick); GLib.timeout_add_seconds(15, self.housekeeping); GLib.timeout_add_seconds(1, self.focus_check); GLib.timeout_add(1500, lambda: (self.housekeeping(), False)[1])
+        self.watch.start(); GLib.timeout_add_seconds(1, self.watch_system); GLib.timeout_add(2000, lambda: (self.season_tick(), False)[1]); GLib.timeout_add_seconds(15, lambda: (self.season_tick(), True)[1]); GLib.timeout_add(16, self.tick); GLib.timeout_add_seconds(15, self.housekeeping); GLib.timeout_add_seconds(1, self.focus_check); GLib.timeout_add(1500, lambda: (self.housekeeping(), False)[1])
         if self.a.seconds: GLib.timeout_add_seconds(self.a.seconds, lambda: (Gtk.main_quit(), False)[1])
     def on_realize(self, w):
         self.update_shape(force=True)
@@ -1670,6 +1861,7 @@ class App:
         extra = tuple((max(0, int(r[1])), max(0, int(r[2])), int(r[3] - r[1]), int(r[4] - r[2])) for r in c.btn_rects) if c.bubble else ()      # the bubble buttons must be clickable
         for m in self.world.family.members.values():                    # a click on a brother opens the family window
             bx0, by0, bx1, by1 = m.bbox(); extra += ((max(0, int(bx0)), max(0, int(by0)), max(1, int(bx1 - bx0)), max(1, int(by1 - by0))),)
+        if self.world.guests: extra += tuple(self.world.guests.input_rects())
         moved = len(extra) != len(getattr(self, "last_extra", ())) or any(abs(a - b) > 3 for p, q in zip(extra, getattr(self, "last_extra", ())) for a, b in zip(p, q))
         if force or moved or self.last_shape is None or any(abs(a - b) > 1 for a, b in zip(rect, self.last_shape)):
             x, y, w, h = rect
@@ -1697,7 +1889,7 @@ class App:
         if c.mode == "sleep": sx0, sy0, sx1, sy1 = sleep.rect(c); x0, y0, x1, y1 = min(x0, sx0), min(y0, sy0), max(x1, sx1), max(y1, sy1)
         if c.timers_rect: tx0, ty0, tx1, ty1 = c.timers_rect; x0, y0, x1, y1 = min(x0, tx0), min(y0, ty0), max(x1, tx1), max(y1, ty1)
         if c.crack: kx0, ky0, kx1, ky1 = c.crack_rect(); x0, y0, x1, y1 = min(x0, kx0), min(y0, ky0), max(x1, kx1), max(y1, ky1)
-        for rx0, ry0, rx1, ry1 in self.world.family.rects(): x0, y0, x1, y1 = min(x0, rx0), min(y0, ry0), max(x1, rx1), max(y1, ry1)
+        for rx0, ry0, rx1, ry1 in self.world.family.rects() + (self.world.guests.rects() if self.world.guests else []): x0, y0, x1, y1 = min(x0, rx0), min(y0, ry0), max(x1, rx1), max(y1, ry1)
         for k in [c] + list(self.world.family.members.values()):           # stars and dust fly outside the cube: repaint them too, or they stay behind
             for p in k.particles: x0, y0, x1, y1 = min(x0, p["x"]), min(y0, p["y"]), max(x1, p["x"]), max(y1, p["y"])
         cur = (int(x0) - 20, int(y0) - 20 - (130 if c.rain else 0), int(x1) + 20, int(y1) + 20)
@@ -1707,7 +1899,7 @@ class App:
         return True
     def hover(self):
         """Whichever cube is under the mouse stands still."""
-        for c in [self.world.cube] + list(self.world.family.members.values()):
+        for c in [self.world.cube] + list(self.world.family.members.values()) + (self.world.guests.cubes() if self.world.guests else []):
             near = False
             if self.pointer and c.scale >= .5 and c.mode in ("roam", "play", "sleep"):
                 x, y = self.pointer; x0, y0, x1, y1 = c.bbox(); m = 8
@@ -1721,6 +1913,7 @@ class App:
         if e.button == 3:
             k = self.world.family.hit(e.x, e.y)
             self.log("menu", k or "main"); self.show_brother_menu(k, e) if k else self.show_menu(e); return True
+        if e.button == 1 and self.world.guests and self.world.guests.click(e.x, e.y): self.press = None; return True
         if e.button == 1:
             c = self.world.cube
             for bid, x0, y0, x1, y1 in (c.btn_rects if c.bubble else ()):
@@ -1730,6 +1923,9 @@ class App:
                         c.bubble = None
                         if bid == "update:get": self.get_update()
                         elif bid == "update:page": self.open_download()
+                    elif bid == "pray:later": self.pray_later()
+                    elif bid.startswith("guest:"): self.world.guests and self.world.guests.press(bid)
+                    elif bid.startswith("moon:"): _m, what, yes = bid.split(":"); self.moon_answer(what, yes == "yes")
                     else: self.world.brain.press(bid)
                     return True
         if e.button == 1: self.press = dict(x=e.x, y=e.y, t=time.monotonic(), drag=False, who=self.world.family.hit(e.x, e.y) or "main"); self.hist = [(time.monotonic(), e.x, e.y)]; self.log("press", int(e.x), int(e.y))
@@ -1771,12 +1967,15 @@ def main():
     ap.add_argument("--no-reminders", action="store_true")
     ap.add_argument("--debug", action="store_true")
     ap.add_argument("--ask", action="store_true", help="open the request window of the running Cube (used by the keyboard shortcut)")
+    ap.add_argument("--demo-visit", action="store_true", help="try visits from a pretend friend (local only, nothing is sent anywhere)")
     a = ap.parse_args()
     if a.ask and shortcut.send("ask"): return
+    if a.demo_visit and not a.seconds and shortcut.send("show"): return print("Cube is already running. Close it first, then start the demo.")
     if not a.ask and not a.seconds and shortcut.send("show"): return      # already running: just call him back
     app = App(a); app.show()
+    if a.demo_visit: app.start_visits(delay=8)
     def heard(m):
-        app.world.come_back()
+        app.show_again(); app.world.come_back()
         if m == "ask": app.open_command()
     app.sock = shortcut.serve(lambda m: GLib.idle_add(lambda: (heard(m), False)[1]))
     if a.ask: GLib.timeout_add(600, lambda: (app.open_command(), False)[1])
