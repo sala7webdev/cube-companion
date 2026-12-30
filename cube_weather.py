@@ -17,11 +17,20 @@ def kind_of(code):
 TEXT = dict(clear="صافي", partly="غيوم متفرقة", cloudy="غايم", fog="شبورة", drizzle="رذاذ", rain="مطر", snow="تلج", storm="عاصفة رعدية")
 def is_rainy(kind): return kind in ("drizzle", "rain", "storm")
 
+def hours_from(hourly, now):
+    """The next 24 hours, one entry each, starting with the hour we are in. Empty when the answer has none."""
+    try:
+        start = next(i for i, t in enumerate(hourly["time"]) if t[:13] >= now[:13])
+        return [dict(hour=int(hourly["time"][i][11:13]), temp=round(hourly["temperature_2m"][i]), kind=kind_of(hourly["weather_code"][i]),
+                     rain=hourly["precipitation_probability"][i] or 0, day=bool(hourly["is_day"][i])) for i in range(start, min(start + 24, len(hourly["time"])))]
+    except (KeyError, IndexError, TypeError, ValueError, StopIteration): return []
+
 def fetch(lat, lon):
-    url = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,wind_speed_10m,is_day&timezone=auto" % (lat, lon))
+    url = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code,wind_speed_10m,is_day"
+           "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_days=2&timezone=auto" % (lat, lon))
     req = urllib.request.Request(url, headers={"User-Agent": "CubeCompanion/1.0"})
-    cur = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())["current"]
-    return dict(temp=round(cur["temperature_2m"]), code=cur["weather_code"], kind=kind_of(cur["weather_code"]), wind=round(cur["wind_speed_10m"]), day=bool(cur["is_day"]), at=time.time())
+    reply = json.loads(urllib.request.urlopen(req, timeout=8).read().decode()); cur = reply["current"]
+    return dict(temp=round(cur["temperature_2m"]), code=cur["weather_code"], kind=kind_of(cur["weather_code"]), wind=round(cur["wind_speed_10m"]), day=bool(cur["is_day"]), at=time.time(), hours=hours_from(reply.get("hourly"), cur.get("time", "")))
 
 class Weather:
     """Keeps the latest reading; refreshes in a thread every 30 minutes. `data` is None until the first answer."""

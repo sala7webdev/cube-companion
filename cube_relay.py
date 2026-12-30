@@ -86,13 +86,25 @@ class Relay:
         while job:
             path, body, done = job
             code, data = self.request(path, body)
+            if path == "/send": self.log("send %s -> %s %s" % (body.get("kind"), code, data.get("error", "")))
             if done: self.results.put(("done", done, (code, data)))
             try: job = self.jobs.get_nowait()
             except queue.Empty: job = None
-        code, data = self.request("/sync", dict(self.me(), busy=self.mode == "busy" or self.mode == "auto" and bool(self.busy_now), hidden=self.mode == "offline"))
+        code, data = self.request("/sync", dict(self.me(), busy=self.mode == "busy" or self.mode == "auto" and bool(self.busy_now), hidden=self.mode == "offline", held=bool(self.busy_now)))
+        if code != 200: self.log("sync failed: %s %s" % (code, data.get("error", "")))
         self.results.put(("sync", None, data) if code == 200 else ("down", None, None))
 
+    def log(self, line):
+        """What happened to friends and messages, for finding faults: times and results, never what anyone wrote."""
+        try:
+            path = os.path.join(os.path.dirname(self.account.path), "friends.log")
+            if os.path.exists(path) and os.path.getsize(path) > 200000: os.replace(path, path + ".old")
+            with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a", encoding="utf-8") as f:
+                f.write(time.strftime("%m-%d %H:%M:%S ") + line + "\n")
+        except OSError: pass
+
     busy_now = False
+    receipts = False        # the relay says when a message was picked up
     def run(self):
         while not self.stopped:                                         # the first news at once
             self.wake.clear(); self.step()
@@ -112,12 +124,14 @@ class Relay:
             else: self.take(data, now)
 
     def take(self, data, now):
-        self.connected = True; before = dict(self.ids); items = []; ids = {}; states = {}
+        self.connected = True; self.receipts = bool(data.get("receipts")); before = dict(self.ids); items = []; ids = {}; states = {}
         if "username" in data and data["username"] != self.account.data.get("name", ""):      # the relay has the true one
             self.account.data["name"] = data["username"]; self.account.save(); self.news.append(("named", None))
         for f in data.get("friends", []):
             name = self.unique(G.clean(f.get("name", ""), G.MAX_NAME) or "صاحب", ids, f["id"])
             ids[name] = f["id"]; states[name] = f.get("status", "offline"); items.append(dict(name=name, style=G.safe_style(f.get("style"))))
+        if states != self.states or not self.synced:
+            self.log("friends: " + (", ".join("%s=%s" % kv for kv in states.items()) or "none") + (" | relay receipts" if self.receipts else " | no receipts"))
         self.ids, self.states, self.friends.items = ids, states, items
         for name, i in before.items():
             if i not in ids.values(): self.news.append(("removed", name))
@@ -136,9 +150,12 @@ class Relay:
         by_id = {i: n for n, i in ids.items()}
         for e in data.get("events", []):
             name = by_id.get(e.get("from"))
-            if not name: continue
+            if not name:
+                self.log("dropped %s: sender is not on the list" % e.get("kind")); continue
+            if e.get("kind") != "game": self.log("received %s about/from %s, %ss old" % (e.get("kind"), name, e.get("age", "-")))
             if e.get("kind") in ("visit", "reply"):
                 self.visits.append((e["kind"], G.Message(name, e.get("text", ""), now - max(0, e.get("age", 0)), self.friends.style(name))))
+            elif e.get("kind") == "got": self.news.append(("got_held" if e.get("held") else "got", name))
             elif e.get("kind") == "game": self.games.append((e.get("op"), name, e.get("cell")))
 
     @staticmethod
