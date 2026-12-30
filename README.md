@@ -10,6 +10,7 @@ reminds you to drink water, stand up and rest your eyes, keeps your tasks, shows
 - **Prayer popup:** a big popup at the time of the adhan.
 - **Dominoes:** against one, two or three of the family; with four players each takes a side of the table.
 - **Stays out of the way:** any cube stops while the mouse is on it, and can be dragged. Hide Cube and it stays hidden until you call it back; "go home" sends all three away but keeps the program running, so timed tasks and the adhan still pop up.
+- **Friends (optional, off by default):** add each other by username or invite code, send short messages that your Cube carries to their screen, and play X-O. See the privacy page; the relay is in `relay/`.
 - **One-click update:** once a day Cube asks GitHub for the newest version number. Press the button and Cube downloads it, checks it, installs it and restarts; nothing is downloaded before you press. A source checkout (a folder with `.git`) only gets the download page. The check can be switched off in the settings.
 - **Snooze countdown:** a snoozed reminder shows a small timer and stays quiet until it ends.
 

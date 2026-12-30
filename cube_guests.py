@@ -11,7 +11,7 @@ Only people the user added to the friends list get through. The list (names and 
 Messages live in memory only. They are never written to a file or a log, never treated as a command,
 and always drawn as plain text.
 """
-import os, sys, json, math, random, secrets, time, unicodedata
+import os, re, sys, json, math, random, secrets, time, unicodedata
 import cairo, gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
 gi.require_version("Rsvg", "2.0")
@@ -96,7 +96,20 @@ class Codes:
             os.replace(self.path + ".new", self.path)
         except OSError as e: self.error = e
 
-CODE_ERRORS = dict(bad="الكود ده مش مظبوط. ٨ حروف وأرقام.", own="ده الكود بتاعك إنت! ابعته لصاحبك.", used="الكود ده اتستخدم قبل كده.", full="القايمة مليانة.")
+CODE_ERRORS = dict(bad="الكود ده مش مظبوط. ٨ حروف وأرقام.", own="ده الكود بتاعك إنت! ابعته لصاحبك.", used="الكود ده اتستخدم قبل كده.", full="القايمة مليانة.", noname="اختار اسم مستخدم الأول.")
+
+USERNAME = re.compile(r"(?!.*__)[a-z][a-z0-9_]{1,18}[a-z0-9]")       # the same as in relay/worker.js
+
+def username(text):
+    """The username as it will be saved (small letters), or None when it breaks the rules. Spaces are refused, not removed."""
+    text = str(text).lower()
+    return text if USERNAME.fullmatch(text) else None
+
+NAME_RULES = "من ٣ لـ ٢٠: حروف إنجليزي وأرقام و _ ، يبدأ بحرف، من غير مسافات."
+NAME_ERRORS = dict(format="الاسم ده مش مظبوط. " + NAME_RULES, taken="الاسم ده مأخود، جرّب غيره.", slow="غيّرت كتير. استنى شوية.")
+
+ADD_ERRORS = dict(nobody="مفيش حد بالاسم ده.", self="ده اسمك إنت!", friend="إنتو أصحاب أصلاً.", full="القايمة مليانة.",
+                  slow="محاولات كتير. استنى شوية.", noname="اختار اسمك إنت الأول.")
 
 def full_look(style):
     """A friend's whole look: Cube's plain one with the friend's choices on top, never the user's own clothes."""
@@ -199,7 +212,13 @@ class FakeFriend:
     def send(self, text, now, name, delay=12):
         """The user's own message goes out; the friend writes back a little later. Nothing is kept of what was sent."""
         self.queue.append((now + delay, "reply", name, self.REPLIES[self.n % len(self.REPLIES)])); self.n += 1
-    def reply_to(self, text, now): """The user's answer to a visit. The pretend friend has nothing to add."""
+    real = False
+    def reply_to(self, text, now, name=None, to_reply=False): """The user's answer to a visit. The pretend friend has nothing to add."""
+    def answer(self, name, yes): pass
+    def remove(self, name): pass
+    def game_accept(self, name): pass
+    def game_move(self, name, cell): pass
+    def game_again(self, name): pass
     def poll(self, now):
         due = [q for q in self.queue if q[0] <= now]; self.queue = [q for q in self.queue if q[0] > now]
         return [(kind, Message(name, text, at, self.friends.style(name))) for at, kind, name, text in due]
@@ -218,8 +237,9 @@ class Visits:
         dt = 0 if self.last is None else max(0, now - self.last); self.last = now; self.held = held
         for kind, m in self.source.poll(now):
             if not self.source.friends.has(m.name): m.wipe(); continue          # not on the list: it never arrives
-            if kind == "visit": self.queue.append(m)
-            elif self.sent_away: self.reply = m; self.reply_state = "waiting"; self.sent_away = False; self.events.append("reply")
+            if kind == "reply" and self.sent_away and m.name == self.sent_to and self.reply is None:
+                self.reply = m; self.reply_state = "waiting"; self.sent_away = False; self.events.append("reply")
+            else: self.queue.append(m)                    # a visit, or an answer that arrives as one
         for m in [m for m in self.queue if now - m.sent >= LIFE_SECONDS]: m.wipe(); self.queue.remove(m)
         if self.msg is None and self.queue:
             self.msg = self.queue.pop(0); self.state = "waiting"; self.opened = False; self.left = READ_SECONDS
@@ -254,14 +274,14 @@ class Visits:
         """Send an answer and forget the original at once."""
         text = clean(text)
         if self.state != "open" or not text: return False
-        self.source.reply_to(text, now); self.drop("answered"); return True
+        self.source.reply_to(text, now, self.msg.name); self.drop("answered"); return True
     @property
     def has_envelope(self): return self.msg is not None and self.state in ("envelope", "closed")
     def take_events(self):
         out, self.events = self.events, []
         return out
     # -- our own message to the friend, and what comes back
-    def can_send(self): return not self.sent_away and self.reply is None
+    def can_send(self): return (self.source.real or not self.sent_away) and self.reply is None     # a real friend may take long
     def send(self, text, now, name):
         text = clean(text)
         if not text or not self.can_send() or not self.source.friends.has(name) or self.source.status(name) != "online": return False
@@ -280,22 +300,22 @@ class Visits:
         """Closed or answered: either way it is gone."""
         if self.reply is None: return
         answer = clean(answer or "")
-        if answer: self.source.reply_to(answer, now)
+        if answer: self.source.reply_to(answer, now, self.reply.name, to_reply=True)
         self.reply.wipe(); self.reply = None; self.reply_state = None
 
 # --------------------------------------------------------------------------- X-O with a friend
 class Match:
     """The board and whose turn it is. The user is X, the friend is O; they take turns to start."""
-    def __init__(self, name):
-        self.name = name; self.playing = False; self.first = "you"; self.score = dict(you=0, them=0, draw=0); self.new_round()
+    def __init__(self, name, mine="X", first="you"):
+        self.name = name; self.mine = mine; self.theirs = "O" if mine == "X" else "X"; self.playing = False; self.first = first; self.score = dict(you=0, them=0, draw=0); self.new_round()
     def new_round(self):
         self.board = [""] * 9; self.turn = self.first; self.first = "them" if self.first == "you" else "you"; self.result = None; self.line = None
     def play(self, who, cell):
         """False for a move that is not allowed (whoever sent it)."""
         if not self.playing or self.result or who != self.turn or not isinstance(cell, int) or not 0 <= cell < 9 or self.board[cell]: return False
-        self.board[cell] = "X" if who == "you" else "O"
+        self.board[cell] = self.mine if who == "you" else self.theirs
         mark, line = games2.winner(self.board)
-        if mark: self.result = "you" if mark == "X" else "them"; self.line = line
+        if mark: self.result = "you" if mark == self.mine else "them"; self.line = line
         elif all(self.board): self.result = "draw"
         else: self.turn = "them" if who == "you" else "you"
         if self.result: self.score[self.result] += 1
@@ -318,7 +338,7 @@ class FriendXO(games2.XO):
         m = self.match; self.b = m.board; self.line = m.line
         self.pill("you", "إنت: " + ui.ar(m.score["you"])); self.pill("them", m.name + ": " + ui.ar(m.score["them"])); self.pill("draw", "تعادل: " + ui.ar(m.score["draw"]))
         if m.result: self.hint.set_text(dict(you="كسبت! برافو عليك.", them=m.name + " كسب! جولة تانية؟", draw="تعادل.. حبايب.")[m.result])
-        else: self.hint.set_text("دورك.. إنت X." if m.turn == "you" else "دور %s.." % m.name)
+        else: self.hint.set_text("دورك.. إنت %s." % m.mine if m.turn == "you" else "دور %s.." % m.name)
         self.da.queue_draw()
 
 # --------------------------------------------------------------------------- the message window
@@ -370,7 +390,7 @@ class Guests:
         self.trip = False; self.hello_at = None
         self.codes = Codes(os.path.join(os.path.dirname(source.friends.path), "codes.json")); self.requests = []; self.news = []
         self.friends_win = self.invite_win = self.code_win = None
-        self.match = self.game_win = None
+        self.match = self.game_win = None; self.challenge = None; self.sent_at = 0.0
     @property
     def main(self): return self.app.world.cube
     @property
@@ -383,6 +403,7 @@ class Guests:
         """The main Cube is free to say something without covering a reminder."""
         c = self.main
         return c.mode == "roam" and not c.away and not self.app.world.brain.active and not (c.bubble and c.bubble.get("buttons"))
+    def msg_open(self): return self.visits.msg is not None
     # -- per frame
     def update(self, dt):
         now = self.clock(); v = self.visits; held = self.held()
@@ -403,7 +424,8 @@ class Guests:
             elif self.kind == "visit" and v.opened: self.window.set_left(v.left)
         self.update_friends(now, held)
         self.update_game(now, held)
-        if self.cube or v.reply is not None or v.sent_away or self.requests or self.news or (self.match and not self.match.playing): self.hush()
+        if self.source.real: self.source.fast = bool(self.match or v.sent_away or self.invite_win or self.code_win or self.msg_open())
+        if self.cube or v.reply is not None or (v.sent_away and not self.source.real) or self.requests or self.news or (self.match and not self.match.playing): self.hush()
         self.update_trip(held)
     def hush(self):
         """No rides or idle jokes while a visit is going on: they would talk over it."""
@@ -511,22 +533,61 @@ class Guests:
         if added and first: self.source.visit(self.clock(), 8, added)          # demo: the first friend drops by
         return added
     def remove_friend(self, name):
-        self.source.friends.remove(name); self.visits.forget(name)
+        self.source.remove(name); self.source.friends.remove(name); self.visits.forget(name)
         if self.match and self.match.name == name: self.end_game()
         if self.window: self.close_window()
     def open_friends(self):
         if getattr(self, "friends_win", None): self.friends_win.destroy()
-        win = self.friends_win = ui.PopWindow(self.center(), "قايمة الأصحاب", "اللي في القايمة دي بس يقدروا يزوروك ويبعتولك. دي تجربة: ردودهم متألّفة.", close_on_blur=False)
+        win = self.friends_win = ui.PopWindow(self.center(), "قايمة الأصحاب", "اللي في القايمة دي بس يقدروا يزوروك ويبعتولك." + ("" if self.source.real else " دي تجربة: ردودهم متألّفة."), close_on_blur=False)
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); scroll = Gtk.ScrolledWindow(); scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroll.set_propagate_natural_height(True); scroll.set_max_content_height(max(200, self.app.H - 320)); scroll.add(rows); win.box.pack_start(scroll, False, False, 0)
         def button(label, fn):
             b = Gtk.Button(label=label); b.get_style_context().add_class("cmd-go"); b.connect("clicked", lambda *_: fn()); return b
+        if self.source.real and not self.source.on:           # nothing leaves this computer before a yes
+            text = Gtk.Label(label="الأصحاب محتاجين نت: اسمك وشكل الكيوبي وقايمة أصحابك بيتحفظوا على سيرفر صغير. الرسايل بتعدّي عليه ومش بتتحفظ."); text.set_xalign(0)
+            text.set_line_wrap(True); text.set_max_width_chars(40); text.get_style_context().add_class("home-sub"); rows.pack_start(text, False, False, 0)
+            def enable(): self.source.switch_on(); self.open_friends()
+            self.enable_button = Gtk.Button(label="فعّل الأصحاب"); self.enable_button.get_style_context().add_class("cmd-go"); self.enable_button.connect("clicked", lambda *_: enable())
+            win.box.pack_start(self.enable_button, False, False, 0)
+            win.connect("destroy", lambda *_: setattr(self, "friends_win", None) if self.friends_win is win else None)
+            rows.show_all(); win.finish(); return
         shown = [None]; win.rows = rows
+        off = None
+        if self.source.real:
+            named = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); win.box.pack_start(named, False, False, 0); win.named = named
+            def icon(glyph, tip, fn):
+                b = Gtk.Button(label=glyph); b.set_tooltip_text(tip); b.get_style_context().add_class("home-x"); b.set_valign(Gtk.Align.CENTER); b.connect("clicked", lambda *_: fn()); return b
+            def show_name(editing=False):
+                """A saved username is a label with copy and edit; without one, or while editing, it is a box to type in."""
+                for child in named.get_children(): child.destroy()
+                mine = username(self.source.account.data.get("name", "")) or ""
+                win.name_entry = win.name_label = win.name_copy = win.name_edit = win.name_note = None
+                line = Gtk.Box(spacing=8); named.pack_start(line, False, False, 0)
+                if mine and not editing:
+                    l = win.name_label = Gtk.Label(label="\u200e@" + mine); l.set_xalign(0); l.get_style_context().add_class("home-title"); line.pack_start(l, True, True, 0)
+                    def copy(): self.copy(mine); win.name_copy.set_label("✓")
+                    win.name_copy, win.name_edit = icon("⧉", "انسخ الاسم", copy), icon("✎", "غيّر الاسم", lambda: show_name(True))
+                    line.pack_start(win.name_copy, False, False, 0); line.pack_start(win.name_edit, False, False, 0)
+                else:
+                    e = win.name_entry = Gtk.Entry(); e.set_max_length(MAX_NAME); e.set_text(mine); e.set_direction(Gtk.TextDirection.LTR)
+                    e.get_style_context().add_class("cmd-entry"); e.set_placeholder_text("username")
+                    note = win.name_note = Gtk.Label(label=NAME_RULES); note.set_xalign(0); note.set_line_wrap(True); note.set_max_width_chars(40); note.get_style_context().add_class("home-sub")
+                    def keep(*_):
+                        name = username(e.get_text())
+                        if not name: note.set_text(NAME_ERRORS["format"]); return
+                        note.set_text("بشوف الاسم متاح ولا لأ.."); self.source.set_name(name)
+                    e.connect("activate", keep); line.pack_start(e, True, True, 0); line.pack_start(button("احفظ", keep), False, False, 0)
+                    named.pack_start(note, False, False, 0)
+                    if editing: e.grab_focus()
+                named.show_all()
+            show_name(); win.show_name = show_name
+            off = win.off = Gtk.Label(label="مش واصل للسيرفر دلوقتي.. بحاول."); off.get_style_context().add_class("home-sub"); win.box.pack_start(off, False, False, 0)
+            off.set_no_show_all(True); off.set_visible(not self.source.connected)
         def fill():
             for child in rows.get_children(): child.destroy()
             names = self.source.friends.names()
             if not names and not self.requests:
-                l = Gtk.Label(label="لسه مفيش حد. ادعي صاحبك، أو اكتب الكود اللي بعتهولك."); l.get_style_context().add_class("home-sub"); rows.pack_start(l, False, False, 0)
+                l = Gtk.Label(label="لسه مفيش حد. ضيفه باسمه، أو ابعتله كود دعوة."); l.get_style_context().add_class("home-sub"); rows.pack_start(l, False, False, 0)
             for name in list(self.requests):                # nobody gets in without a yes
                 line = Gtk.Box(spacing=10)
                 l = Gtk.Label(label=name + " عايز يضيفك"); l.set_xalign(0); l.get_style_context().add_class("home-title"); line.pack_start(l, True, True, 0)
@@ -551,12 +612,21 @@ class Guests:
                 rows.pack_start(line, False, False, 0)
             shown[0] = [self.source.status(n) for n in names]
             rows.show_all()
+        if self.source.real:                                   # add someone by their username
+            line = Gtk.Box(spacing=8); e = win.add_entry = Gtk.Entry(); e.set_max_length(MAX_NAME + 1); e.set_direction(Gtk.TextDirection.LTR)
+            e.get_style_context().add_class("cmd-entry"); e.set_placeholder_text("@username")
+            note = win.add_note = Gtk.Label(label="اكتب اسم صاحبك عشان تضيفه."); note.set_xalign(0); note.set_line_wrap(True); note.set_max_width_chars(40); note.get_style_context().add_class("home-sub")
+            def ask(*_): note.set_text(self.add_by_name(e.get_text()))
+            e.connect("activate", ask); win.add_button = button("ضيف", ask)
+            line.pack_start(e, True, True, 0); line.pack_start(win.add_button, False, False, 0)
+            win.box.pack_start(line, False, False, 0); win.box.pack_start(note, False, False, 0)
         row = Gtk.Box(spacing=8); row.set_homogeneous(True)
         self.invite_button, self.code_button = button("ادعي صاحب", self.open_invite), button("عندي كود", self.open_code)
         row.pack_start(self.invite_button, True, True, 0); row.pack_start(self.code_button, True, True, 0)
         win.fill = fill
         def follow():                                  # a friend comes or goes while the list is open
             if self.friends_win is not win or not win.get_visible(): return False
+            if off: off.set_visible(not self.source.connected)          # the line goes as soon as we are through
             if [self.source.status(n) for n in self.source.friends.names()] != shown[0]: fill()
             return True
         win.connect("destroy", lambda *_: setattr(self, "friends_win", None) if self.friends_win is win else None)
@@ -565,16 +635,22 @@ class Guests:
     # -- becoming friends
     def open_invite(self):
         """A new one-time code to send to a friend."""
+        if self.needs_name(): return
         self.take_over()
-        code = self.codes.new(); self.source.invite(code, self.clock())
+        code = None if self.source.real else self.codes.new()
+        self.source.invite(code, self.clock())
         win = self.invite_win = ui.PopWindow(self.center(), "ادعي صاحب", "ابعت الكود ده لصاحبك. بيتستخدم مرة واحدة، ومحدش يتضاف غير لما توافق.", close_on_blur=False)
-        show = Gtk.Label(label="\u200e" + pretty_code(code)); show.set_selectable(True); show.set_markup('<span size="xx-large" font_family="monospace" weight="bold">\u200e%s</span>' % pretty_code(code))
-        show.get_style_context().add_class("home-title"); win.box.pack_start(show, False, False, 8); win.code, win.label = code, show
+        show = Gtk.Label(label="بجيب الكود.."); show.set_selectable(True)
+        show.get_style_context().add_class("home-title"); win.box.pack_start(show, False, False, 8); win.label = show
         copy = Gtk.Button(label="انسخ الكود"); copy.get_style_context().add_class("cmd-go")
-        def copied(*_): self.copy(pretty_code(code)); copy.set_label("اتنسخ ✓")
+        def copied(*_):
+            if win.code: self.copy(pretty_code(win.code)); copy.set_label("اتنسخ ✓")
         copy.connect("clicked", copied); win.box.pack_start(copy, False, False, 0); win.copy_button = copy
         win.connect("destroy", lambda *_: self.back_to_list("invite_win", win))
-        win.finish(); show.select_region(0, 0)
+        self.show_code(win, code); win.finish(); show.select_region(0, 0)
+    def show_code(self, win, code):
+        win.code = code
+        if code: win.label.set_markup('<span size="xx-large" font_family="monospace" weight="bold">\u200e%s</span>' % pretty_code(code))
     def take_over(self):
         """One friends screen at a time: they are all centred, so two would cover each other."""
         for name in ("friends_win", "invite_win", "code_win"):
@@ -585,10 +661,24 @@ class Guests:
         if getattr(self, attr) is not win: return
         setattr(self, attr, None)
         if not self.held(): self.open_friends()
+    def needs_name(self):
+        """Real friends see a username, so one is chosen first."""
+        if not self.source.real or username(self.source.account.data.get("name", "")): return False
+        win = self.friends_win
+        if win and getattr(win, "name_note", None): win.name_note.set_text(CODE_ERRORS["noname"] + " " + NAME_RULES); win.name_entry.grab_focus()
+        return True
+    def add_by_name(self, text):
+        """Ask for a friend by username. Returns what to say under the box."""
+        if self.needs_name(): return ADD_ERRORS["noname"]
+        name = username(text.strip().lstrip("@"))                      # a pasted name may carry @ or a space around it
+        if not name: return "الاسم ده مش مظبوط."
+        if name == self.source.account.data.get("name"): return ADD_ERRORS["self"]
+        self.source.add(name); return "ببعت الطلب.."
     def copy(self, text):
         clip = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD); clip.set_text(text, -1); clip.store()
     def open_code(self):
         """Type or paste the code a friend sent."""
+        if self.needs_name(): return
         self.take_over()
         win = self.code_win = ui.PopWindow(self.center(), "عندي كود", "اكتب أو الزق الكود اللي صاحبك بعتهولك.", close_on_blur=False)
         row = Gtk.Box(spacing=8); e = Gtk.Entry(); e.set_max_length(16); e.set_size_request(280, -1); e.set_placeholder_text("XXXX-XXXX"); e.set_direction(Gtk.TextDirection.LTR)
@@ -606,29 +696,69 @@ class Guests:
     def redeem(self, text):
         """None when the request went out, else why not."""
         if len(self.source.friends.names()) >= MAX_FRIENDS: return "full"
-        code, why = self.codes.check(text)
-        if why: return why
-        self.codes.spend(code); self.source.redeem(code, self.clock())
+        if self.source.real:                                  # the relay knows which codes are good
+            code = normal_code(text)
+            if not code: return "bad"
+        else:
+            code, why = self.codes.check(text)
+            if why: return why
+            self.codes.spend(code)
+        self.source.redeem(code, self.clock())
     def approve(self, name):
-        if name in self.requests: self.requests.remove(name); self.add_friend(name); self.answered_request()
+        if name not in self.requests: return
+        self.requests.remove(name)
+        if self.source.real: self.source.answer(name, True)          # they appear on the list with the next news
+        else: self.add_friend(name)
+        self.answered_request()
     def decline(self, name):
-        if name in self.requests: self.requests.remove(name); self.answered_request()
+        if name in self.requests: self.requests.remove(name); self.source.answer(name, False); self.answered_request()
     def answered_request(self):
         b = self.main.bubble
         if not self.requests and b and any(x[0] == "guest:requests" for x in b.get("buttons") or ()): self.main.bubble = None
     def refresh_list(self):
         if self.friends_win: self.friends_win.fill()
-    def update_friends(self, now, held):
-        for kind, name in self.source.poll_friends(now):
-            name = clean(name, MAX_NAME)
-            if not name or self.source.friends.has(name): continue
-            if kind == "request":
-                self.requests.append(name); self.news.append("%s عايز يضيفك!" % name)
-                if self.invite_win: self.invite_win.destroy()
-            elif kind == "added" and self.add_friend(name):
+    def friend_news(self, kind, name):
+        if kind == "named":                                     # "name" is why the username was refused, or None
+            win = self.friends_win
+            if win and getattr(win, "show_name", None):
+                if name is None: win.show_name()
+                elif win.name_note: win.name_note.set_text(NAME_ERRORS.get(name, "مقدرتش أوصل للسيرفر. جرّب تاني."))
+            return
+        if kind == "code":
+            if self.invite_win:
+                if name: self.show_code(self.invite_win, name)
+                else: self.invite_win.label.set_text("مقدرتش أجيب كود. جرّب تاني.")
+            return
+        if kind == "asked":                                     # "name" is why it failed, or None
+            win = self.friends_win
+            if win and getattr(win, "add_note", None):
+                win.add_note.set_text(ADD_ERRORS.get(name, "مقدرتش أوصل للسيرفر. جرّب تاني.") if name else "بعتّ الطلب.. مستني صاحبك يوافق.")
+                if not name: win.add_entry.set_text("")
+            return
+        if kind == "redeemed":                                  # "name" is why it failed, or None
+            if self.code_win:
+                if name:
+                    self.code_win.note.set_text(CODE_ERRORS.get(name, "مقدرتش أوصل للسيرفر. جرّب تاني."))
+                    self.code_win.entry.set_sensitive(True); self.code_win.go.set_sensitive(True)
+            return
+        name = clean(name, MAX_NAME)
+        if not name: return
+        if kind == "request":
+            if name not in self.requests: self.requests.append(name); self.news.append("%s عايز يضيفك!" % name)
+            if self.invite_win: self.invite_win.destroy()
+        elif kind == "request_gone":
+            if name in self.requests: self.requests.remove(name); self.answered_request()
+        elif kind == "added":
+            if self.source.real or self.add_friend(name):
                 self.news.append("%s وافق.. بقيتوا أصحاب!" % name)
                 if self.code_win: self.code_win.destroy()
-            self.refresh_list()
+        elif kind == "removed":
+            self.visits.forget(name)
+            if self.match and self.match.name == name: self.end_game(tell=False)
+        elif kind == "failed": self.news.append("الرسالة لـ %s ماوصلتش." % name)
+        self.refresh_list()
+    def update_friends(self, now, held):
+        for kind, name in self.source.poll_friends(now): self.friend_news(kind, name)
         if self.news and not held and self.can_interrupt():
             text = self.news.pop(0)
             if self.requests: self.main.say(text, 3600, mood="w", buttons=(("guest:requests", "شوف الطلب"),))
@@ -642,12 +772,33 @@ class Guests:
         if self.source.status(name) != "online" or self.held(): return
         self.end_game(); self.match = Match(name); self.source.game_invite(name, self.clock())
         if self.can_interrupt(): self.say(self.main, "بعتّ لـ %s.. مستنيين يقبل." % name, 3)
+    def accept_game(self):
+        name, self.challenge = self.challenge, None; self.main.bubble = None
+        if not name or not self.source.friends.has(name): return
+        self.end_game(); self.match = Match(name, mine="O", first="them"); self.match.playing = True; self.source.game_accept(name)
     def update_game(self, now, held):
         for kind, name, value in self.source.poll_game(now):
             m = self.match
+            if kind == "invite":                                  # the friend asks us
+                if not (m and m.playing):
+                    if m and m.name == name:                      # we asked each other: the one asked second accepts
+                        self.match = None
+                    self.challenge = name
+                continue
+            if kind == "end" and self.challenge == name:
+                self.challenge = None
+                if self.main.bubble and any(x[0] == "guest:play" for x in self.main.bubble.get("buttons") or ()): self.main.bubble = None
             if not m or name != m.name: continue
-            if kind == "start": m.playing = True; self.their_go()
+            if kind in ("start", "accept"): m.playing = True; self.their_go()
             elif kind == "move" and m.play("them", value) and self.game_win: self.game_win.show_match()
+            elif kind == "again" and m.playing:
+                m.new_round()
+                if self.game_win: self.game_win.show_match()
+            elif kind == "end":
+                self.end_game(tell=False); self.news.append("%s قفل اللعبة." % name)
+        if self.challenge and not held and self.can_interrupt():
+            if not (self.main.bubble and any(x[0] == "guest:play" for x in self.main.bubble.get("buttons") or ())):
+                self.main.say("%s عايز يلعب إكس أو!" % self.challenge, 3600, mood="w", buttons=(("guest:play", "يلا"), ("guest:noplay", "مش دلوقتي")))
         m = self.match
         if not m or not m.playing: return
         if held:                                                   # a meeting or a shared screen: the board waits
@@ -659,22 +810,24 @@ class Guests:
         m = self.match
         if m and m.turn == "them" and not m.result: self.source.game_turn(m.name, m.board, self.clock())
     def move(self, cell):
-        if self.match and self.match.play("you", cell): self.game_win.show_match(); self.their_go()
+        if self.match and self.match.play("you", cell):
+            self.source.game_move(self.match.name, cell); self.game_win.show_match(); self.their_go()
     def again(self):
-        if not self.match: return
-        self.source.game_end(self.match.name); self.match.new_round(); self.game_win.show_match(); self.their_go()
+        if not self.match or (self.source.real and not self.match.result): return        # not in the middle of a round
+        self.source.game_end(self.match.name) if not self.source.real else self.source.game_again(self.match.name)
+        self.match.new_round(); self.game_win.show_match(); self.their_go()
     def game_closed(self, win):
         if self.game_win is not win: return
         self.game_win = None; self.end_game()
-    def end_game(self):
+    def end_game(self, tell=True):
         m, self.match = self.match, None; win, self.game_win = self.game_win, None
-        if m: self.source.game_end(m.name)
+        if m and tell: self.source.game_end(m.name)
         if win: win.destroy()
     # -- our Cube goes and comes back
     def start_trip(self):
         w = self.app.world; c = self.main
         if w.family.match and any(p.key == "main" for p in w.family.match.p): w.family.stop()
-        self.trip = True; c.trip = True; c.ride = None; c.lift = 0.0; c.props = None; c.override = None
+        self.trip = True; self.sent_at = self.clock(); c.trip = True; c.ride = None; c.lift = 0.0; c.props = None; c.override = None
         c.t = max(160, min(self.app.W - 160, c.px)); c.mode = "pop"; c.pop_dir = -1; c.pop_t = 0.0
         self.say(c, "رايح أوصّلها وراجع!", 1.6)
     def reminder_due(self):
@@ -689,6 +842,8 @@ class Guests:
         v = self.visits
         if self.trip and self.reminder_due() and not held:
             self.come_home(lambda: None)                       # a reminder matters more than the errand
+        if self.trip and self.source.real and v.reply is None and self.clock() - self.sent_at > 15:
+            self.come_home(lambda: self.say(self.main, "وصّلتها! لما يرد هقولك.", 4))        # no standing outside for half an hour
         if v.reply is None or v.reply_state != "waiting" or held: return
         def tell():
             if v.reply: self.say(self.main, "رجعتلك برد من %s!" % v.reply.name, 3600, buttons=(("guest:reply", "افتح الرد"),))
@@ -699,6 +854,10 @@ class Guests:
         if button == "guest:open": self.open_message()
         elif button == "guest:reply": self.open_reply()
         elif button == "guest:requests": self.main.bubble = None; self.open_friends()
+        elif button == "guest:play": self.accept_game()
+        elif button == "guest:noplay":
+            if self.challenge: self.source.game_end(self.challenge)
+            self.challenge = None; self.main.bubble = None
     def click(self, x, y):
         """True when the click was for the visitor or the envelope."""
         g = self.cube

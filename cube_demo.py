@@ -27,6 +27,7 @@ import cube_props as P
 import cube_system as system
 import cube_season as season
 import cube_guests as guests
+import cube_relay as relay
 import cube_ui as ui
 import cube_games as games
 import cube_games2 as games2
@@ -1457,6 +1458,16 @@ class App:
     def show_again(self):
         """The shortcut or opening Cube again: everyone comes back, even if the screen is still full or shared."""
         self.show_anyway = True; self.screen_tick()
+    def start_friends(self, url=None):
+        """Real friends through the relay; off until switched on in the friends list. --relay is for another relay."""
+        account = relay.Account()
+        if url:
+            if not relay.allowed_url(url): return False
+            account.data["url"] = url.rstrip("/"); account.save()
+        source = relay.Relay(account, style=lambda: {k: self.cfg["style_" + k] for k in ui.OPTIONS},
+                             busy=lambda: bool(self.world.guests and self.world.guests.held()))
+        self.world.guests = guests.Guests(self, source, self.world.make_guest)
+        return True
     def start_visits(self, delay=None, clock=time.time):
         friend = guests.FakeFriend(guests.Friends())
         self.world.guests = guests.Guests(self, friend, self.world.make_guest, clock)
@@ -1968,12 +1979,14 @@ def main():
     ap.add_argument("--debug", action="store_true")
     ap.add_argument("--ask", action="store_true", help="open the request window of the running Cube (used by the keyboard shortcut)")
     ap.add_argument("--demo-visit", action="store_true", help="try visits from a pretend friend (local only, nothing is sent anywhere)")
+    ap.add_argument("--relay", default=None, help="address of the friends relay (https://...), remembered for next time")
     a = ap.parse_args()
     if a.ask and shortcut.send("ask"): return
     if a.demo_visit and not a.seconds and shortcut.send("show"): return print("Cube is already running. Close it first, then start the demo.")
     if not a.ask and not a.seconds and shortcut.send("show"): return      # already running: just call him back
     app = App(a); app.show()
     if a.demo_visit: app.start_visits(delay=8)
+    elif not a.seconds and not app.start_friends(a.relay) and a.relay: print("The relay address must start with https://")
     def heard(m):
         app.show_again(); app.world.come_back()
         if m == "ask": app.open_command()
