@@ -29,6 +29,17 @@ export class Hub {
     this.hits = new Map();  // rate limits
   }
 
+  // Cloudflare drops an idle object's memory after about 10 seconds, and Cubes ask less often than that.
+  // A running timer keeps the memory (messages, who is online) for as long as anyone is around.
+  stayAwake() {
+    this.timer ??= setInterval(() => {
+      const now = Date.now();
+      for (const [id, s] of this.seen) if (now - s.at > ONLINE_MS) this.seen.delete(id);
+      for (const [id, list] of this.inbox) if (list.every((e) => now - e.at >= MESSAGE_MS)) this.inbox.delete(id);
+      if (!this.seen.size && !this.inbox.size) { clearInterval(this.timer); this.timer = null; }
+    }, 5000);
+  }
+
   limited(key, max, ms) {
     const now = Date.now(), list = (this.hits.get(key) || []).filter((t) => now - t < ms);
     list.push(now); this.hits.set(key, list);
@@ -43,7 +54,7 @@ export class Hub {
 
   status(id) {
     const s = this.seen.get(id);
-    return !s || Date.now() - s.at > ONLINE_MS ? "offline" : s.busy ? "busy" : "online";
+    return !s || s.hidden || Date.now() - s.at > ONLINE_MS ? "offline" : s.busy ? "busy" : "online";
   }
 
   async user(id) { return await this.db.get("user:" + id); }
@@ -81,7 +92,8 @@ export class Hub {
     const mine = await this.friends(me);
 
     if (path === "/sync") {
-      this.seen.set(me, { at: Date.now(), busy: !!body.busy });
+      this.seen.set(me, { at: Date.now(), busy: !!body.busy, hidden: !!body.hidden });
+      this.stayAwake();
       const style = look(body.style);
       if (JSON.stringify(style) !== JSON.stringify(account.style)) await this.db.put("user:" + me, { ...account, style });
       const friends = [];
