@@ -293,6 +293,9 @@ button.cmd-go:disabled label { color: #7f8cab; }
 button.cmd-mini { border-radius: 11px; padding: 3px 12px; font-size: 13px; min-height: 24px; box-shadow: none; }
 .friend-name { font-size: 15px; font-weight: 900; color: #fff; }
 .friend-state { font-size: 12px; }
+progressbar.cmd-bar trough { min-height: 14px; border-radius: 8px; background: rgba(255,255,255,.14); background-image: none; border: none; }
+progressbar.cmd-bar progress { min-height: 14px; border-radius: 8px; background-image: linear-gradient(to right, #ffd23f, #ff9f43); border: none; }
+progressbar.cmd-bar text { color: #fff; font-size: 14px; font-weight: 900; }
 separator.cmd-sep { background: rgba(255,255,255,.18); min-height: 1px; }
 scrolledwindow.friends scrollbar { background: transparent; border: none; }
 scrolledwindow.friends scrollbar slider { min-width: 6px; border-radius: 4px; background: rgba(255,255,255,.28); }
@@ -1547,6 +1550,22 @@ class PrayerWindow(PopWindow):
             grid.attach(a, 0, i, 1, 1); grid.attach(b, 1, i, 1, 1)
         n = Gtk.Label(label=data["next_text"]); n.set_xalign(0); n.get_style_context().add_class("next-task"); self.box.pack_start(n, False, False, 0)
         self.finish()
+
+class UpdateWindow(PopWindow):
+    """What an update is doing, so nobody closes Cube in the middle of it."""
+    def __init__(self, center, version, on_page):
+        super().__init__(center, "تحديث كيوب" + (" " + ar(version) if version else ""), close_on_blur=False)
+        self.status = Gtk.Label(label="بحمّل التحديث.. ماتقفلش كيوب."); self.status.set_xalign(0); self.status.set_line_wrap(True); self.status.set_max_width_chars(40); self.status.get_style_context().add_class("home-sub")
+        self.bar = Gtk.ProgressBar(); self.bar.get_style_context().add_class("cmd-bar"); self.bar.set_show_text(True); self.bar.set_text(ar("0%")); self.bar.set_size_request(340, -1); self.shown = -1
+        self.page = Gtk.Button(label="نزّلها من الموقع"); self.page.get_style_context().add_class("cmd-go"); self.page.connect("clicked", lambda *_: on_page()); self.page.set_no_show_all(True)
+        for w in (self.status, self.bar, self.page): self.box.pack_start(w, False, False, 0)
+        self.finish()
+    def progress(self, done, total):
+        if not total: self.bar.pulse(); return
+        pc = min(100, int(done * 100 / total))
+        if pc != self.shown: self.shown = pc; self.bar.set_fraction(pc / 100.0); self.bar.set_text(ar("%d%%" % pc))
+    def installing(self): self.bar.set_fraction(1); self.status.set_text("اتحمّل.. بركّبه وأرجعلك. ممكن تظهر نافذة التركيب.")
+    def failed(self): self.status.set_text("التحديث مانفعش. نزّل النسخة الجديدة من الموقع وركّبها."); self.bar.hide(); self.page.show()
 
 class RenameWindow(PopWindow):
     def __init__(self, center, current, on_done):
