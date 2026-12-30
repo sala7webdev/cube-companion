@@ -1558,29 +1558,43 @@ class App:
     def tell_update(self):
         """A newer version is out: Cube says so when he is free, once a day at most."""
         v = self.updates.found; c = self.world.cube; b = self.world.brain
-        if not v or time.time() - self.update_said < updates.EVERY: return
+        if not v or getattr(self, "installing", False) or time.time() - self.update_said < updates.EVERY: return
         if c.mode != "roam" or c.away or c.bubble or c.quiet or c.suspended or c.grudge or b.active: return
         self.update_said = time.time()
         c.say(self.world.lines.render("فيه نسخة جديدة مني يا {addr}! (%s)" % ui.ar(v)), 40, mood="w",
               buttons=(("update:get", "حدّث دلوقتي" if updates.can_install() else "حمّلها"), ("update:later", "بعدين")))
     def get_update(self):
-        """One click: download, install and come back. Where that is not possible, the download page."""
+        """One click: download, install and come back, with a window that says how far it is."""
         if not updates.can_install(): return self.open_download()
-        if getattr(self, "installing", False): return
-        self.installing = True
-        self.world.cube.say("بحمّل التحديث… ثواني وأرجعلك", 600, mood="w")
+        win = getattr(self, "update_win", None)
+        if getattr(self, "installing", False):
+            if win: win.present()
+            return
+        self.installing = True; wa = self.wa; self.world.cube.bubble = None
+        if win: win.destroy()
+        win = self.update_win = ui.UpdateWindow((wa.x + wa.width / 2, wa.y + wa.height / 2), self.updates.found, self.open_download)
+        win.connect("destroy", lambda *_: setattr(self, "update_win", None) if self.update_win is win else None)
+        last = [0.0]
+        def progress(done, total):                           # from the download thread: a few times a second is plenty
+            if time.monotonic() - last[0] < .2 and done != total: return
+            last[0] = time.monotonic()
+            GLib.idle_add(lambda: (self.update_win and self.update_win.progress(done, total), False)[1])
         def work():
-            try: start = updates.install()
+            try: start = updates.install(progress)
             except Exception as e: GLib.idle_add(lambda err=e: (self.update_failed(err), False)[1])
             else: GLib.idle_add(lambda: (self.restart_updated(start), False)[1])
         threading.Thread(target=work, daemon=True).start()
     def restart_updated(self, start):
-        try: start()
-        except Exception as e: return self.update_failed(e)
-        Gtk.main_quit()
+        def go():
+            try: start()
+            except Exception as e: self.update_failed(e); return False
+            Gtk.main_quit(); return False
+        if not getattr(self, "update_win", None): return go()
+        self.update_win.installing(); GLib.timeout_add(1500, go)          # long enough to read it
     def update_failed(self, error):
         self.installing = False
         if self.debug: print("update failed:", error)
+        if getattr(self, "update_win", None): return self.update_win.failed()
         self.world.cube.say("معرفتش أحدّث نفسي. تحب تنزّلها من الموقع؟", 30, mood="w",
                             buttons=(("update:page", "افتح الصفحة"), ("update:later", "بعدين")))
     def check_update(self):

@@ -4,7 +4,7 @@ button; then the release is downloaded, checked against GitHub's SHA-256 for it,
 Nothing about the user is sent (GitHub sees the IP address, as with any visit)."""
 import hashlib, json, os, shutil, subprocess, sys, tarfile, tempfile, threading, time, urllib.request
 
-VERSION = "0.9.2"                  # raise this before every release: the build refuses a number that does not match
+VERSION = "0.9.3"                  # raise this before every release: the build refuses a number that does not match
 LATEST = "https://api.github.com/repos/sala7webdev/cube-companion/releases/latest"
 DOWNLOAD = "https://sala7webdev.github.io/cube-companion/#install"
 EVERY, RETRY = 24 * 3600, 3600
@@ -17,6 +17,7 @@ def newer(latest, current=VERSION): return numbers(latest) > numbers(current)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARK = os.path.join(os.path.expanduser("~"), ".config", "cube-companion", "updating")
+LOG = os.path.join(os.path.dirname(MARK), "update.log")      # what the Windows installer did, for when it fails
 ASSET = "CubeSetup.exe" if os.name == "nt" else "Cube-linux.tar.gz"
 LIMIT = 300 * 1024 * 1024
 
@@ -36,7 +37,7 @@ def can_install():
     if any(os.path.exists(os.path.join(HERE, n)) for n in (".git", ".no-selfupdate")): return False
     return os.access(HERE, os.W_OK)
 
-def download(folder):
+def download(folder, progress=None):
     """Fetch the newest release's file for this system into folder. Returns (version, path)."""
     rel = release(); version = str(rel["tag_name"]).lstrip("vV")
     if not newer(version): raise RuntimeError("no newer version")
@@ -51,6 +52,7 @@ def download(folder):
             size += len(block)
             if size > LIMIT: raise RuntimeError("the download is too big")
             digest.update(block); out.write(block)
+            if progress: progress(size, int(asset.get("size") or 0))
     if digest.hexdigest() != want[7:].lower(): raise RuntimeError("the download does not match its checksum")
     return version, path
 
@@ -92,15 +94,17 @@ def replace_files(new, target, backup):
 
 def windows_command(setup, program):
     # wait for Cube to close, install silently, then start Cube again whether or not the install worked
-    return ('cmd /s /c "ping -n 3 127.0.0.1 >nul & "%s" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS'
-            ' & start "" "%s""' % (setup, program))
+    # /SILENT keeps the installer's own progress window; /FORCECLOSEAPPLICATIONS in case a Cube is still holding files
+    return ('cmd /s /c "ping -n 4 127.0.0.1 >nul & "%s" /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS'
+            ' /LOG="%s" & start "" "%s""' % (setup, LOG, program))
 
-def install():
+def install(progress=None):
     """Download and install the newest release. Returns the function that starts Cube again; call it just before quitting."""
     work = tempfile.mkdtemp(prefix="cube-update-")
     try:
-        version, package = download(work)
+        version, package = download(work, progress)
         if os.name == "nt":
+            os.makedirs(os.path.dirname(LOG), exist_ok=True)
             start = lambda: subprocess.Popen(windows_command(package, sys.executable), creationflags=0x08000000,     # no console window
                                              env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"))            # the new Cube is a fresh program
         else:
