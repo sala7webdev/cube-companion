@@ -104,7 +104,9 @@ export class Hub {
       const events = (this.inbox.get(me) || []).filter((e) => now - e.at < MESSAGE_MS && (mine.includes(e.from) || e.kind === "gone"))
         .map(({ at, ...e }) => ({ ...e, age: Math.round((now - at) / 1000) }));
       this.inbox.delete(me);
-      return reply({ friends, requests, events, username: (await this.user(me)).username || "" });
+      // tell each writer that their words were picked up (and whether this Cube is too busy to show them yet)
+      for (const e of events) if (e.kind === "visit" || e.kind === "reply") this.push(e.from, { kind: "got", from: me, held: !!body.held });
+      return reply({ receipts: true, friends, requests, events, username: (await this.user(me)).username || "" });
     }
 
     if (path === "/username") {
