@@ -14,7 +14,7 @@ def ok(c, what):
 class Bench:
     def __init__(self):
         friends = G.Friends(os.path.join(tempfile.mkdtemp(), "friends.json")); friends.add("ماجد"); self.f = G.FakeFriend(friends); self.v = G.Visits(self.f); self.t = 1000.0; self.held = False; self.sent = []
-        self.f.reply_to = lambda text, now: self.sent.append(text); self.run(0)
+        self.f.reply_to = lambda text, now, *a, **k: self.sent.append(text); self.run(0)
     def run(self, seconds, step=1.0):
         self.v.tick(self.t, self.held)
         end = self.t + seconds
