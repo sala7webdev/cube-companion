@@ -111,6 +111,8 @@ NAME_ERRORS = dict(format="الاسم ده مش مظبوط. " + NAME_RULES, take
 ADD_ERRORS = dict(nobody="مفيش حد بالاسم ده.", self="ده اسمك إنت!", friend="إنتو أصحاب أصلاً.", full="القايمة مليانة.",
                   slow="محاولات كتير. استنى شوية.", noname="اختار اسمك إنت الأول.")
 
+MY_STATUS = (("auto", "تلقائي"), ("online", "متاح"), ("busy", "مشغول"), ("offline", "مش متصل"))
+
 def full_look(style):
     """A friend's whole look: Cube's plain one with the friend's choices on top, never the user's own clothes."""
     return dict({k: ui.DEFAULTS["style_" + k] for k in ui.OPTIONS}, **safe_style(style))
@@ -539,8 +541,9 @@ class Guests:
     def open_friends(self):
         if getattr(self, "friends_win", None): self.friends_win.destroy()
         win = self.friends_win = ui.PopWindow(self.center(), "قايمة الأصحاب", "اللي في القايمة دي بس يقدروا يزوروك ويبعتولك." + ("" if self.source.real else " دي تجربة: ردودهم متألّفة."), close_on_blur=False)
-        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8); scroll = Gtk.ScrolledWindow(); scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroll.set_propagate_natural_height(True); scroll.set_max_content_height(max(200, self.app.H - 320)); scroll.add(rows); win.box.pack_start(scroll, False, False, 0)
+        win.box.set_spacing(8)
+        rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); scroll = Gtk.ScrolledWindow(); scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_propagate_natural_height(True); scroll.set_max_content_height(max(200, self.app.H - 440)); scroll.set_overlay_scrolling(False); scroll.set_min_content_height(min(500, max(200, self.app.H - 440))); scroll.get_style_context().add_class("friends"); scroll.add(rows); win.box.pack_start(scroll, False, False, 0)
         def button(label, fn):
             b = Gtk.Button(label=label); b.get_style_context().add_class("cmd-go"); b.connect("clicked", lambda *_: fn()); return b
         if self.source.real and not self.source.on:           # nothing leaves this computer before a yes
@@ -551,9 +554,13 @@ class Guests:
             win.box.pack_start(self.enable_button, False, False, 0)
             win.connect("destroy", lambda *_: setattr(self, "friends_win", None) if self.friends_win is win else None)
             rows.show_all(); win.finish(); return
+        def divider():
+            d = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL); d.get_style_context().add_class("cmd-sep"); win.box.pack_start(d, False, False, 0)
+        def mini(b): b.get_style_context().add_class("cmd-mini"); return b
         shown = [None]; win.rows = rows
         off = None
         if self.source.real:
+            divider()
             named = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); win.box.pack_start(named, False, False, 0); win.named = named
             def icon(glyph, tip, fn):
                 b = Gtk.Button(label=glyph); b.set_tooltip_text(tip); b.get_style_context().add_class("home-x"); b.set_valign(Gtk.Align.CENTER); b.connect("clicked", lambda *_: fn()); return b
@@ -581,8 +588,20 @@ class Guests:
                     if editing: e.grab_focus()
                 named.show_all()
             show_name(); win.show_name = show_name
+            divider()
+            mine = Gtk.Box(spacing=6); l = Gtk.Label(label="حالتي:"); l.get_style_context().add_class("home-sub"); mine.pack_start(l, False, False, 0)
+            win.status_buttons = {}
+            def paint():
+                for key, b in win.status_buttons.items():
+                    ctx = b.get_style_context(); chosen = key == self.source.mode
+                    ctx.remove_class("home-x" if chosen else "cmd-go"); ctx.add_class("cmd-go" if chosen else "home-x")
+            for key, label in MY_STATUS:
+                b = win.status_buttons[key] = Gtk.Button(label=label); mine.pack_start(b, True, True, 0)
+                b.connect("clicked", lambda _b, k=key: (self.source.set_mode(k), paint()))
+            paint(); win.box.pack_start(mine, False, False, 0)
             off = win.off = Gtk.Label(label="مش واصل للسيرفر دلوقتي.. بحاول."); off.get_style_context().add_class("home-sub"); win.box.pack_start(off, False, False, 0)
             off.set_no_show_all(True); off.set_visible(not self.source.connected)
+            divider(); win.box.reorder_child(scroll, -1)          # my name and status sit above the list
         def fill():
             for child in rows.get_children(): child.destroy()
             names = self.source.friends.names()
@@ -597,15 +616,15 @@ class Guests:
             for name in names:
                 state = self.source.status(name); here = state == "online"; label, colour = STATUS[state]
                 line = Gtk.Box(spacing=10)
-                face = portrait(self.source.friends.style(name)); face.set_sensitive(here); line.pack_start(face, False, False, 0)
-                who = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); who.set_valign(Gtk.Align.CENTER)
-                l = Gtk.Label(label=name); l.set_xalign(0); l.get_style_context().add_class("home-title"); who.pack_start(l, False, False, 0)
-                st = Gtk.Label(); st.set_xalign(0); st.set_markup('<span foreground="%s">● %s</span>' % (colour, label)); who.pack_start(st, False, False, 0)
+                face = portrait(self.source.friends.style(name), 36, 44); face.set_sensitive(here); line.pack_start(face, False, False, 0)
+                who = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0); who.set_valign(Gtk.Align.CENTER)
+                l = Gtk.Label(label=name); l.set_xalign(0); l.get_style_context().add_class("friend-name"); who.pack_start(l, False, False, 0)
+                st = Gtk.Label(); st.set_xalign(0); st.get_style_context().add_class("friend-state"); st.set_markup('<span foreground="%s">● %s</span>' % (colour, label)); who.pack_start(st, False, False, 0)
                 line.pack_start(who, True, True, 0)
                 send = button("ابعت", lambda n=name: (win.destroy(), self.compose(n)))
                 gone = button("شيله", lambda n=name: (self.remove_friend(n), fill()))
                 play = button("إكس أو", lambda n=name: (win.destroy(), self.play_with(n)))
-                for b in (send, play, gone): b.set_valign(Gtk.Align.CENTER); line.pack_start(b, False, False, 0)
+                for b in (send, play, gone): mini(b).set_valign(Gtk.Align.CENTER); line.pack_start(b, False, False, 0)
                 if not here:
                     for b in (send, play): b.set_sensitive(False); b.set_opacity(.35)
                 line.name, line.face, line.send, line.play = name, face, send, play
@@ -613,6 +632,7 @@ class Guests:
             shown[0] = [self.source.status(n) for n in names]
             rows.show_all()
         if self.source.real:                                   # add someone by their username
+            divider()
             line = Gtk.Box(spacing=8); e = win.add_entry = Gtk.Entry(); e.set_max_length(MAX_NAME + 1); e.set_direction(Gtk.TextDirection.LTR)
             e.get_style_context().add_class("cmd-entry"); e.set_placeholder_text("@username")
             note = win.add_note = Gtk.Label(label="اكتب اسم صاحبك عشان تضيفه."); note.set_xalign(0); note.set_line_wrap(True); note.set_max_width_chars(40); note.get_style_context().add_class("home-sub")
@@ -620,6 +640,7 @@ class Guests:
             e.connect("activate", ask); win.add_button = button("ضيف", ask)
             line.pack_start(e, True, True, 0); line.pack_start(win.add_button, False, False, 0)
             win.box.pack_start(line, False, False, 0); win.box.pack_start(note, False, False, 0)
+        divider()
         row = Gtk.Box(spacing=8); row.set_homogeneous(True)
         self.invite_button, self.code_button = button("ادعي صاحب", self.open_invite), button("عندي كود", self.open_code)
         row.pack_start(self.invite_button, True, True, 0); row.pack_start(self.code_button, True, True, 0)

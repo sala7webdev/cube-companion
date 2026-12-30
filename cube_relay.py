@@ -66,6 +66,12 @@ class Relay:
     def on(self): return bool(self.account.data.get("on") or self.account.data.get("token"))
     def switch_on(self):
         self.account.data["on"] = True; self.account.save(); self.wake.set()
+    @property
+    def mode(self):
+        """The status the user chose; "auto" leaves it to what Cube notices (meeting, full screen, microphone..)."""
+        m = self.account.data.get("status"); return m if m in ("online", "busy", "offline") else "auto"
+    def set_mode(self, mode):
+        self.account.data["status"] = mode; self.account.save(); self.wake.set()       # friends hear of it at once
     def me(self): return dict(style=G.safe_style(self.style()))
 
     def step(self):
@@ -83,7 +89,7 @@ class Relay:
             if done: self.results.put(("done", done, (code, data)))
             try: job = self.jobs.get_nowait()
             except queue.Empty: job = None
-        code, data = self.request("/sync", dict(self.me(), busy=bool(self.busy_now)))
+        code, data = self.request("/sync", dict(self.me(), busy=self.mode == "busy" or self.mode == "auto" and bool(self.busy_now), hidden=self.mode == "offline"))
         self.results.put(("sync", None, data) if code == 200 else ("down", None, None))
 
     busy_now = False
