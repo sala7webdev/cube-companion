@@ -14,9 +14,9 @@ AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 def ar(n): return str(n).translate(AR)
 def clamp(v, a, b): return max(a, min(b, v))
 
-BROTHERS = {       # by default each looks exactly like Cube, only in his own color (the second one if Cube already wears the first)
-    "big":   dict(size=1.0, skill=.10, run=250, colors=("sky", "mint")),
-    "small": dict(size=1.0, skill=.20, run=300, colors=("peach", "lavender")),
+BROTHERS = {
+    "big":   dict(size=1.0, skill=.10, run=250, color="sky"),
+    "small": dict(size=1.0, skill=.20, run=300, color="peach"),
 }
 # ready-made sports outfits, offered in the style window
 OUTFITS = {
@@ -25,10 +25,11 @@ OUTFITS = {
 }
 STYLE_KEYS = ("color", "shape", "glasses", "clothes", "hat", "antenna", "antstem", "antcolor", "cheeks", "extra", "shoes")
 
+# a brother's look is his own: a plain robot in his color, plus what the user picked for him. Cube's clothes never reach him.
+PLAIN = dict(shape="square", glasses="none", clothes="none", hat="none", antenna="ball", antstem="spring", antcolor="auto", cheeks="none", extra="none", shoes="none")
+
 def brother_style(key, cfg):
-    """Cube's own look, recolored, with whatever the user changed for this brother on top."""
-    style = {k: cfg["style_" + k] for k in STYLE_KEYS}
-    first, second = BROTHERS[key]["colors"]; style["color"] = second if style["color"] == first else first
+    style = dict(PLAIN, color=BROTHERS[key]["color"])
     style.update(cfg.get("bro_" + key) or {})
     return style
 

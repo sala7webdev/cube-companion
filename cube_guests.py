@@ -252,9 +252,11 @@ class Visits:
             if now - self.typed_at >= TYPING_PAUSE: self.left -= dt
             if self.left <= 0: return self.drop("expired")
         if held:
+            if self.state == "waiting" and self.source.real and not getattr(m, "noted", False): m.noted = True; self.source.log("a message from %s is waiting: this Cube is busy or hidden" % m.name)
             if self.state == "greeting": self.state = "envelope"; self.events.append("leave")
             elif self.state == "open": self.state = "closed"; self.events.append("shut")
             return
+        if self.state == "waiting" and self.source.real: self.source.log("showing the message from %s" % m.name)
         if self.state == "waiting": self.state = "greeting"; self.greet_left = GREET_SECONDS; self.events.append("arrive")
         elif self.state == "greeting":
             self.greet_left -= dt
@@ -525,7 +527,10 @@ class Guests:
         go = Gtk.Button(label="ابعت"); go.get_style_context().add_class("cmd-go")
         def send(*_):
             text, name = e.get_text(), who.get_active_id(); win.destroy()
-            if self.visits.send(text, self.clock(), name): self.start_trip()
+            sent = self.visits.send(text, self.clock(), name)
+            if self.source.real: self.source.log("you pressed send to %s: %s" % (name, "handed to the relay" if sent else "NOT sent (%s, waiting reply: %s)" % (self.source.status(name), self.visits.reply is not None)))
+            if sent: self.start_trip()
+            elif clean(text) and self.can_interrupt(): self.say(self.main, "%s مش متاح دلوقتي، الرسالة ماتبعتتش." % name, 6, mood="w")
         go.connect("clicked", send); e.connect("activate", send)
         row.pack_start(e, True, True, 0); row.pack_start(go, False, False, 0); win.box.pack_start(row, False, False, 0); win.finish(); e.grab_focus()
         self.composer = win; win.who, win.entry, win.go = who, e, go
@@ -776,6 +781,10 @@ class Guests:
         elif kind == "removed":
             self.visits.forget(name)
             if self.match and self.match.name == name: self.end_game(tell=False)
+        elif kind in ("got", "got_held"):                      # the friend's Cube really has the message
+            text = "وصلت لـ %s ✓" % name + (" بس الكيوب عنده مشغول، هيشوفها لما يفضى." if kind == "got_held" else "")
+            if self.trip: self.come_home(lambda: self.say(self.main, text, 6))
+            else: self.news.append(text)
         elif kind == "failed": self.news.append("الرسالة لـ %s ماوصلتش." % name)
         self.refresh_list()
     def update_friends(self, now, held):
@@ -863,8 +872,9 @@ class Guests:
         v = self.visits
         if self.trip and self.reminder_due() and not held:
             self.come_home(lambda: None)                       # a reminder matters more than the errand
-        if self.trip and self.source.real and v.reply is None and self.clock() - self.sent_at > 15:
-            self.come_home(lambda: self.say(self.main, "وصّلتها! لما يرد هقولك.", 4))        # no standing outside for half an hour
+        if self.trip and self.source.real and v.reply is None and self.clock() - self.sent_at > 25:     # no standing outside for half an hour
+            text = "لسه ماوصلتش لـ %s.. هقولك أول ما توصل." % v.sent_to if self.source.receipts else "بعتّها! لما يرد هقولك."
+            self.come_home(lambda: self.say(self.main, text, 6))
         if v.reply is None or v.reply_state != "waiting" or held: return
         def tell():
             if v.reply: self.say(self.main, "رجعتلك برد من %s!" % v.reply.name, 3600, buttons=(("guest:reply", "افتح الرد"),))
