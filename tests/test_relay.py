@@ -91,6 +91,7 @@ ali.calm(); mona.calm(); turn()
 ok(ali.g.visits.send("نشرب شاي؟", time.time(), mona.name), "Ali writes"); ali.g.start_trip(); turn(); frames(mona, 4)
 ok(mona.g.visits.msg and mona.g.visits.msg.text == "نشرب شاي؟" and mona.g.cube and mona.g.cube.name == ali.name, "Ali's Cube visits Mona with it")
 ok(boxes and boxes[-1].message == "نشرب شاي؟", "her answer box opens")
+turn(); ok(not ali.g.trip and any("وصلت لـ %s" % mona.name in t for t in ali.g.news + [(ali.c.bubble or {}).get("text", "")]), "Ali is told it was really picked up")
 boxes[-1].answer("يلا بينا"); turn(); frames(ali, 3)
 ok(mona.g.visits.msg is None, "answered: gone on her side")
 ok(ali.g.visits.reply and ali.g.visits.reply.text == "يلا بينا", "the answer reaches Ali")
@@ -143,5 +144,8 @@ kept = b""
 for base in (os.environ["HOME"], os.path.dirname(ali.r.account.path), os.path.dirname(mona.r.account.path), os.environ.get("RELAY_STATE", "")):
     for root, _d, files in os.walk(base) if base else []:
         for f in files: kept += open(os.path.join(root, f), "rb").read()
+log = open(os.path.join(os.path.dirname(ali.r.account.path), "friends.log"), encoding="utf-8").read()
+ok("send visit -> 200" in log, "the friends log records what was sent")
+ok(not any(t in log for t in ("نشرب شاي", "يلا بينا", "تمام\n")), "and never the words")
 ok(not any(t.encode() in kept for t in ("نشرب شاي", "يلا بينا", "تمام\"")), "no message text on any disk, the relay's included")
 print("\nFAILED:", ", ".join(bad) or "nothing"); sys.exit(1 if bad else 0)
