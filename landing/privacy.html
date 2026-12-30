@@ -27,7 +27,7 @@ public services such as Wikipedia and an exchange rate service. Weather uses you
 <p>Friends is off until you press «فعّل الأصحاب» in the friend list. Until then nothing about it is sent anywhere. Once on, Cube talks to a small relay server run by the developer on Cloudflare.</p>
 <ul>
 <li>The server keeps: your username, your Cube's look, your friends list, pending friend requests and invite codes, and a scrambled (hashed) copy of your sign-in key.</li>
-<li>While Cube runs, it tells your friends whether you are online or busy.</li>
+<li>While Cube runs, it tells your friends whether you are online or busy. You can choose the status yourself in the friend list, or appear offline.</li>
 <li>Messages (80 characters at most) and game moves pass through the server's memory and are never written to disk or logs by Cube or the relay. They are dropped once delivered, or after 30 minutes.</li>
 <li>Messages are encrypted on the way to the server, but not end-to-end: whoever runs the server could technically read them. Don't send passwords or private data.</li>
 <li>Your IP address is used in memory to limit abuse. Cloudflare, which hosts the server, processes it under its own policy.</li>
