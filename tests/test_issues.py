@@ -14,6 +14,7 @@ def check(name, ok, got=""):
 lines = d.Lines(os.path.join(ROOT, "lines.json"), False, "يا باشا")
 app = d.App.__new__(d.App); app.world = d.World(1920, 1050, ui.Settings(), lines, 1.0, True); app.task_win = None; app.debug = False
 app.tasks = ui.Tasks(); app.tasks.items = []; app.tasks.save = lambda: None
+calendar = []; ui.add_to_calendar = lambda item, holidays=None: calendar.append(item["text"]) if ui.MEETING.search(item["text"]) else None      # never open a real browser from a test
 
 # 1: «بكرة» right after «ذكرني», and «بعد» (the same rule used to cut its first letter)
 tomorrow = (datetime.date.today() + datetime.timedelta(days=1))
@@ -22,7 +23,7 @@ for typed, name in (("ذكرني بكرة الساعة 10 اجيب العيش", 
     check(typed, t["text"] == name and datetime.datetime.fromtimestamp(t.get("due", 0)).date() == tomorrow, t)
 app.run_command("فكرني بعد 20 دقيقة اشرب مية"); t = app.tasks.items[-1]
 check("reminder after 20 minutes", t["text"] == "اشرب مية" and t.get("due"), t)
-app.run_command("فكرني بالاجتماع الساعة 11 ص"); check("«بالاجتماع» still loses its «ب»", app.tasks.items[-1]["text"] == "الاجتماع", app.tasks.items[-1])
+app.run_command("فكرني بالاجتماع الساعة 11 ص"); check("a meeting task goes to the calendar", calendar == ["الاجتماع"], calendar); check("«بالاجتماع» still loses its «ب»", app.tasks.items[-1]["text"] == "الاجتماع", app.tasks.items[-1])
 
 # 2: the menu's own words end the focus session
 for typed in ("إنهاء التركيز", "إلغاء التركيز", "خلاص التركيز", "كفاية تركيز", "وقف التركيز"):
