@@ -5,7 +5,7 @@
 <title>Cube: privacy</title>
 <style>body{font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#1d2a44}h1{font-size:28px}h2{font-size:19px;margin-top:28px}</style>
 <h1>Cube privacy policy</h1>
-<p>Cube is a free, open-source desktop companion. It runs on your computer. It has no account system and no analytics.</p>
+<p>Cube is a free, open-source desktop companion. It runs on your computer. It has no analytics. The only account is the optional Friends feature described below.</p>
 <h2>Google Calendar</h2>
 <p>This is optional. When you add a meeting task and connect Google, Cube asks for one permission
 (<code>calendar.app.created</code>): to create its own calendar, named «كيوب», and manage events in that calendar.
@@ -23,6 +23,17 @@ It cannot read or change your other calendars.</p>
 public services such as Wikipedia and an exchange rate service. Weather uses your chosen city. Update checks ask GitHub for the latest release.</p>
 <p>To notice a dropped connection, Cube opens a connection to two public addresses (1.1.1.1 and 8.8.8.8) and closes it again; this can be turned off.</p>
 <p>Your tasks, reminders and settings stay on your computer. To stay quiet during calls or screen sharing, Cube checks only whether the microphone, camera or screen is in use. It never records or reads them.</p>
+<h2>Friends (optional)</h2>
+<p>Friends is off until you press «فعّل الأصحاب» in the friend list. Until then nothing about it is sent anywhere. Once on, Cube talks to a small relay server run by the developer on Cloudflare.</p>
+<ul>
+<li>The server keeps: your username, your Cube's look, your friends list, pending friend requests and invite codes, and a scrambled (hashed) copy of your sign-in key.</li>
+<li>While Cube runs, it tells your friends whether you are online or busy.</li>
+<li>Messages (80 characters at most) and game moves pass through the server's memory and are never written to disk or logs by Cube or the relay. They are dropped once delivered, or after 30 minutes.</li>
+<li>Messages are encrypted on the way to the server, but not end-to-end: whoever runs the server could technically read them. Don't send passwords or private data.</li>
+<li>Your IP address is used in memory to limit abuse. Cloudflare, which hosts the server, processes it under its own policy.</li>
+<li>Your sign-in key is saved on your computer in <code>relay.json</code> inside Cube's settings folder.</li>
+<li>Nobody can message you until you accept their request. You can remove a friend at any time. To have your account deleted, ask through the contact below.</li>
+</ul>
 <h2>Contact</h2>
 <p>Open an issue at <a href="https://github.com/sala7webdev/cube-companion/issues">github.com/sala7webdev/cube-companion</a>.</p>
 </html>
