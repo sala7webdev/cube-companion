@@ -114,6 +114,17 @@ ok(ali.g.match is None and mona.g.match is None, "closing on one side ends it on
 ali.g.remove_friend(mona.name); turn()
 ok(ali.r.friends.names() == [] and mona.r.friends.names() == [], "removed on both sides")
 mona.r.deliver(ali.name, kind="visit", text="x"); turn(); ok(ali.g.visits.msg is None, "and nothing more gets through")
+# a status the user chooses
+def pick(p, key):
+    p.g.open_friends(); p.g.friends_win.status_buttons[key].clicked(); turn()
+ali.g.add_by_name(mona.name); turn(); mona.g.approve(ali.name); turn(); ali.calm(); mona.calm()
+for key, seen in (("busy", "busy"), ("offline", "offline"), ("online", "online")):
+    pick(mona, key); ok(ali.r.status(mona.name) == seen, "chosen %s is what the friend sees" % key)
+mona.g.held = lambda: True; turn(); ok(ali.r.status(mona.name) == "online", "a chosen status wins over what Cube notices")
+pick(mona, "auto"); ok(ali.r.status(mona.name) == "busy", "automatic follows it again")
+del mona.g.held; turn(); ok(ali.r.status(mona.name) == "online" and mona.r.account.data["status"] == "auto", "and is remembered")
+ali.g.remove_friend(mona.name); turn()
+
 # adding by username
 def add(p, text):
     p.g.open_friends(); w = p.g.friends_win; w.add_entry.set_text(text); w.add_button.clicked(); pumped(); return w
