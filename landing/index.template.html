@@ -114,6 +114,7 @@ section{padding:96px 0}
 .card{background:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative;overflow:hidden}
 .card .ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-size:25px;font-weight:900;color:#0b1226;margin-bottom:14px}
 .card h3{margin-bottom:6px}
+.card .new{position:absolute;top:18px;left:18px;background:var(--sun);color:#0b1226;font-size:13px;font-weight:900;padding:1px 12px;border-radius:99px}
 .card p{color:var(--mute);font-size:17px}
 .ic.c1{background:var(--cyan)} .ic.c2{background:var(--sun)} .ic.c3{background:var(--pink)} .ic.c4{background:var(--green)} .ic.c5{background:#a99bff} .ic.c6{background:#ff9f5a}
 
@@ -332,6 +333,12 @@ section,footer{overflow-x:clip}
       <h2>صغير، بس شاغل نفسه</h2>
     </div>
     <div class="grid">
+      <div class="card"><span class="new">جديد</span><div class="ic c2">▤</div><h3>مهام بتاريخ وتقويم</h3><p>اختار اليوم من نافذة المهام اللي بقى شكلها أحلى، وأول ما تفتحها تشوف مهام النهاردة. ولو المهمة اجتماع، يفتحهولك جاهز في تقويم جوجل.</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c4">☪</div><h3>«صلّيت؟»</h3><p>بعد الأذان بعشر دقايق يسألك صلّيت ولا لسه، ولو لسه يرجع يفكّرك.</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c5">☾</div><h3>رمضان والعيد</h3><p>في رمضان يمسك فانوس، ويعدّ معاك للمغرب، ويصحّيك للسحور، ومايقولكش «اشرب مية» وإنت صايم. وفي العيد يلبس طرطور ويمسك في إيده فول سوداني وبسكوت.</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c1">⚡</div><h3>واخد باله من جهازك</h3><p>البطارية قربت تخلص؟ يقولك. النت قطع؟ يبلّغك، ويقولك لما يرجع.</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c6">◔</div><h3>يعرف إنك مشغول</h3><p>طول ما المايك أو الكاميرا شغالين يسكت، ولو بتشارك شاشتك أو فاتح حاجة بملء الشاشة يستخبّى.</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c3">♫</div><h3>سمّاعات وقت القرآن</h3><p>لما تشغّل قرآن على جهازك يلبس السمّاعات ويسمع معاك في هدوء. (على لينكس)</p></div>
       <div class="card"><div class="ic c4">↻</div><h3>روتينك اليومي</h3><p>احفظ مهامك المتكررة مرة واحدة، وكيوب يضيفها لوحده كل يوم شغل بميعادها.</p></div>
       <div class="card"><div class="ic c2">☼</div><h3>عارف إجازتك</h3><p>اختار أيام إجازتك (الجمعة والسبت من الأول): مفيش روتين، ولو تحب مفيش «قوم» و«ريّح عينك».</p></div>
       <div class="card"><div class="ic c3">✎</div><h3>سمّيهم على مزاجك</h3><p>هو Cube وإخواته Cube-1 وCube-2، وتقدر تغيّر أي اسم من الإعدادات.</p></div>
@@ -529,8 +536,8 @@ section,footer{overflow-x:clip}
       <p>مفيش حساب ولا تسجيل. المهام والإعدادات ملفات عادية في فولدر الإعدادات.</p>
     </div>
     <div class="priv">
-      <div class="box local"><h3>بيفضل عندك</h3><ul><li>المهام والمواعيد والإعدادات والنتايج</li><li>اسمك وطريقة مناداتك</li><li>مواقيت الصلاة (بتتحسب على جهازك)</li><li>ملفات الأذان اللي بتختارها</li></ul></div>
-      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>سؤالك والكلام اللي مفهمهوش بيتبعتوا لمحرك بحث (DuckDuckGo أو Bing)، وللتلخيص بيتبعت السؤال ومقاطع من الصفحات لخدمة Pollinations المجانية. متكتبش أسرار شغل</li><li>أسعار العملات والإصدارات و«مين هو» بيسأل عنها المصدر نفسه، زي ويكيبيديا</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li><li>مرة في اليوم بيسأل GitHub عن رقم آخر نسخة، من غير أي بيانات عنك، وتقدر تقفلها</li></ul></div>
+      <div class="box local"><h3>بيفضل عندك</h3><ul><li>المهام والمواعيد والإعدادات والنتايج</li><li>اسمك وطريقة مناداتك</li><li>مواقيت الصلاة (بتتحسب على جهازك)</li><li>ملفات الأذان اللي بتختارها</li><li>المايك والكاميرا: كيوب بيعرف بس إنهم شغالين، مابيسمعش ولا بيشوف ولا بيسجّل حاجة</li></ul></div>
+      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>سؤالك والكلام اللي مفهمهوش بيتبعتوا لمحرك بحث (DuckDuckGo أو Bing)، وللتلخيص بيتبعت السؤال ومقاطع من الصفحات لخدمة Pollinations المجانية. متكتبش أسرار شغل</li><li>أسعار العملات والإصدارات و«مين هو» بيسأل عنها المصدر نفسه، زي ويكيبيديا</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li><li>مهمة الاجتماع لتقويم جوجل (اسمها وميعادها)</li><li>عشان يعرف لو النت قطع، بيفتح اتصال بعنوانين عامين ويقفله على طول، وتقدر تقفلها</li><li>مرة في اليوم بيسأل GitHub عن رقم آخر نسخة، من غير أي بيانات عنك، وتقدر تقفلها</li></ul></div>
     </div>
   </div>
 </section>
