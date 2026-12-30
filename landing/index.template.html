@@ -565,7 +565,7 @@ section,footer{overflow-x:clip}
         </div>
         <div style="flex:1 1 240px;background:#0f5fb5;color:#fff;border-radius:10px;padding:14px 16px">
           <b>٢. دوس Run anyway</b>
-          <div dir="ltr" style="text-align:left;font-size:15px;margin-top:8px;line-height:1.6">App: CubeSetup.exe<br><span style="display:inline-block;background:#fff;color:#111;padding:2px 14px;outline:3px solid var(--sun);outline-offset:2px;margin-top:4px">Run anyway</span></div>
+          <div dir="ltr" style="text-align:left;font-size:15px;margin-top:8px;line-height:1.6">App: <span id="setup-name">CubeSetup.exe</span><br><span style="display:inline-block;background:#fff;color:#111;padding:2px 14px;outline:3px solid var(--sun);outline-offset:2px;margin-top:4px">Run anyway</span></div>
         </div>
       </div>
     </div>
@@ -707,6 +707,17 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
 </script>
 
 
+<script>
+// the download buttons hand out the file with the version in its name; without an answer they keep the plain one
+fetch("https://api.github.com/repos/sala7webdev/cube-companion/releases/latest").then(r => r.json()).then(rel => {
+  for (const a of rel.assets || []) {
+    const plain = a.name.replace("-" + rel.tag_name, "");
+    if (plain === a.name) continue;
+    document.querySelectorAll('a[href$="/latest/download/' + plain + '"]').forEach(l => l.href = a.browser_download_url);
+    if (plain === "CubeSetup.exe") { const s = document.getElementById("setup-name"); if (s) s.textContent = a.name; }
+  }
+}).catch(() => {});
+</script>
 <script src="games.js"></script>
 </body>
 </html>
