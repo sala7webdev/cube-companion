@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Cube UI: persistent settings, the right-click menu and the settings window (GTK3, Arabic / RTL)."""
-import os, re, json, math, time, datetime, random, threading, urllib.parse
+import sys, os, re, json, math, time, datetime, random, threading, urllib.parse
 import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0"); gi.require_version("Rsvg", "2.0")
 gi.require_version("Pango", "1.0"); gi.require_version("PangoCairo", "1.0")
@@ -67,28 +67,30 @@ def dur(n, prefix="كل "):
 
 CSS = b"""
 .cube-win { background-image: linear-gradient(#f3f7fd, #e6eef9); }
-.card { background: #ffffff; border-radius: 20px; padding: 16px 18px 14px 18px; box-shadow: 0 6px 18px rgba(30,50,90,.09); border: 1px solid #e3ebf6; }
-.card-cyan { box-shadow: inset 0 5px 0 #19c3d8, 0 6px 18px rgba(30,50,90,.09); }
-.card-blue { box-shadow: inset 0 5px 0 #6a7dff, 0 6px 18px rgba(30,50,90,.09); }
-.card-yellow { box-shadow: inset 0 5px 0 #ffb92e, 0 6px 18px rgba(30,50,90,.09); }
-.card-pink { box-shadow: inset 0 5px 0 #ff7aa0, 0 6px 18px rgba(30,50,90,.09); }
-.card-green { box-shadow: inset 0 5px 0 #3fcf74, 0 6px 18px rgba(30,50,90,.09); }
-.card-red { box-shadow: inset 0 5px 0 #ff6b6b, 0 6px 18px rgba(30,50,90,.09); }
-.card-gray { box-shadow: inset 0 5px 0 #8e9bb5, 0 6px 18px rgba(30,50,90,.09); }
-.setrow { padding: 8px 10px; border-radius: 14px; }
-.setrow:hover { background: #f2f8fe; }
-.tabbar { background: #dde7f4; border-radius: 20px; padding: 4px; }
-button.tab { border-radius: 16px; padding: 9px 10px; border: none; background: transparent; background-image: none; box-shadow: none; color: #56688a; font-weight: 800; font-size: 14px; }
-button.tab:hover { background: rgba(255,255,255,.55); }
-button.tab:checked { background-image: linear-gradient(135deg, #19c3d8, #4fd67f); color: #ffffff; box-shadow: 0 3px 10px rgba(25,195,216,.45); }
+.card { background: #ffffff; border-radius: 16px; padding: 14px 14px 12px 14px; box-shadow: none; border: 1px solid #dde6f3; }
+.setrow { padding: 7px 8px; border-radius: 10px; }
+.setrow:hover { background: #f4f8fe; }
+.card .setrow + .setrow { border-top: 1px solid #edf2f9; }
+.side { background-image: linear-gradient(#17203f, #123a58); padding: 10px 12px 14px 12px; }
+.side button.tab { border-radius: 12px; padding: 10px 12px; border: none; background: transparent; background-image: none; box-shadow: none; }
+.side button.tab label { color: #c3d0ee; font-weight: 800; font-size: 14px; }
+.side button.tab:hover { background: rgba(255,255,255,.09); }
+.side button.tab:checked { background-image: linear-gradient(135deg, #19c3d8, #2fb985); }
+.side button.tab:checked label { color: #ffffff; }
+.side button.side-reset { background: transparent; background-image: none; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; box-shadow: none; }
+.side button.side-reset label { color: #b9c8ea; font-size: 12px; font-weight: 800; }
+.page-title { font-size: 22px; font-weight: 900; color: #1d2a44; }
+.page-sub { font-size: 12px; color: #7b8aa3; margin-top: -10px; }
+.tile-set { background: #f4f8fe; border: 1px solid #e0e9f6; border-radius: 14px; padding: 4px; }
+.side-saved { color: #7ee2a8; font-weight: 800; font-size: 12px; }
 .footer { background: #ffffff; border-top: 1px solid #dfe7f3; box-shadow: 0 -4px 14px rgba(30,50,90,.07); }
 scrollbar { background: #dfe5f0; border: none; }
 scrollbar slider { min-width: 9px; min-height: 40px; border-radius: 5px; background: #4a5875; border: none; margin: 2px; }
 scrollbar slider:hover { background: #25304a; }
 combobox button.combo { border-radius: 12px; padding: 6px 12px; border: 2px solid #dbe4f0; background: #f7f9fc; background-image: none; box-shadow: none; font-weight: 600; color: #34425f; }
 combobox button.combo:hover { border-color: #19c3d8; }
-.card-title { font-weight: 900; font-size: 17px; color: #1d2a44; }
-.badge-l { border-radius: 14px; font-size: 20px; box-shadow: 0 4px 10px rgba(30,50,90,.22); }
+.card-title { font-weight: 900; font-size: 15px; color: #1d2a44; }
+.badge-l { border-radius: 11px; font-size: 16px; box-shadow: none; }
 separator { background: #edf1f8; min-height: 2px; }
 button.try { border-radius: 12px; padding: 6px 16px; background-image: linear-gradient(to right, #e6fbff, #e8fff1); border: 2px solid #b8eaf1; color: #0a8fa3; font-weight: 800; box-shadow: none; }
 button.try:hover { background-image: linear-gradient(to right, #d2f7fd, #d3fde3); }
@@ -250,26 +252,24 @@ button.seg-b:checked { background: #ffffff; color: #0a8fa3; box-shadow: 0 1px 4p
 .home-clock { font-size: 46px; font-weight: 900; color: #ffe08a; padding: 8px 24px; background: rgba(10,16,38,.38); border-radius: 24px; border: 1px solid rgba(255,255,255,.16); }
 .pill { background: rgba(255,255,255,.09); border-radius: 14px; padding: 6px 14px; color: #e9eefc; font-weight: 800; font-size: 13px; border: 1px solid rgba(255,255,255,.12); }
 .next-task { background: linear-gradient(to right, rgba(255,201,51,.22), rgba(255,159,67,.10)); border: 1px solid rgba(255,201,51,.45); border-radius: 16px; padding: 10px 16px; color: #ffe08a; font-weight: 800; font-size: 14px; }
-button.tile { border-radius: 18px; padding: 8px 4px; border: none; background-image: none; box-shadow: 0 5px 12px rgba(0,0,0,.30); min-height: 74px; }
-button.tile label { color: #ffffff; font-weight: 800; font-size: 13px; }
-button.tile .tglyph { font-size: 24px; font-weight: 900; }
-button.tile:hover { box-shadow: 0 8px 20px rgba(255,255,255,.22); }
-button.tile:active { box-shadow: 0 2px 6px rgba(0,0,0,.4); }
-button.t-cyan { background-image: linear-gradient(135deg, #19c3d8, #1a8fd8); }
-button.t-blue { background-image: linear-gradient(135deg, #4b8bff, #7a5cff); }
-button.t-green { background-image: linear-gradient(135deg, #4fd67f, #1fa65c); }
-button.t-yellow { background-image: linear-gradient(135deg, #ffd23f, #ff9f43); }
-button.t-yellow label { color: #3b2a00; }
-button.t-pink { background-image: linear-gradient(135deg, #ff7aa0, #e5483a); }
-button.t-gray { background-image: linear-gradient(135deg, #8e9bb5, #5a6a86); }
-button.t-red { background-image: linear-gradient(135deg, #ff6b6b, #c0392b); }
+.menu-card { background: rgba(8,13,34,.42); border: 1px solid rgba(255,255,255,.10); border-radius: 18px; padding: 10px 8px; }
+.menu-now { background: rgba(255,201,51,.14); border: 1px solid rgba(255,201,51,.45); border-radius: 16px; padding: 4px; }
+button.menu-row { border-radius: 12px; padding: 6px 8px; border: none; background: transparent; background-image: none; box-shadow: none; min-height: 34px; }
+button.menu-row label { color: #eef2ff; font-weight: 800; font-size: 13px; }
+button.menu-row:hover, button.menu-row:focus { background: rgba(255,255,255,.11); }
+button.menu-row:active { background: rgba(255,255,255,.18); }
+button.menu-row .badge { font-size: 15px; font-weight: 900; border-radius: 10px; }
+button.menu-row .badge.b-yellow { color: #3b2a00; }
+button.menu-foot { border-radius: 12px; padding: 6px 8px; background: rgba(8,13,34,.30); background-image: none; border: 1px solid rgba(255,255,255,.10); box-shadow: none; }
+button.menu-foot label { color: #b9c8ea; font-weight: 800; font-size: 12px; }
+button.menu-foot:hover { background: rgba(255,255,255,.12); }
+button.menu-leave label { color: #ffb3b3; }
+button.menu-leave:hover { background: rgba(255,107,107,.28); }
 button.home-x { border-radius: 14px; padding: 4px 10px; background: rgba(255,255,255,.10); background-image: none; border: none; color: #d6def5; box-shadow: none; font-weight: 900; }
 button.home-x:hover { background: rgba(255,107,107,.45); color: #fff; }
-button.home-quit { border-radius: 14px; padding: 8px 18px; background: rgba(255,255,255,.07); background-image: none; border: 1px solid rgba(255,255,255,.18); color: #ffb3b3; font-weight: 800; box-shadow: none; }
-button.home-quit:hover { background: rgba(255,107,107,.30); }
 menuitem:disabled { background: transparent; }
 menuitem:disabled label { color: #8ea3c4; font-size: 11px; font-weight: 900; letter-spacing: 1px; }
-.sec-title { font-size: 12px; font-weight: 900; color: #8fb0e8; margin-top: 4px; }
+.sec-title { font-size: 12px; font-weight: 900; color: #8fb0e8; padding: 0 8px 4px 8px; }
 .bro-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; padding: 10px; }
 .bro-name { font-size: 14px; font-weight: 900; color: #ffffff; }
 button.sw { min-width: 38px; min-height: 38px; border-radius: 50%; padding: 0; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); background-image: none; }
@@ -318,6 +318,45 @@ menu separator { background: #35446e; min-height: 2px; margin: 6px 10px; }
 .b-pink { background-image: linear-gradient(135deg, #ff7aa0, #e5483a); }
 .b-gray { background-image: linear-gradient(135deg, #8e9bb5, #5a6a86); }
 .b-red { background-image: linear-gradient(135deg, #ff6b6b, #c0392b); }
+
+.cube-win.settings { background-image: none; background-color: #111935; }
+.settings .page-title, .settings .card-title, .settings .row-label { color: #eef2ff; }
+.settings .page-sub, .settings .card-sub { color: #93a5d1; }
+.settings .card { background: #1b2548; border-color: #2b3866; }
+.settings .hour { background: #151e3e; border: 1px solid #2b3866; border-radius: 12px; padding: 8px 2px; }
+.settings .hour-now { border-color: #19c3d8; background: rgba(25,195,216,.14); }
+.settings .hour-time { color: #93a5d1; font-size: 12px; font-weight: 800; }
+.settings .hour-sign { color: #ffe08a; font-size: 20px; }
+.settings .hour-temp { color: #ffffff; font-size: 17px; font-weight: 900; }
+.settings .hour-rain { color: #7ee8f5; font-size: 11px; font-weight: 700; }
+.settings .bro-title { color: #ffffff; font-size: 19px; font-weight: 900; }
+.settings .tile-set { background: #151e3e; border-color: #2b3866; }
+.settings .setrow:hover { background: #222d56; }
+.settings .card .setrow + .setrow { border-top-color: #2b3866; }
+.settings entry { background: #0e1531; border-color: #34437a; color: #ffffff; caret-color: #ffffff; }
+.settings entry:focus { border-color: #19c3d8; }
+.settings combobox button.combo { background: #0e1531; border-color: #34437a; color: #ffffff; }
+.settings combobox button.combo label, .settings combobox button.combo arrow { color: #ffffff; }
+.settings button.chip { background: #232f5b; border-color: #34437a; color: #dbe4ff; }
+.settings button.chip label { color: #dbe4ff; }
+.settings button.chip:hover { border-color: #19c3d8; }
+.settings button.chip:checked { background-image: linear-gradient(to right, #19c3d8, #2fb985); border-color: transparent; }
+.settings button.chip:checked label { color: #ffffff; }
+.settings button.try { background-image: none; background-color: rgba(25,195,216,.14); border-color: #1f7f96; }
+.settings button.try label { color: #7ee8f5; }
+.settings button.try:hover { background-color: rgba(25,195,216,.28); }
+.settings button.ghost { border-color: #34437a; }
+.settings button.ghost label { color: #b9c8ea; }
+.settings button.ghost:hover { background: #232f5b; }
+.settings .val { background: rgba(25,195,216,.16); color: #7ee8f5; }
+.settings .val-off { background: #232f5b; color: #6f7fae; }
+.settings scale trough { background: #34437a; }
+.settings scale:disabled highlight { background-color: #56648f; }
+.settings scale:disabled slider { border-color: #56648f; }
+.settings switch { background: #34437a; }
+.settings switch:checked { background-image: linear-gradient(to right, #19c3d8, #4fd67f); }
+.settings scrollbar, .settings scrollbar trough { background: transparent; }
+.settings scrollbar slider { background: #4b5a8f; }
 """
 _css_done = False
 def install_css():
@@ -331,6 +370,24 @@ def rtl():
     Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
 
 # ------------------------------------------------------------------ right-click menu
+# icons that no font has: drawn here, white on the badge's colour, the same on every computer
+ICONS = dict(mosque='<path d="M12 1.6l.9 1.6-.9 1.2-.9-1.2z"/><path d="M11.6 4h.8v2.2h-.8z"/><path d="M12 5.6c3.6 1.8 5.6 3.7 5.6 6.1 0 .8-.2 1.4-.5 2H6.9c-.3-.6-.5-1.2-.5-2 0-2.4 2-4.3 5.6-6.1z"/>'
+                    '<path d="M6 14.4h12V22h-3.9v-3.2a2.1 2.3 0 0 0-4.2 0V22H6z"/><path d="M2 9.2l1.4-2.6 1.4 2.6V22H2z"/><path d="M19.2 9.2l1.4-2.6L22 9.2V22h-2.8z"/>')
+
+def menu_badge(glyph, color, size):
+    """The little coloured square before a menu entry: a letter-like sign, or one of the drawn ICONS."""
+    if glyph not in ICONS:
+        b = Gtk.Label(label=glyph)
+    else:
+        handle = Rsvg.Handle.new_from_data(('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff">%s</svg>' % ICONS[glyph]).encode())
+        def draw(w, cr):
+            side = size * .66; r = Rsvg.Rectangle(); r.x = (w.get_allocated_width() - side) / 2; r.y = (w.get_allocated_height() - side) / 2; r.width = r.height = side
+            style = w.get_style_context(); W, H = w.get_allocated_width(), w.get_allocated_height()
+            Gtk.render_background(style, cr, 0, 0, W, H); handle.render_document(cr, r)
+        b = Gtk.DrawingArea(); b.connect("draw", draw)
+    b.get_style_context().add_class("badge"); b.get_style_context().add_class("b-" + color); b.set_size_request(size, size)
+    return b
+
 def build_menu(items):
     """items: list of (glyph, color, label, callback) or None for a separator."""
     install_css()
@@ -338,11 +395,10 @@ def build_menu(items):
     for it in items:
         if it is None: m.append(Gtk.SeparatorMenuItem()); continue
         if it[0] == "§":
-            h = Gtk.MenuItem(label=it[1]); h.set_sensitive(False); m.append(h); continue
+            h = Gtk.MenuItem(label=it[1]) if it[1] else Gtk.SeparatorMenuItem(); h.set_sensitive(False); m.append(h); continue
         glyph, color, label, fn = it
         row = Gtk.Box(spacing=10)
-        b = Gtk.Label(label=glyph); b.get_style_context().add_class("badge"); b.get_style_context().add_class("b-" + color)
-        b.set_size_request(28, 28)
+        b = menu_badge(glyph, color, 28)
         t = Gtk.Label(label=label); t.set_xalign(0)
         row.pack_start(b, False, False, 0); row.pack_start(t, True, True, 0)
         mi = Gtk.MenuItem(); mi.add(row); mi.set_size_request(250, -1); mi.connect("activate", lambda _w, f=fn: f())
@@ -359,8 +415,9 @@ def pass_scroll(widget, ev):
         adj = sw.get_vadjustment(); adj.set_value(max(adj.get_lower(), min(adj.get_upper() - adj.get_page_size(), adj.get_value() + dy * 60)))
     return True
 class Banner(Gtk.DrawingArea):
+    """The top of the settings' side menu: Cube waving, with the title under him."""
     def __init__(self, cfg=None):
-        super().__init__(); self.set_size_request(-1, 150); self.cfg = cfg
+        super().__init__(); self.set_size_request(200, 180); self.cfg = cfg
         self.h = Rsvg.Handle.new_from_data(art.svg("w", "happy", 0, "wave").encode())
         self.rect = Rsvg.Rectangle(); self.rect.x = self.rect.y = 0; self.rect.width = art.VBW; self.rect.height = art.VBH
         self.t = 0.0; GLib.timeout_add(40, self.tick)
@@ -369,50 +426,147 @@ class Banner(Gtk.DrawingArea):
         if not self.get_mapped(): return self.get_realized()
         self.queue_draw(); return True
     def do_draw(self, cr):
-        w, h = self.get_allocated_width(), self.get_allocated_height()
-        g = cairo.LinearGradient(0, 0, w, h); g.add_color_stop_rgb(0, .10, .15, .30); g.add_color_stop_rgb(1, .10, .55, .65)
-        cr.set_source(g); cr.rectangle(0, 0, w, h); cr.fill()
-        for i in range(7):   # drifting soft bubbles
-            x = (i * 97 + 30 + math.sin(self.t * .8 + i) * 10) % w; y = h - ((self.t * 14 + i * 37) % (h + 20)) + 10
-            cr.set_source_rgba(1, 1, 1, .07 + .03 * (i % 3)); cr.arc(x, y, 10 + (i % 4) * 5, 0, math.tau); cr.fill()
-        s = .31; bob = math.sin(self.t * 2.2) * 3
-        cr.save(); cr.translate(78, h - 6 + bob); cr.scale(s, s); cr.translate(-art.AX, -art.AY); self.h.render_document(cr, self.rect); cr.restore()
+        w = self.get_allocated_width()
+        s = .27; bob = math.sin(self.t * 2.2) * 2
+        cr.save(); cr.translate(w / 2, 112 + bob); cr.scale(s, s); cr.translate(-art.AX, -art.AY); self.h.render_document(cr, self.rect); cr.restore()
         def txt(s_, size, y, alpha=1.0, bold=True):
             lay = PangoCairo.create_layout(cr); lay.set_font_description(Pango.FontDescription("Noto Sans Arabic %s %d" % ("Bold" if bold else "", size)))
-            lay.set_text(s_, -1); tw, th = lay.get_pixel_size(); cr.set_source_rgba(1, 1, 1, alpha); cr.move_to(w - 24 - tw, y); PangoCairo.show_layout(cr, lay)
-        txt("إعدادات " + CUBE, 25, 34); txt("اظبطني على مزاجك " + (self.cfg["name"] if self.cfg else "يا باشا"), 12, 84, .85, False); txt("كل تغيير بيتحفظ لوحده ✓", 10, 112, .55, False)
+            lay.set_text(s_, -1); tw, th = lay.get_pixel_size(); cr.set_source_rgba(1, 1, 1, alpha); cr.move_to((w - tw) / 2, y); PangoCairo.show_layout(cr, lay)
+        txt("إعدادات " + CUBE, 15, 122); txt("كل تغيير بيتحفظ لوحده", 9, 154, .6, False)
+
+def right_to_left(w):
+    """Arabic pages: every row runs from the right. (GTK mirrors a label's alignment with its direction.)"""
+    w.set_direction(Gtk.TextDirection.RTL)
+    if isinstance(w, Gtk.Label) and w.get_xalign() in (0.0, 1.0): w.set_xalign(0.0)
+    if isinstance(w, Gtk.Container): w.forall(lambda child, *_: right_to_left(child), None)
 
 def card(title, sub=None, glyph=None, color="cyan"):
-    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); box.get_style_context().add_class("card"); box.get_style_context().add_class("card-" + color)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); box.get_style_context().add_class("card"); box.get_style_context().add_class("card-" + color); box.title = title
     hd = Gtk.Box(spacing=14); box.pack_start(hd, False, False, 0)
     if glyph:
         b = Gtk.Label(label=glyph); b.get_style_context().add_class("badge"); b.get_style_context().add_class("b-" + color); b.get_style_context().add_class("badge-l")
-        b.set_size_request(46, 46); b.set_valign(Gtk.Align.CENTER); hd.pack_start(b, False, False, 0)
+        b.set_size_request(34, 34); b.set_valign(Gtk.Align.CENTER); hd.pack_start(b, False, False, 0)
     tb = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); hd.pack_start(tb, True, True, 0)
     t = Gtk.Label(label=title); t.set_xalign(0); t.get_style_context().add_class("card-title"); tb.pack_start(t, False, False, 0)
     if sub:
         s = Gtk.Label(label=sub); s.set_xalign(0); s.set_line_wrap(True); s.get_style_context().add_class("card-sub"); tb.pack_start(s, False, False, 0)
     return box
 
+# the settings pages: (key, label, sign, line under the title, rows). A row is one card across the page,
+# or two columns of cards; the first column is the right one.
+LAYOUT = (("talk", "التذكير والكلام", "❝", "بفكّرك بإيه، وكل قد إيه.",
+           ("التذكيرات", (("الرغي",), ("إجازتي",)))),
+          ("day", "الصلاة", "☪", "المواقيت والأذان ورمضان.",
+           ((("مواقيت الصلاة", "رمضان والمناسبات"), ("صوت الأذان",)),)),
+          ("weather", "الطقس", "☀", "الجو بره عامل إيه.", ("الطقس", "كل ساعتين")),
+          ("me", "الشكل والاسم", "✦", "أنا وانت.",
+           ((("إنت وحجمي",), ("اسمي",)), (("شكلي",), ("خلفية القايمة",)))),
+          ("family", "عيلة كيوب", "☻", "إخواتي: أساميهم وشكلهم.", ((("أخويا الكبير",), ("أخويا الصغير",)),)),
+          ("system", "الجهاز", "◉", "إزاي أتصرّف مع الكمبيوتر.",
+           ((("القرآن ومشاركة الشاشة",), ("بحس بالكمبيوتر",)), (("اختصار الكيبورد",), ("التحديثات",)))))
+
+class WeatherView(Gtk.DrawingArea):
+    """The sky as the menu shows it now, with the temperature in words."""
+    def __init__(self, weather):
+        super().__init__(); self.weather = weather; self.t = 0.0; self.set_size_request(-1, 150); GLib.timeout_add(60, self.tick)
+    def tick(self):
+        self.t += .06
+        if not self.get_mapped(): return self.get_realized()
+        self.queue_draw(); return True
+    def do_draw(self, cr):
+        import cube_weather as wx
+        W, H = self.get_allocated_width(), self.get_allocated_height(); w = self.weather(); r = 16
+        cr.new_sub_path(); cr.arc(W - r, r, r, -math.pi / 2, 0); cr.arc(W - r, H - r, r, 0, math.pi / 2); cr.arc(r, H - r, r, math.pi / 2, math.pi); cr.arc(r, r, r, math.pi, 1.5 * math.pi); cr.close_path(); cr.clip()
+        g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgb(0, .09, .12, .25); g.add_color_stop_rgb(1, .08, .36, .48); cr.set_source(g); cr.paint()
+        cr.save(); wx.scene(cr, W, H, w, self.t); cr.restore()
+        lay = PangoCairo.create_layout(cr); lay.set_font_description(Pango.FontDescription("Noto Sans Arabic Bold 20"))
+        lay.set_text("%s° · %s" % (ar(w["temp"]), wx.TEXT[w["kind"]]) if w else "الطقس لسه ماوصلش", -1); tw, th = lay.get_pixel_size()
+        cr.set_source_rgba(0, 0, 0, .35); cr.rectangle(0, H - th - 24, W, th + 24); cr.fill()
+        cr.set_source_rgb(1, 1, 1); cr.move_to(W - tw - 18, H - th - 12); PangoCairo.show_layout(cr, lay)
+
+HOUR_SIGNS = dict(clear="☀", partly="⛅", cloudy="☁", fog="≋", drizzle="☂", rain="☂", snow="❄", storm="⚡")
+
+class HourGrid(Gtk.Grid):
+    """The next 24 hours in steps of two, six to a line, read from the right. Filled again when a newer reading arrives."""
+    def __init__(self, weather):
+        super().__init__(column_spacing=8, row_spacing=8, column_homogeneous=True); self.weather = weather; self.stamp = -1
+        self.set_direction(Gtk.TextDirection.RTL); self.fill(); GLib.timeout_add_seconds(2, self.tick)
+    def tick(self):
+        if self.get_toplevel() is self: return False             # the window has gone
+        self.fill(); return True
+    def fill(self):
+        w = self.weather(); hours = (w or {}).get("hours") or []; stamp = (w or {}).get("at", 0) if hours else 0
+        if stamp == self.stamp: return
+        self.stamp = stamp
+        for child in self.get_children(): child.destroy()
+        def label(text, style):
+            l = Gtk.Label(label=text); l.get_style_context().add_class(style); return l
+        if not hours: self.attach(label("لسه بجيب التوقعات.. (لازم «اعرض الطقس» والنت)", "card-sub"), 0, 0, 1, 1)
+        for i, h in enumerate(hours[::2]):
+            rain = max(x["rain"] for x in hours[i * 2:i * 2 + 2])        # the wetter of the two hours
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); box.get_style_context().add_class("hour")
+            if i == 0: box.get_style_context().add_class("hour-now")
+            sign = "☾" if h["kind"] == "clear" and not h["day"] else HOUR_SIGNS[h["kind"]]
+            box.pack_start(label("دلوقتي" if i == 0 else "%s %s" % (ar(h["hour"] % 12 or 12), "ص" if h["hour"] < 12 else "م"), "hour-time"), False, False, 0)
+            box.pack_start(label(sign, "hour-sign"), False, False, 0)
+            box.pack_start(label(ar(h["temp"]) + "°", "hour-temp"), False, False, 0)
+            box.pack_start(label("مطر %s٪" % ar(rain) if rain >= 10 else " ", "hour-rain"), False, False, 0)
+            box.set_direction(Gtk.TextDirection.RTL); self.attach(box, i % 6, i // 6, 1, 1)
+        self.show_all()
+
+class StylePortrait(Gtk.DrawingArea):
+    """A still picture of one of the family in his current look; drawn again when the look changes."""
+    def __init__(self, style, size=1.0):
+        super().__init__(); self.style, self.size = style, size; self.cache = None
+        self.set_size_request(170, 190); GLib.timeout_add(500, self.tick)
+    def tick(self):
+        if not self.get_mapped(): return self.get_realized()
+        self.queue_draw(); return True
+    def picture(self):
+        look = tuple(sorted(self.style().items()))
+        if not self.cache or self.cache[0] != look:
+            saved = dict(art.STYLE), art.HEAD["w"]
+            art.STYLE.update({k: v for k, v in look if k in art.STYLE}); art.HEAD["w"] = art.COLORS.get(art.STYLE["color"], art.COLORS["white"])
+            try: svg = art.svg("w", "happy", 0, "wave")
+            finally: art.STYLE.update(saved[0]); art.HEAD["w"] = saved[1]
+            handle = Rsvg.Handle.new_from_data(svg.encode()); r = Rsvg.Rectangle(); r.x = r.y = 0; r.width = art.VBW; r.height = art.VBH
+            # the drawing has wide empty margins: find the robot in it, so he fills the picture
+            w, h = int(art.VBW), int(art.VBH); probe = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h); handle.render_document(cairo.Context(probe), r); probe.flush()
+            data = bytes(probe.get_data()); stride = probe.get_stride(); alpha = 3 if sys.byteorder == "little" else 0
+            rows = [y for y in range(h) if any(data[y * stride + alpha:y * stride + w * 4:4])]
+            cols = [x for x in range(w) if any(data[x * 4 + alpha::stride])]
+            box = (cols[0], rows[0], cols[-1] + 1, rows[-1] + 1) if rows else (0, 0, w, h)
+            self.cache = look, handle, r, box
+        return self.cache[1:]
+    def do_draw(self, cr):
+        handle, r, (x0, y0, x1, y1) = self.picture(); W, H = self.get_allocated_width(), self.get_allocated_height()
+        k = min(W / (x1 - x0), (H - 8) / (y1 - y0)) * self.size
+        cr.set_source_rgba(0, 0, 0, .25); cr.save(); cr.translate(W / 2, H - 6); cr.scale(1, .16); cr.arc(0, 0, 48 * self.size, 0, math.tau); cr.fill(); cr.restore()
+        cr.translate((W - (x1 - x0) * k) / 2 - x0 * k, H - 6 - y1 * k); cr.scale(k, k); handle.render_document(cr, r)
+
 class SettingsWindow(Gtk.Window):
-    def __init__(self, cfg, on_change, on_preview=None, on_style=None):
+    def __init__(self, cfg, on_change, on_preview=None, on_style=None, weather=None):
         install_css()
         super().__init__(title="إعدادات " + CUBE); self.cfg, self.on_change, self.on_preview = cfg, on_change, on_preview
-        self.set_default_size(520, 720); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
-        self.get_style_context().add_class("cube-win")
+        self.set_default_size(980, 660); self.set_keep_above(True); self.set_position(Gtk.WindowPosition.CENTER)
+        self.get_style_context().add_class("cube-win"); self.get_style_context().add_class("settings")
         self._save_id = 0; self.widgets = {}
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL); self.add(outer)
-        outer.pack_start(Banner(cfg), False, False, 0)
-        tabs = Gtk.Box(spacing=4); tabs.set_homogeneous(True); tabs.get_style_context().add_class("tabbar"); tabs_wrap = Gtk.Box(); tabs_wrap.set_border_width(14); tabs_wrap.pack_start(tabs, True, True, 0); outer.pack_start(tabs_wrap, False, False, 0)
-        stack = Gtk.Stack(); stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT); stack.set_transition_duration(220); outer.pack_start(stack, True, True, 0)
-        first = [None]; self.tab_buttons = {}
+        outer = Gtk.Box(); self.add(outer)                                   # the pages, and the side menu on the right
+        stack = Gtk.Stack(); stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE); stack.set_transition_duration(150); outer.pack_start(stack, True, True, 0)
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); side.get_style_context().add_class("side"); outer.pack_start(side, False, False, 0)
+        side.pack_start(Banner(cfg), False, False, 0)
+        tab0 = [None]; self.tab_buttons = {}
         def page(key, label, glyph):
             sc_ = Gtk.ScrolledWindow(); sc_.set_overlay_scrolling(False); sc_.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-            bd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16); bd.set_border_width(16); bd.set_margin_top(0); sc_.add(bd); stack.add_named(sc_, key)
-            rb = Gtk.RadioButton.new_with_label_from_widget(first[0], glyph + "  " + label); first[0] = first[0] or rb
-            rb.set_mode(False); rb.get_style_context().add_class("tab"); rb.connect("toggled", lambda w, k=key: w.get_active() and stack.set_visible_child_name(k)); tabs.pack_start(rb, True, True, 0); self.tab_buttons[key] = rb
+            bd = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14); bd.set_border_width(18); sc_.add(bd); stack.add_named(sc_, key)
+            rb = Gtk.RadioButton.new_from_widget(tab0[0]); tab0[0] = tab0[0] or rb
+            rb.set_mode(False); rb.get_style_context().add_class("tab")
+            row = Gtk.Box(spacing=10); row.set_direction(Gtk.TextDirection.RTL)
+            g = Gtk.Label(label=glyph); g.set_size_request(22, -1); l = Gtk.Label(label=label); l.set_direction(Gtk.TextDirection.RTL); l.set_xalign(1.0)
+            row.pack_start(g, False, False, 0); row.pack_start(l, True, True, 0); rb.add(row)
+            rb.connect("toggled", lambda w, k=key: w.get_active() and stack.set_visible_child_name(k)); side.pack_start(rb, False, False, 0); self.tab_buttons[key] = rb
             return bd
-        body = page("talk", "الكلام والتذكير", "❝")
+        body = Gtk.Box()                      # the cards wait here until they are placed in their tabs (LAYOUT)
 
         c = card("الرغي", "كل شوية هكلمك بكلمتين، ومابينهم هلف وأجري وأتنطط.", "❝", "cyan"); body.pack_start(c, False, False, 0)
         self.switch_row(c, "أرغي معاك", "chat_on")
@@ -422,16 +576,15 @@ class SettingsWindow(Gtk.Window):
         rw = Gtk.Box(spacing=10); rw.pack_start(h, True, True, 0); rw.pack_start(tb_, False, False, 0); c.pack_start(rw, False, False, 0)
 
         c = card("التذكيرات", "كل واحد بيتذكّر لوحده، وأنا اللي بزعّق.", "◆", "blue"); body.pack_start(c, False, False, 0)
+        tiles = Gtk.Box(spacing=10, homogeneous=True); tiles.set_direction(Gtk.TextDirection.RTL); c.pack_start(tiles, False, False, 0)
         for key, label in (("water", "أشربك مية"), ("stand", "أقوّمك من الكرسي"), ("eyes", "أريّحلك عينيك")):
-            self.switch_row(c, label, key + "_on")
-            self.slider_row(c, "كل", key + "_min", 5, 180, 5, lambda v: dur(v), dep=key + "_on")
+            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); tile.get_style_context().add_class("tile-set"); tiles.pack_start(tile, True, True, 0)
+            self.switch_row(tile, label, key + "_on")
+            self.slider_row(tile, "كل", key + "_min", 5, 180, 5, lambda v: dur(v), dep=key + "_on")
         tb2 = Gtk.Button(label="جرّب تذكير المية"); tb2.get_style_context().add_class("try"); tb2.connect("clicked", lambda *_: self.on_preview and self.on_preview("water")); tb2.set_halign(Gtk.Align.START)
         c.pack_start(tb2, False, False, 0)
-        c = card("لو اتجاهلتني", "بعد الوقت ده بزعل وأصفرّ ويبقى كلامي أحَدّ.", "!", "yellow"); body.pack_start(c, False, False, 0)
-        self.slider_row(c, "أزعل بعد", "nag_min", 1, 10, 1, lambda v: dur(v, "بعد "))
 
-        body = page("me", "أنا وانت", "✦")
-        c = card("الشكل والاسم", "حجمي واسمك وبكلّمك إزاي.", "✦", "pink"); body.pack_start(c, False, False, 0)
+        c = card("إنت وحجمي", "حجمي واسمك وبكلّمك إزاي.", "✦", "pink"); body.pack_start(c, False, False, 0)
         self.slider_row(c, "حجمي", "scale", 0.30, 0.80, 0.02, lambda v: ar(int(round(v / 0.42 * 100))) + "٪", digits=2)
         row = Gtk.Box(spacing=10); l = Gtk.Label(label="اسمك"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         e = Gtk.Entry(); e.set_text(cfg["name"]); e.connect("changed", lambda w: self.set("name", w.get_text() or "يا باشا")); row.pack_start(e, True, True, 0)
@@ -442,12 +595,13 @@ class SettingsWindow(Gtk.Window):
         (r2 if cfg["female"] else r1).set_active(True); r2.connect("toggled", lambda w: self.set("female", w.get_active()))
         c.pack_start(row, False, False, 0)
 
-        body = page("day", "الصلاة والطقس", "☪")
         import cube_prayer as pr_
         c = card("مواقيت الصلاة", "بحسبها من مدينتك (من توقيت جهازك) وبفكّرك قبل الصلاة.", "☪", "green"); body.pack_start(c, False, False, 0)
         self.switch_row(c, "فكّرني بالصلاة", "prayer_on")
         self.slider_row(c, "قبلها بـ", "prayer_before", 1, 30, 1, lambda v: ar(v) + " دقيقة", dep="prayer_on")
         self.switch_row(c, "نبّهني وقت الأذان نفسه كمان", "prayer_at_on")
+        times = c
+        c = card("صوت الأذان", "اختار المؤذّن، أو ضيف ملف من عندك.", "♫", "green"); body.pack_start(c, False, False, 0)
         import cube_sound as snd_
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="صوت الأذان"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         ac = Gtk.ComboBoxText(); ac.connect("scroll-event", pass_scroll); row.pack_start(ac, True, True, 0)
@@ -474,10 +628,11 @@ class SettingsWindow(Gtk.Window):
         fo.connect("clicked", lambda *_: Gio.AppInfo.launch_default_for_uri("file://" + snd_.ADHAN_DIR, None)); row.pack_start(fo, False, False, 0)
         c.pack_start(row, False, False, 0)
         hl = Gtk.Label(label="دوّر على المؤذّن اللي عايزه، نزّل الملف من مصدر مسموح، وضيفه هنا:"); hl.set_xalign(0); hl.set_line_wrap(True); hl.get_style_context().add_class("card-sub"); c.pack_start(hl, False, False, 0)
-        rf = Gtk.FlowBox(); rf.set_selection_mode(Gtk.SelectionMode.NONE); rf.set_max_children_per_line(3); rf.set_column_spacing(6); rf.set_row_spacing(6); c.pack_start(rf, False, False, 0)
+        rf = Gtk.FlowBox(); rf.set_selection_mode(Gtk.SelectionMode.NONE); rf.set_max_children_per_line(2); rf.set_homogeneous(True); rf.set_column_spacing(6); rf.set_row_spacing(6); c.pack_start(rf, False, False, 0)
         for nm in ("الشيخ محمد رفعت", "نصر الدين طوبار", "عبد الباسط عبد الصمد", "الشيخ النقشبندي", "الشيخ الحصري", "أذان الحرم المكي", "أذان المسجد النبوي", "مشاري العفاسي", "أذان الأزهر"):
             cb_ = Gtk.Button(label=nm); cb_.get_style_context().add_class("chip"); cb_.get_style_context().add_class("chip-s")
             cb_.connect("clicked", lambda _w, n=nm: Gio.AppInfo.launch_default_for_uri("https://www.google.com/search?q=" + __import__("urllib.parse").parse.quote_plus("أذان " + n + " mp3"), None)); rf.add(cb_)
+        c = times
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="المدينة"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         cb = Gtk.ComboBoxText(); cb.connect("scroll-event", pass_scroll); cb.append("auto", "تلقائي (من توقيت الجهاز: %s)" % (pr_.TZ_CITY.get(pr_.system_timezone()) or "مش معروف"))
         for nm in pr_.CITIES: cb.append(nm, nm)
@@ -487,6 +642,11 @@ class SettingsWindow(Gtk.Window):
         c = card("الطقس", "خلفية متحرّكة في القايمة، وسحابة مطر فوق راسي لو بتمطّر.", "☀", "cyan"); body.pack_start(c, False, False, 0)
         self.switch_row(c, "اعرض الطقس", "weather_on")
         n_ = Gtk.Label(label="بيتبعت لخدمة Open-Meteo المجانية إحداثيات مدينتك بس (من غير اسمك أو أي بيانات)."); n_.set_xalign(0); n_.set_line_wrap(True); n_.get_style_context().add_class("card-sub"); c.pack_start(n_, False, False, 0)
+        c.pack_start(WeatherView(weather or (lambda: None)), False, False, 0)
+        go_ = Gtk.Button(label="غيّر المدينة (من صفحة الصلاة)"); go_.get_style_context().add_class("chip"); go_.set_halign(Gtk.Align.END)
+        go_.connect("clicked", lambda *_: self.tab_buttons["day"].set_active(True)); c.pack_start(go_, False, False, 0)
+        c = card("كل ساعتين", "الـ٢٤ ساعة الجاية: الحرارة، ونسبة المطر لو فيه.", "◔", "cyan"); body.pack_start(c, False, False, 0)
+        c.pack_start(HourGrid(weather or (lambda: None)), False, False, 0)
         c = card("رمضان والمناسبات", "في رمضان مفيش تذكير مية وإنت صايم، وبعدّ معاك للإفطار وأصحّيك للسحور.", "☪", "green"); body.pack_start(c, False, False, 0)
         row = Gtk.Box(spacing=8); row.get_style_context().add_class("setrow"); l = Gtk.Label(label="وضع رمضان"); l.set_xalign(0); l.get_style_context().add_class("row-label"); row.pack_start(l, True, True, 0)
         first = None
@@ -507,7 +667,6 @@ class SettingsWindow(Gtk.Window):
         self.switch_row(c, "أسكت لما المايك أو الكاميرا يشتغلوا", "call_on")
         self.switch_row(c, "أنبّهك لما البطارية تقرب تخلص", "battery_on")
         self.switch_row(c, "أقولك لو النت فصل", "net_on")
-        body = stack.get_child_by_name("me").get_child().get_child()
         c = card("خلفية القايمة", "حط صورتك المفضّلة ورا القايمة.", "▣", "blue"); body.pack_start(c, False, False, 0)
         bg_msg = Gtk.Label(); bg_msg.set_xalign(0); bg_msg.set_line_wrap(True); bg_msg.get_style_context().add_class("card-sub")
         def bg_state(): bg_msg.set_text("فيه صورة محطوطة. افتح القايمة تشوفها." if cfg["menu_bg"] and os.path.exists(cfg["menu_bg"]) else "دلوقتي الخلفية الأصلية.")
@@ -527,7 +686,7 @@ class SettingsWindow(Gtk.Window):
         c = card("اسمي", "غيّر اسمي وأنا ولد ولا بنت.", "☺", "yellow"); body.pack_start(c, False, False, 0)
         row = Gtk.Box(spacing=10); l = Gtk.Label(label="اسمي"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
         en = Gtk.Entry(); en.set_text(cfg["cube_name"]); en.set_max_length(14); en.connect("changed", lambda w: self.set("cube_name", w.get_text().strip() or "Cube")); row.pack_start(en, True, True, 0); c.pack_start(row, False, False, 0)
-        nf = Gtk.FlowBox(); nf.set_selection_mode(Gtk.SelectionMode.NONE); nf.set_max_children_per_line(5); nf.set_column_spacing(6); nf.set_row_spacing(6); c.pack_start(nf, False, False, 0)
+        nf = Gtk.FlowBox(); nf.set_selection_mode(Gtk.SelectionMode.NONE); nf.set_max_children_per_line(4); nf.set_homogeneous(True); nf.set_column_spacing(6); nf.set_row_spacing(6); c.pack_start(nf, False, False, 0)
         for nm in ("Cube", "كيوب", "كيوبة", "لولو", "بيبو", "ميمي", "زيزو", "فوفو", "نونو", "توتو", "سوسو"):
             nb_ = Gtk.Button(label=nm); nb_.get_style_context().add_class("chip"); nb_.get_style_context().add_class("chip-s"); nb_.connect("clicked", lambda _w, n=nm: en.set_text(n)); nf.add(nb_)
         row = Gtk.Box(spacing=8); l = Gtk.Label(label="أنا"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
@@ -539,20 +698,23 @@ class SettingsWindow(Gtk.Window):
             if w.get_active() and cfg["cube_name"] in ("Cube", "كيوب"): en.set_text("كيوبة")
             elif not w.get_active() and cfg["cube_name"] == "كيوبة": en.set_text("Cube")
         g2.connect("toggled", gender); c.pack_start(row, False, False, 0)
-        h_ = Gtk.Label(label="الجنس بيغيّر طريقة كلامي عن نفسي (جاهزة، فخورة..). واللبس تختاره من «شكلي وشكل إخواتي»."); h_.set_xalign(0); h_.set_line_wrap(True); h_.get_style_context().add_class("card-sub"); c.pack_start(h_, False, False, 0)
-        c = card("أسامي إخواتي", "سمّيهم زي ما تحب.", "☻", "cyan"); body.pack_start(c, False, False, 0)
-        for key, label, default in (("bro_big_name", "الكبير", "Cube-1"), ("bro_small_name", "الصغير", "Cube-2")):
-            row = Gtk.Box(spacing=10); l = Gtk.Label(label=label); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
-            e_ = Gtk.Entry(); e_.set_text(cfg[key]); e_.set_max_length(14); e_.connect("changed", lambda w, k=key, d=default: self.set(k, w.get_text().strip() or d))
-            row.pack_start(e_, True, True, 0); c.pack_start(row, False, False, 0)
+        h_ = Gtk.Label(label="الجنس بيغيّر طريقة كلامي عن نفسي (جاهزة، فخورة..). واللبس تختاره من «شكلي»."); h_.set_xalign(0); h_.set_line_wrap(True); h_.get_style_context().add_class("card-sub"); c.pack_start(h_, False, False, 0)
         if on_style:
-            c = card("شكلي وشكل إخواتي", "إخواتي بيطلعوا زيي بلون مختلف، وغيّر أي واحد فينا براحتك.", "✦", "pink"); body.pack_start(c, False, False, 0)
-            row = Gtk.Box(spacing=8); row.set_homogeneous(True)
-            for key, nm in (("main", cfg["cube_name"]), ("big", cfg["bro_big_name"]), ("small", cfg["bro_small_name"])):
-                b = Gtk.Button(label=nm); b.get_style_context().add_class("chip"); b.connect("clicked", lambda _w, k=key: on_style(k)); row.pack_start(b, True, True, 0)
-            c.pack_start(row, False, False, 0)
+            c = card("شكلي", "اللون واللبس والنضارة والأنتنة.", "✦", "pink"); body.pack_start(c, False, False, 0)
+            b = Gtk.Button(label="غيّر شكلي"); b.get_style_context().add_class("chip"); b.connect("clicked", lambda *_: on_style("main")); c.pack_start(b, False, False, 0)
+        for key, title, default, size in (("big", "أخويا الكبير", "Cube-1", 1.0), ("small", "أخويا الصغير", "Cube-2", .78)):
+            c = card(title, None, "☻", "cyan"); body.pack_start(c, False, False, 0)
+            face = StylePortrait(lambda k=key: family.brother_style(k, cfg), size); face.set_halign(Gtk.Align.CENTER); c.pack_start(face, False, False, 0)
+            name = Gtk.Label(label=cfg["bro_%s_name" % key]); name.get_style_context().add_class("bro-title"); c.pack_start(name, False, False, 0)
+            row = Gtk.Box(spacing=10); l = Gtk.Label(label="الاسم"); l.get_style_context().add_class("row-label"); row.pack_start(l, False, False, 0)
+            e_ = Gtk.Entry(); e_.set_text(cfg["bro_%s_name" % key]); e_.set_max_length(14)
+            def renamed(w, k=key, d=default, shown=name): value = w.get_text().strip() or d; shown.set_text(value); self.set("bro_%s_name" % k, value)
+            e_.connect("changed", renamed); row.pack_start(e_, True, True, 0); c.pack_start(row, False, False, 0)
+            if on_style:
+                b = Gtk.Button(label="غيّر شكله"); b.get_style_context().add_class("chip"); b.connect("clicked", lambda _w, k=key: on_style(k)); c.pack_start(b, False, False, 0)
+            face.name_label, face.entry = name, e_
         c = card("إجازتي", "في أيام الإجازة مهام الروتين مش بتتضاف.", "☼", "green"); body.pack_start(c, False, False, 0)
-        week = Gtk.FlowBox(); week.set_selection_mode(Gtk.SelectionMode.NONE); week.set_max_children_per_line(4); week.set_column_spacing(6); week.set_row_spacing(6); c.pack_start(week, False, False, 0)
+        week = Gtk.FlowBox(); week.set_selection_mode(Gtk.SelectionMode.NONE); week.set_max_children_per_line(4); week.set_homogeneous(True); week.set_column_spacing(6); week.set_row_spacing(6); c.pack_start(week, False, False, 0)
         def day_toggled(w, d):
             days = set(cfg["holidays"]); (days.add if w.get_active() else days.discard)(d); self.set("holidays", sorted(days))
         for d, nm in ((5, "السبت"), (6, "الأحد"), (0, "الاتنين"), (1, "التلات"), (2, "الأربع"), (3, "الخميس"), (4, "الجمعة")):
@@ -584,12 +746,24 @@ class SettingsWindow(Gtk.Window):
             ok_, msg = sc_.install(cfg["shortcut"]); self.sc_msg.set_text(msg + (" — جرّب %s دلوقتي." % sc_.nice(cfg["shortcut"]) if ok_ else ""))
         self.sc_btn.connect("clicked", start_cap); self.connect("key-press-event", on_key); ap_.connect("clicked", apply_)
 
-        bar = Gtk.Box(spacing=10); bar.set_border_width(14); foot = Gtk.Box(); foot.get_style_context().add_class("footer"); foot.pack_start(bar, True, True, 0)
+        cards = {w.title: w for w in body.get_children()}
+        def take(title): w = cards.pop(title); body.remove(w); return w
+        for key, label, glyph, sub, rows in LAYOUT:
+            bd = page(key, label, glyph)
+            for text, style in ((label, "page-title"), (sub, "page-sub")):
+                l = Gtk.Label(label=text); l.set_halign(Gtk.Align.START); l.get_style_context().add_class(style); bd.pack_start(l, False, False, 0)
+            for row in rows:
+                if isinstance(row, str): bd.pack_start(take(row), False, False, 0); continue
+                pair = Gtk.Box(spacing=14, homogeneous=True); pair.set_direction(Gtk.TextDirection.RTL); bd.pack_start(pair, False, False, 0)
+                for titles in row:
+                    col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14); pair.pack_start(col, True, True, 0)
+                    for title in titles: col.pack_start(take(title), title == titles[-1], True, 0)        # the last card fills up
+        for w in cards.values(): body.remove(w); bd.pack_start(w, False, False, 0)      # never lose one that is not in the table
+        for sc_ in stack.get_children(): right_to_left(sc_.get_child())
         ok = Gtk.Button(label="تمام كده"); ok.get_style_context().add_class("ok"); ok.connect("clicked", lambda *_: self.close())
-        rs = Gtk.Button(label="رجّعها زي الأول"); rs.get_style_context().add_class("ghost"); rs.connect("clicked", self.do_reset)
-        bar.pack_start(ok, False, False, 0); bar.pack_start(rs, False, False, 0)
-        self.saved = Gtk.Label(label="اتحفظ ✓"); self.saved.get_style_context().add_class("val"); self.saved.set_opacity(0); bar.pack_end(self.saved, False, False, 0)
-        outer.pack_start(foot, False, False, 0)
+        rs = Gtk.Button(label="رجّعها زي الأول"); rs.get_style_context().add_class("side-reset"); rs.connect("clicked", self.do_reset)
+        self.saved = Gtk.Label(label="اتحفظ ✓"); self.saved.get_style_context().add_class("side-saved"); self.saved.set_opacity(0)
+        side.pack_end(rs, False, False, 0); side.pack_end(ok, False, False, 0); side.pack_end(self.saved, False, False, 0)
         self.connect("delete-event", self.closing)
         self.show_all(); self.refresh()
 
@@ -606,18 +780,20 @@ class SettingsWindow(Gtk.Window):
         if self._save_id: GLib.source_remove(self._save_id); self._save()
         return False
     def switch_row(self, parent, label, key):
-        row = Gtk.Box(spacing=10); row.get_style_context().add_class("setrow"); l = Gtk.Label(label=label); l.set_xalign(0); l.get_style_context().add_class("row-label")
+        row = Gtk.Box(spacing=10); row.set_direction(Gtk.TextDirection.RTL); row.get_style_context().add_class("setrow"); l = Gtk.Label(label=label); l.set_xalign(1.0); l.set_line_wrap(True); l.get_style_context().add_class("row-label")
         sw = Gtk.Switch(); sw.set_active(bool(self.cfg[key])); sw.set_valign(Gtk.Align.CENTER)
         sw.connect("notify::active", lambda w, _p: (self.set(key, w.get_active()), self.refresh()))
         row.pack_start(l, True, True, 0); row.pack_start(sw, False, False, 0); parent.pack_start(row, False, False, 0)
         self.widgets[key] = sw
     def slider_row(self, parent, label, key, lo, hi, step, fmt, dep=None, digits=0):
-        row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); row.get_style_context().add_class("setrow")
-        top = Gtk.Box(spacing=10); row.pack_start(top, False, False, 0)
-        l = Gtk.Label(label=label); l.set_xalign(0); l.get_style_context().add_class("row-label"); top.pack_start(l, True, True, 0)
+        """Name and value on one line, the bar underneath."""
+        row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); row.get_style_context().add_class("setrow")
+        top = Gtk.Box(spacing=10); top.set_direction(Gtk.TextDirection.RTL); row.pack_start(top, False, False, 0)
+        l = Gtk.Label(label=label); l.set_xalign(1.0); l.get_style_context().add_class("row-label"); top.pack_start(l, True, True, 0)
         v = Gtk.Label(label=fmt(self.cfg[key])); v.get_style_context().add_class("val"); top.pack_start(v, False, False, 0)
         sc = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, lo, hi, step); sc.set_draw_value(False); sc.set_digits(digits)
-        sc.set_value(self.cfg[key]); sc.set_size_request(-1, 26); sc.connect("scroll-event", pass_scroll); row.pack_start(sc, False, False, 0)
+        row.pack_start(sc, False, False, 0)
+        sc.set_value(self.cfg[key]); sc.set_size_request(-1, 26); sc.connect("scroll-event", pass_scroll)
         def ch(w): val = round(w.get_value(), 2) if digits else int(round(w.get_value())); v.set_text(fmt(val)); self.set(key, val)
         sc.connect("value-changed", ch)
         parent.pack_start(row, False, False, 0)
@@ -1058,6 +1234,8 @@ def place(win, cx):
     w, h = win.get_size()
     win.move(*MOVED.get(type(win).__name__, (int(cx - w / 2), int(TOP + 16))))
 
+NOW_GROUPS = ("المهمة دلوقتي", "تحديث")
+
 class HomePopup(Gtk.Window):
     def __init__(self, items, info, center):
         install_css()
@@ -1104,25 +1282,7 @@ class HomePopup(Gtk.Window):
             cmd.pack_start(self.entry, True, True, 0); cmd.pack_start(go, False, False, 0); root.pack_start(cmd, False, False, 0)
         if info.get("next"):
             n = Gtk.Label(label=info["next"]); n.set_xalign(0); n.set_line_wrap(True); n.get_style_context().add_class("next-task"); root.pack_start(n, False, False, 0)
-        quit_it = None; grid = None
-        for it in items:
-            if it is None: continue
-            if it[0] == "§":
-                t = Gtk.Label(label=it[1]); t.set_xalign(0); t.get_style_context().add_class("sec-title"); root.pack_start(t, False, False, 0)
-                grid = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True); root.pack_start(grid, False, False, 0); col_i = 0; continue
-            glyph, color, label, fn = it
-            if glyph == "✖": quit_it = it; continue
-            if grid is None: grid = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True); root.pack_start(grid, False, False, 0); col_i = 0
-            b = Gtk.Button(); b.get_style_context().add_class("tile"); b.get_style_context().add_class("t-" + color)
-            v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4); v.set_valign(Gtk.Align.CENTER)
-            g = Gtk.Label(label=glyph); g.get_style_context().add_class("tglyph"); g.set_name("tglyph")
-            l = Gtk.Label(label=label); l.set_line_wrap(True); l.set_justify(Gtk.Justification.CENTER)
-            v.pack_start(g, False, False, 0); v.pack_start(l, False, False, 0); b.add(v)
-            b.connect("clicked", lambda _w, f=fn: self.act(f))
-            grid.attach(b, col_i % 5, col_i // 5, 1, 1); col_i += 1
-        if quit_it:
-            q = Gtk.Button(label=quit_it[2]); q.get_style_context().add_class("home-quit"); q.set_halign(Gtk.Align.CENTER)
-            q.connect("clicked", lambda *_: self.act(quit_it[3])); root.pack_start(q, False, False, 0)
+        self.menu_rows(root, items)
         self.show_all()
         keep_over_cube(self); movable(self); place(self, self.cx)
         GLib.timeout_add(40, self.tick)
@@ -1130,6 +1290,46 @@ class HomePopup(Gtk.Window):
         GLib.timeout_add(500, lambda: (self.connect("focus-out-event", lambda *_: (self.was_dragged or self.close(), False)[1]), False)[1])
         self.present()
         if hasattr(self, "entry"): self.entry.grab_focus()
+    def menu_rows(self, root, items):
+        """What can be asked of him: one column per group, plain rows, and the program's own buttons along the bottom.
+        A ("§", title) starts a group (an empty title: the bottom bar); None splits a menu that has no titles."""
+        groups = [["", []]]
+        for it in items:
+            if it is None:
+                if not groups[-1][0] and groups[-1][1]: groups.append(["", []])
+            elif it[0] == "§": groups.append([it[1] or "-", []])
+            else: groups[-1][1].append(it)
+        groups = [g for g in groups if g[1]]
+        foot = [it for t, rows in groups if t == "-" for it in rows]
+        now = [(t, rows) for t, rows in groups if t in NOW_GROUPS]
+        for title, rows in now:                                    # a task that is due, or an update: across the top
+            bar = Gtk.Box(spacing=8, homogeneous=True); bar.set_direction(Gtk.TextDirection.RTL); bar.get_style_context().add_class("menu-now")
+            for it in rows: bar.pack_start(self.menu_row(it), True, True, 0)
+            root.pack_start(bar, False, False, 0)
+        columns = Gtk.Box(spacing=12, homogeneous=True); columns.set_direction(Gtk.TextDirection.RTL); root.pack_start(columns, False, False, 0)
+        for title, rows in groups:
+            if title == "-" or title in NOW_GROUPS: continue
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2); col.set_direction(Gtk.TextDirection.RTL); col.get_style_context().add_class("menu-card")
+            if title:
+                head = Gtk.Label(label=title); head.set_halign(Gtk.Align.START); head.set_direction(Gtk.TextDirection.RTL); head.get_style_context().add_class("sec-title"); col.pack_start(head, False, False, 0)
+            for it in rows: col.pack_start(self.menu_row(it), False, False, 0)
+            columns.pack_start(col, True, True, 0)
+        if foot:
+            bar = Gtk.Box(spacing=4, homogeneous=True); bar.set_direction(Gtk.TextDirection.RTL)
+            for glyph, color, label, fn in foot:
+                b = Gtk.Button(label=label); b.get_style_context().add_class("menu-foot")
+                if color == "red": b.get_style_context().add_class("menu-leave")
+                b.connect("clicked", lambda _w, f=fn: self.act(f)); bar.pack_start(b, True, True, 0)
+            root.pack_start(bar, False, False, 0)
+    def menu_row(self, it):
+        glyph, color, label, fn = it
+        b = Gtk.Button(); b.get_style_context().add_class("menu-row")
+        row = Gtk.Box(spacing=10); row.set_direction(Gtk.TextDirection.RTL)
+        g = menu_badge(glyph, color, 30); g.set_valign(Gtk.Align.CENTER)
+        l = Gtk.Label(label=label); l.set_halign(Gtk.Align.START); l.set_direction(Gtk.TextDirection.RTL); l.set_line_wrap(True); l.set_max_width_chars(18)
+        row.pack_start(g, False, False, 0); row.pack_start(l, True, True, 0) ; l.set_xalign(1.0); l.set_halign(Gtk.Align.FILL); b.add(row)
+        b.connect("clicked", lambda _w, f=fn: self.act(f))
+        return b
     def act(self, fn):
         self.close(); GLib.idle_add(lambda: (fn(), False)[1])
     def tick(self):
@@ -1255,7 +1455,7 @@ class StyleWindow(Gtk.Window):
         self.who = who; self._loading = True; self.who_btns[who].set_active(True)
         for k, v in self.look().items():
             if (k, v) in self.radios: self.radios[(k, v)].set_active(True)
-        self.reset_btn.set_label("رجّعني زي الأول" if who == "main" else "خلّيه زي %s" % CUBE); self._loading = False
+        self.reset_btn.set_label("رجّعني زي الأول" if who == "main" else "رجّعه زي الأول"); self._loading = False
     def tick(self):
         self.t += .04
         if not self.get_mapped(): return self.get_realized()

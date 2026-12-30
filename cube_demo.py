@@ -1254,7 +1254,8 @@ class App:
         elif what == "water": c.say(L.pick("water1"), 7, mood="w"); c.react(7, kind="oh", pose="wave")
     def open_settings(self):
         if self.settings_win and self.settings_win.get_visible(): self.settings_win.present_again(); return
-        self.settings_win = ui.SettingsWindow(self.cfg, self.world.apply_settings, self.preview, self.open_style)
+        self.settings_win = ui.SettingsWindow(self.cfg, self.world.apply_settings, self.preview, self.open_style,
+                                              weather=lambda: self.weather.get() if self.cfg["weather_on"] else None)
         self.settings_win.connect("destroy", lambda *_: setattr(self, "settings_win", None))
     def task_event(self, kind, text):
         c = self.world.cube; L = self.world.lines
@@ -1765,8 +1766,7 @@ class App:
         else:
             own = [("⌕", "cyan", "اطلب منه / دوّر", lambda: self.open_command(key)),
                    ("☾", "blue", "خليه ينام", lambda: self.open_sleep(key)),
-                   ("☻", "green", "خليه يهزر", talk),
-                   ("♥", "pink", "قوله «شاطر»", lambda: self.praise(key))]
+                   ("☻", "green", "خليه يهزر", talk)]
         if self.world.cube.away: own.insert(0, ("☀", "yellow", "نادي " + ui.CUBE, self.world.come_back))
         return [("§", name)] + own + [
             ("▦", "pink", "العبوا سوا", self.open_family),
@@ -1800,22 +1800,22 @@ class App:
         if found: extra = extra + [("⬇", "green", ("حدّث للنسخة " if updates.can_install() else "حمّل النسخة ") + ui.ar(found), self.get_update)]
         return ((([sec("المهمة دلوقتي" if it and not it["done"] else "تحديث")] + extra) if extra else []) + [
             sec("يومي وشغل"),
-            ("☪", "green", "مواقيت الصلاة", self.open_prayer),
+            ("mosque", "green", "مواقيت الصلاة", self.open_prayer),
+            ("☑", "green", "مهامي" + (" (" + ui.ar(self.tasks.open_count()) + ")" if self.tasks.open_count() else ""), self.open_tasks),
             ("◎", "red" if b.in_focus() else "cyan", ("إنهاء التركيز (باقي %s د)" % ui.ar(int((b.focus_until - time.time()) / 60) + 1)) if b.in_focus() else "وقت تركيز", self.open_focus),
             ("◔", "red" if b.in_meeting() else "gray", ("إنهاء الاجتماع (باقي %s د)" % ui.ar(int((b.meeting_until - time.time()) / 60) + 1)) if b.in_meeting() else "وضع الاجتماع", self.open_meeting),
-            ("☑", "green", "مهامي" + (" (" + ui.ar(self.tasks.open_count()) + ")" if self.tasks.open_count() else ""), self.open_tasks),
+            sec("وقت فراغ"),
             ("▦", "pink", "ألعاب", self.open_games),
             ("☻", "cyan", "عيلة " + ui.CUBE, self.open_family),
             *(self.world.guests.menu_items() if self.world.guests else []),
+            sec(ui.CUBE),
+            ("✦", "yellow", "شكل " + ui.CUBE, self.open_style),
             ("☾", "blue", ("نايم.. باقي %s د" % ui.ar(int(math.ceil(sleep.left(c) / 60)))) if sleep.left(c) else "نوم " + ui.CUBE, self.open_sleep),
             ("☁", "gray", "استخبّى شوية", self.world.hide),
-            sec("هزار وضبط"),
-            ("♥", "pink", "قوله «شاطر»", self.praise),
-            ("✦", "yellow", "شكل " + ui.CUBE, self.open_style),
+            sec(""),                # the bottom bar: the program itself
             ("⚙", "blue", "الإعدادات", self.open_settings),
             ("↻", "green", "دوّر على تحديث", self.check_update),
-            ("■", "gray", "اقفل البرنامج", Gtk.main_quit),
-            ("✖", "red", "سيبني أروّح", self.world.go_away)])
+            ("■", "gray", "اقفل البرنامج", Gtk.main_quit)])
     def make_menu(self): return ui.build_menu(self.menu_items())
     def sky_pills(self):
         out = []; loc = self.loc(); w = self.weather.get(); today = datetime.date.today()
