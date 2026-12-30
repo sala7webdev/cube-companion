@@ -290,6 +290,12 @@ button.a-ok:hover { background: rgba(255,255,255,.18); }
 button.cmd-go { border-radius: 16px; padding: 10px 22px; background-image: linear-gradient(to right, #ffd23f, #ff9f43); border: none; color: #3b2a00; font-weight: 900; font-size: 15px; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
 button.cmd-go:disabled { background-image: none; background-color: #34415f; color: #7f8cab; box-shadow: none; }
 button.cmd-go:disabled label { color: #7f8cab; }
+button.cmd-mini { border-radius: 11px; padding: 3px 12px; font-size: 13px; min-height: 24px; box-shadow: none; }
+.friend-name { font-size: 15px; font-weight: 900; color: #fff; }
+.friend-state { font-size: 12px; }
+separator.cmd-sep { background: rgba(255,255,255,.18); min-height: 1px; }
+scrolledwindow.friends scrollbar { background: transparent; border: none; }
+scrolledwindow.friends scrollbar slider { min-width: 6px; border-radius: 4px; background: rgba(255,255,255,.28); }
 button.cmd-chip { border-radius: 14px; padding: 4px 12px; background: rgba(255,255,255,.09); background-image: none; border: 1px solid rgba(255,255,255,.16); color: #c9d6f2; font-size: 12px; font-weight: 700; box-shadow: none; }
 button.cmd-chip:hover { background: rgba(255,255,255,.2); color: #fff; }
 .res-point { color: #eaf1ff; font-size: 14px; font-weight: 600; }
