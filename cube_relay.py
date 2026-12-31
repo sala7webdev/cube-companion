@@ -218,6 +218,9 @@ class Relay:
         if ident: self.post("/remove", id=ident)
 
     def game_invite(self, name, now, code=None): self.deliver(name, kind="game", op="invite", cell=code)
+    @property
+    def folder(self): return os.path.dirname(self.account.path)
+    def key(self, name): return self.ids.get(name)              # a friend may change their name
     def goes_first(self, name):
         """When two ask each other at the same moment, both must agree on who is X."""
         return str(self.account.data.get("id")) < str(self.ids.get(name))

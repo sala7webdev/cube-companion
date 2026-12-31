@@ -36,7 +36,7 @@ class Shell(Gtk.Window):
         self.area = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10); outer.pack_start(self.area, False, False, 0)
         self.hint = Gtk.Label(); self.hint.get_style_context().add_class("home-sub"); self.hint.set_line_wrap(True); outer.pack_start(self.hint, False, False, 0)
         bar = Gtk.Box(spacing=10); outer.pack_start(bar, False, False, 0)
-        nb = Gtk.Button(label=restart); nb.get_style_context().add_class("g-btn"); nb.set_can_focus(False); nb.connect("clicked", lambda *_: self.restart()); bar.pack_start(nb, False, False, 0)
+        nb = Gtk.Button(label=restart); nb.get_style_context().add_class("g-btn"); nb.set_can_focus(False); nb.connect("clicked", lambda *_: self.restart()); self.again_button = nb; bar.pack_start(nb, False, False, 0)
         cb = Gtk.Button(label="كفاية كده"); cb.get_style_context().add_class("g-ghost"); cb.set_can_focus(False); cb.connect("clicked", lambda *_: self.close()); bar.pack_start(zoom.button(self), False, False, 0); bar.pack_start(cb, False, False, 0)
         GLib.timeout_add(100, lambda: (self.av.queue_draw(), self.get_visible())[1])
     def draw_avatar(self, w, cr):
