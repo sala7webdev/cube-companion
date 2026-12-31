@@ -285,10 +285,9 @@ class Visits:
         out, self.events = self.events, []
         return out
     # -- our own message to the friend, and what comes back
-    def can_send(self): return (self.source.real or not self.sent_away) and self.reply is None     # a real friend may take long
     def send(self, text, now, name):
         text = clean(text)
-        if not text or not self.can_send() or not self.source.friends.has(name) or self.source.status(name) != "online": return False
+        if not text or not self.source.friends.has(name) or self.source.status(name) != "online": return False
         self.sent_away = True; self.sent_to = name; self.source.send(text, now, name); return True
     def forget(self, name):
         """A friend taken off the list: whatever is waiting from him goes too."""
@@ -515,9 +514,6 @@ class Guests:
         """The user's own message to one of the friends."""
         online = [n for n in self.source.friends.names() if self.source.status(n) == "online"]
         if not online or (to and to not in online): return self.open_friends()
-        if self.held() or not self.can_interrupt() or not self.visits.can_send():
-            if self.can_interrupt(): self.say(self.main, "استنى لما الرسالة اللي فاتت يجيلها رد.", 4)
-            return
         win = ui.PopWindow(self.center(), "رسالة لصاحبك", "٨٠ حرف بالكتير. %s هيوديها ويرجعلك بالرد." % ui.CUBE, close_on_blur=False)
         who = Gtk.ComboBoxText(); who.connect("scroll-event", ui.pass_scroll)
         for name in online: who.append(name, name)
@@ -529,7 +525,7 @@ class Guests:
             text, name = e.get_text(), who.get_active_id(); win.destroy()
             sent = self.visits.send(text, self.clock(), name)
             if self.source.real: self.source.log("you pressed send to %s: %s" % (name, "handed to the relay" if sent else "NOT sent (%s, waiting reply: %s)" % (self.source.status(name), self.visits.reply is not None)))
-            if sent: self.start_trip()
+            if sent: self.after_send()
             elif clean(text) and self.can_interrupt(): self.say(self.main, "%s مش متاح دلوقتي، الرسالة ماتبعتتش." % name, 6, mood="w")
         go.connect("clicked", send); e.connect("activate", send)
         row.pack_start(e, True, True, 0); row.pack_start(go, False, False, 0); win.box.pack_start(row, False, False, 0); win.finish(); e.grab_focus()
@@ -860,6 +856,10 @@ class Guests:
         self.trip = True; self.sent_at = self.clock(); c.trip = True; c.ride = None; c.lift = 0.0; c.props = None; c.override = None
         c.t = max(160, min(self.app.W - 160, c.px)); c.mode = "pop"; c.pop_dir = -1; c.pop_t = 0.0
         self.say(c, "رايح أوصّلها وراجع!", 1.6)
+    def after_send(self):
+        """Sending is never refused: he walks the message over when he is free, and otherwise it just goes."""
+        if self.trip: self.sent_at = self.clock()
+        elif not self.held() and self.can_interrupt(): self.start_trip()
     def reminder_due(self):
         b = self.app.world.brain
         return bool(b.active) or any(b.now() >= t for t in b.due.values())
@@ -872,7 +872,7 @@ class Guests:
         v = self.visits
         if self.trip and self.reminder_due() and not held:
             self.come_home(lambda: None)                       # a reminder matters more than the errand
-        if self.trip and self.source.real and v.reply is None and self.clock() - self.sent_at > 25:     # no standing outside for half an hour
+        if self.trip and self.source.real and (v.reply is None or v.reply_state != "waiting") and self.clock() - self.sent_at > 25:     # no standing outside for half an hour
             text = "لسه ماوصلتش لـ %s.. هقولك أول ما توصل." % v.sent_to if self.source.receipts else "بعتّها! لما يرد هقولك."
             self.come_home(lambda: self.say(self.main, text, 6))
         if v.reply is None or v.reply_state != "waiting" or held: return
