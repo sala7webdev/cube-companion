@@ -60,7 +60,7 @@ b = Bench(); b.held = True; b.f.visit(b.t); b.run(G.LIFE_SECONDS + 60, 30)
 ok(b.v.msg is None, "the 30 minutes keep running while held")
 b = Bench(); m = b.visit(); b.v.open(b.t); b.held = True; b.run(2); ok(b.v.state == "closed", "a meeting shuts an open message")
 
-b = Bench(); first = b.visit(); b.f.visit(b.t); b.run(5)
+b = Bench(); first = b.visit(); b.f.friends.add("منى"); b.f.states["منى"] = "online"; b.f.visit(b.t, 0, "منى"); b.run(5)
 ok(b.v.msg is first and len(b.v.queue) == 1, "one visitor at a time")
 b.v.open(b.t); b.v.answer("👍", b.t); b.run(2); ok(b.v.msg is not None and b.v.msg is not first, "then the next one")
 
@@ -109,6 +109,7 @@ class Win:
         self.message, self.answer, self.typing, self.closed, self.above, self.touch = message, on_answer, on_typing, on_closed, above, on_touch; self.gone = False; self.left = None; made.append(self)
     def set_left(self, s): self.left = s
     def shut(self): self.gone = True
+    def show_text(self, text): self.message = text
 real_window = G.MessageWindow; G.MessageWindow = Win
 a = argparse.Namespace(scale=0, female=False, name="", fast=1.0, seconds=0, no_reminders=False, debug=False, demo_visit=True)
 app = D.App(a); clock = [5000.0]
@@ -139,7 +140,7 @@ calm(); guests.source.visit(clock[0]); frames(3); box = made[-1]; frames(G.GREET
 ok(box.gone and guests.visits.state == "envelope" and not guests.visits.opened, "ignored for 30 seconds: the box goes, the envelope stays")
 guests.visits.drop("expired"); frames(3)
 calm(); guests.source.visit(clock[0]); frames(3); box = made[-1]; box.closed(); frames(3)
-ok(guests.visits.state == "envelope" and guests.cube is None, "shut without using it: the envelope stays")
+ok(guests.visits.msg is None and guests.envelope() is None, "the user shuts the box: message and envelope gone")
 guests.visits.drop("expired"); frames(3)
 # the real box has the three short answers
 real_window.show_all = lambda self: None
@@ -153,8 +154,8 @@ brain.meeting_until = 0; calm(); frames(3); ok(guests.cube is not None, "he come
 frames(G.GREET_SECONDS + 3); calm(); frames(1); paint()
 ok(guests.cube is None and guests.env_rect, "he leaves; the envelope stays by Cube")
 ex = guests.env_rect; ok(guests.click(ex[0] + 5, ex[1] + 5) and made[-1].message, "the envelope opens it")
-guests.close_window(); frames(1); ok(guests.visits.state == "closed", "closing keeps the envelope")
-guests.visits.drop("expired")
+guests.close_window(); frames(1); ok(guests.visits.state == "closed", "shut by the program: the envelope stays")
+guests.open_message(); made[-1].closed(); frames(3); ok(guests.visits.msg is None and guests.envelope() is None, "opened and then shut by the user: no envelope left")
 # our message goes out
 calm(); c.mode = "roam"; c.away = False; frames(1); calm(); guests.visits.send("إزيك يا ماجد", clock[0], "ماجد"); guests.start_trip(); frames(4)
 ok(c.mode == "out" and c.trip, "Cube goes off with the message")
@@ -169,6 +170,23 @@ reply = guests.visits.reply; guests.press("guest:reply"); brain.meeting_until = 
 ok(made[-1].gone and guests.visits.reply is reply and reply.text, "a meeting shuts a reply without deleting it")
 brain.meeting_until = 0; calm(); frames(3); guests.press("guest:reply"); ok(made[-1].message == reply.text, "and it opens again after")
 made[-1].closed(); ok(reply.text is None, "then closing wipes it")
+# a friend who writes again before the first is answered
+b = Bench(); m = b.visit(); b.v.open(b.t); more = G.Message("ماجد", "وكمان حاجة", b.t); b.f.poll = lambda now, q=[("visit", more)]: [q.pop()] if q else []; b.run(2)
+ok(b.v.msg is m and m.text.endswith("\nوكمان حاجة") and b.v.state == "open" and not b.v.queue and more.text is None, "a second message joins the one being read, at once")
+b = Bench(); m = b.visit(); b.run(G.GREET_SECONDS + 2); more = G.Message("ماجد", "تاني", b.t); b.f.poll = lambda now, q=[("visit", more)]: [q.pop()] if q else []; b.run(1)
+ok(b.v.state == "greeting" and "تاني" in m.text, "with the first still in its envelope, he comes back with both")
+b = Bench(); b.v.sent_away, b.v.sent_to = True, "ماجد"; words = [[("reply", G.Message("ماجد", "الأول", b.t))], [("visit", G.Message("ماجد", "التاني", b.t))]]; b.f.poll = lambda now: words.pop(0) if words else []; b.run(3)
+ok(b.v.msg is None and b.v.reply.text == "الأول\nالتاني", "an unread answer and a later message stay in order")
+calm(); guests.source.visit(clock[0]); frames(3); box = made[-1]; box.touch(); guests.visits.join(G.Message(guests.visits.msg.name, "سطر تاني", clock[0])); frames(1)
+ok(made[-1] is box and box.message.endswith("سطر تاني"), "and it shows in the box that is already open"); box.closed(); frames(3)
+# Windows cuts the window to what is drawn: with our Cube away, the visitor must stay in
+class Cut:
+    def shape_combine_region(self, region, *_): r = region.get_extents(); self.box = (r.x, r.y, r.x + r.width, r.y + r.height)
+cut = Cut(); calm(); guests.source.visit(clock[0]); frames(3); g = guests.cube; c.mode = "out"; app.last_shape = None; app.clip_window(cut); x0, y0, x1, y1 = g.bbox()
+ok(cut.box[0] <= x0 and cut.box[2] >= x1 and cut.box[1] <= y0, "Windows: a visitor shows while our Cube is away")
+guests.visits.state = "envelope"; guests.cube = None; app.last_shape = None; app.clip_window(cut); ex, ey, _l = guests.envelope()
+ok(cut.box[0] <= ex and cut.box[2] >= ex + 52, "Windows: and so does an envelope")
+guests.visits.drop("expired"); guests.visits.take_events(); app.last_shape = None; app.clip_window(cut); ok(cut.box == (0, 0, 1, 1), "Windows: nothing to show, nothing in the way of clicks"); c.mode = "roam"
 # a hidden Cube still shows that a message or a reply is there
 for hidden_is in ("visit", "reply"):
     calm(); c.mode = "out"; c.away = True; frames(1)
