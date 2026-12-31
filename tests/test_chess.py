@@ -88,6 +88,15 @@ def go(*moves):
     for m in moves: p = ali if ali.g.match.turn == "you" else mona; tap(p, m[:2]); tap(p, m[2:]); turn()
 fresh(); ali.g.choose_game(mona.name); ok(ali.g.games_win.anew is None, "nothing to go on with yet"); ali.g.games_win.games["chess"].clicked(); turn()
 ok("شطرنج" in said(mona), "she is asked for chess"); yes(mona); turn(); table("yes: the same board on both")
+# nothing the computer does may take an open board away
+board, hidden = ali.g.game_win, []; board.hide = lambda: hidden.append("hide"); brain, watch = ali.app.world.brain, ali.app.watch
+real_full = ali.app.own_full_screen; ali.app.own_full_screen = lambda: True; watch.full = True
+for _ in range(3): ali.app.screen_tick(); turn(.3)
+ok(not brain.screen, "our own game filling the screen is not a reason to hide")
+ali.app.own_full_screen = lambda: False; ali.app.screen_tick(); ok(not brain.screen, "nor right after it is small again")
+ali.app.own_full_at = -1e9; ali.app.screen_tick(); turn(.3); ok(brain.screen and not hidden and ali.g.game_win is board, "a full-screen film hides Cube, never the open board")
+watch.full = False; ali.app.screen_tick(); turn(.3); brain.in_meeting = lambda: True; turn(.3); del brain.in_meeting; turn(.3)
+ok(not brain.screen and not hidden and ali.g.game_win is board, "a meeting leaves the board too"); ali.app.own_full_screen = real_full; del board.hide; ali.calm()
 go("e2e4", "e7e5", "g1f3"); ok(len(mona.g.match.moves) == 3 and same(ali.g.match, mona.g.match), "clicks on one board move the other")
 ali.g.game_win.destroy(); turn(); ok(mona.g.match is None and "محفوظة" in said(mona), "closing it says the game is kept")
 fresh(); mona.g.choose_game(ali.name); ok(mona.g.games_win.anew is not None, "now it can be gone on with, from either side"); mona.g.games_win.games["chess"].clicked(); turn()
