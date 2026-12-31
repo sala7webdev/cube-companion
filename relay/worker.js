@@ -196,7 +196,7 @@ export class Hub {
         if (!text) return reply({ error: "empty" }, 400);
         this.push(other, { kind: body.kind, from: me, text });
       } else if (body.kind === "game" && ["invite", "accept", "move", "again", "end"].includes(body.op)) {
-        const cell = Number.isInteger(body.cell) && body.cell >= 0 && body.cell < 9 ? body.cell : null;
+        const cell = Number.isInteger(body.cell) && body.cell >= 0 && body.cell < 2 ** 31 ? body.cell : null; // a square, or a domino move as one number
         this.push(other, { kind: "game", from: me, op: body.op, cell });
       } else return reply({ error: "unknown" }, 400);
       return reply({ ok: true });
