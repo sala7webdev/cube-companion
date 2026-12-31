@@ -51,7 +51,10 @@ ok(b.v.answer("ا" * 200, b.t) and len(b.sent[-1]) == G.MAX_TEXT, "an answer is 
 ok(b.v.msg is None and m.text is None, "answering wipes the original at once")
 
 b = Bench(); b.held = True; b.f.visit(b.t); b.run(5 * 60, 5)
-ok(b.v.state == "waiting" and "arrive" not in b.v.events and b.v.open(b.t) is None, "held during a meeting or sleep: nobody shows up")
+ok(b.v.state == "waiting" and "arrive" not in b.v.events and b.v.has_envelope, "held during a meeting or sleep: nobody shows up, the envelope does")
+ok(b.v.open(b.t) == b.v.msg.text, "and a click opens it")
+b.run(2); ok(b.v.state == "open", "it stays open although still busy")
+b = Bench(); b.held = True; b.f.visit(b.t); b.run(5 * 60, 5)
 b.held = False; b.run(2); ok(b.v.state == "greeting", "he comes when it ends")
 b = Bench(); b.held = True; b.f.visit(b.t); b.run(G.LIFE_SECONDS + 60, 30)
 ok(b.v.msg is None, "the 30 minutes keep running while held")
@@ -166,6 +169,23 @@ reply = guests.visits.reply; guests.press("guest:reply"); brain.meeting_until = 
 ok(made[-1].gone and guests.visits.reply is reply and reply.text, "a meeting shuts a reply without deleting it")
 brain.meeting_until = 0; calm(); frames(3); guests.press("guest:reply"); ok(made[-1].message == reply.text, "and it opens again after")
 made[-1].closed(); ok(reply.text is None, "then closing wipes it")
+# a hidden Cube still shows that a message or a reply is there
+for hidden_is in ("visit", "reply"):
+    calm(); c.mode = "out"; c.away = True; frames(1)
+    if hidden_is == "visit": guests.source.visit(clock[0])
+    else:
+        guests.visits.send("إزيك", clock[0], "ماجد"); frames(200)
+    c.away = True; c.mode = "out"; frames(3)
+    env = guests.envelope(); ok(env is not None and guests.cube is None, "hidden: an envelope for a %s, and nobody walks on" % hidden_is)
+    seen = len(made)
+    if hidden_is == "visit": guests.open_message()
+    else: guests.open_reply()
+    frames(3); ok(len(made) == seen + 1 and not made[-1].gone, "hidden: a click opens the %s and it stays open" % hidden_is)
+    made[-1].closed()
+    if hidden_is == "visit": guests.visits.forget("ماجد")
+    frames(3)
+c.away = False; c.mode = "roam"
+
 # reminders while he is away
 calm(); c.mode = "roam"; frames(1); calm(); guests.visits.send("سلام", clock[0], "ماجد"); guests.start_trip(); frames(3)
 brain.due["water"] = brain.now() - 1; frames(5)
