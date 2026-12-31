@@ -69,16 +69,27 @@ def camera_open(proc="/proc"):
         except OSError: continue
     return False
 
+def in_use(start, stop, booted):
+    """Times as Windows writes them (tenths of microseconds since 1601). Never stopped, but started before the
+    computer was last switched on: left over from a program that crashed."""
+    return bool(start) and stop == 0 and start >= booted
+
+def windows_booted():
+    import ctypes
+    f = ctypes.windll.kernel32.GetTickCount64; f.restype = ctypes.c_ulonglong
+    return int((time.time() + 11644473600) * 1e7) - f() * 10000
+
 def windows_busy():
     """Windows keeps a note of who is using the microphone and camera: a stop time of 0 means right now."""
     import winreg
+    booted = windows_booted()
     base = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore"
     def walk(path, depth):
         try: key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, path)
         except OSError: return False
         with key:
             try:
-                if winreg.QueryValueEx(key, "LastUsedTimeStop")[0] == 0 and winreg.QueryValueEx(key, "LastUsedTimeStart")[0]: return True
+                if in_use(winreg.QueryValueEx(key, "LastUsedTimeStart")[0], winreg.QueryValueEx(key, "LastUsedTimeStop")[0], booted): return True
             except OSError: pass
             i = 0
             while depth:

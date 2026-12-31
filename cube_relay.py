@@ -217,11 +217,11 @@ class Relay:
         ident = self.ids.pop(name, None); self.friends.items = [f for f in self.friends.items if f["name"] != name]
         if ident: self.post("/remove", id=ident)
 
-    def game_invite(self, name, now): self.deliver(name, kind="game", op="invite")
+    def game_invite(self, name, now, code=None): self.deliver(name, kind="game", op="invite", cell=code)
     def goes_first(self, name):
         """When two ask each other at the same moment, both must agree on who is X."""
         return str(self.account.data.get("id")) < str(self.ids.get(name))
-    def game_accept(self, name): self.deliver(name, kind="game", op="accept")
+    def game_accept(self, name, code=None): self.deliver(name, kind="game", op="accept", cell=code)
     def game_move(self, name, cell): self.deliver(name, kind="game", op="move", cell=cell)
     def game_again(self, name): self.deliver(name, kind="game", op="again")
     def game_end(self, name): self.deliver(name, kind="game", op="end")

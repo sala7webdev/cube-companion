@@ -19,6 +19,7 @@ from gi.repository import Gtk, Gdk, GLib, Pango, PangoCairo, Rsvg
 import cube_ui as ui
 import cube_art as art
 import cube_games2 as games2
+import cube_domino as domino
 
 MAX_TEXT = 80                   # letters in a message or an answer
 MAX_NAME = 20
@@ -176,9 +177,12 @@ class FakeFriend:
     TEXTS = ("هنشرب شاي الساعة ٤؟ ☕", "خلّصت الشغل ولا لسه يا باشا؟", "ماتش النهاردة عندي، ماتتأخرش!", "وحشتني يا عم.. طمّني عليك")
     REPLIES = ("تمام، مستنيك ☕", "ماشي يا كبير 👍", "هخلّص اللي في إيدي وأكلمك", "إشطة، اتفقنا 😂")
     def __init__(self, friends): self.friends = friends; self.queue = []; self.n = 0; self.states = {}; self.coming = []; self.game = []
-    def game_invite(self, name, now, delay=2): self.game = [(now + delay, "start", name, None)]
+    def game_invite(self, name, now, code=None, delay=2): self.game = [(now + delay, "start", name, None)]
     def game_turn(self, name, board, now, delay=1.2):
         """It is the friend's go. The pretend one plays well most of the time and slips now and then."""
+        if isinstance(board, DominoMatch):
+            g = board.game; code = DominoMatch.number(*g.choose(1, 0)) if g.legal(1) else DominoMatch.DRAW if g.can_draw(1) else DominoMatch.PASS
+            self.game = [(now + delay, "move", name, board.seen * 64 + code)]; return
         free = [i for i, v in enumerate(board) if not v]
         if not free: return
         cell = games2.minimax(list(board), "O", "O")[1]
@@ -215,11 +219,11 @@ class FakeFriend:
     def send(self, text, now, name, delay=12):
         """The user's own message goes out; the friend writes back a little later. Nothing is kept of what was sent."""
         self.queue.append((now + delay, "reply", name, self.REPLIES[self.n % len(self.REPLIES)])); self.n += 1
-    real = False
+    real = False; mode = "auto"
     def reply_to(self, text, now, name=None, to_reply=False): """The user's answer to a visit. The pretend friend has nothing to add."""
     def answer(self, name, yes): pass
     def remove(self, name): pass
-    def game_accept(self, name): pass
+    def game_accept(self, name, code=None): pass
     def goes_first(self, name): return True
     def game_move(self, name, cell): pass
     def game_again(self, name): pass
@@ -327,6 +331,21 @@ class Visits:
         self.reply.wipe(); self.reply = None; self.reply_state = None
 
 # --------------------------------------------------------------------------- X-O with a friend
+GAMES = dict(xo="إكس أو", domino="دومينو")
+def invitation(code):
+    """What a friend asks us to play: X-O carries no number; dominoes carry the number the tiles are shuffled with."""
+    return "domino" if isinstance(code, int) and code % 4 == 1 else "xo"
+
+def game_picture(cr, kind):
+    """150 x 96: what the button of a game shows."""
+    if kind == "domino":
+        domino.draw_tile(cr, 14, 30, 72, 36, 6, 4); domino.draw_tile(cr, 90, 12, 36, 72, 4, 4); return
+    cr.translate(35, 8); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_width(3); cr.set_source_rgba(1, 1, 1, .4)
+    for k in (27, 53): cr.move_to(k, 2); cr.line_to(k, 78); cr.move_to(2, k); cr.line_to(78, k)
+    cr.stroke(); cr.set_line_width(5)
+    for x, y in ((13, 13), (40, 40), (67, 67)): cr.set_source_rgb(1, .8, .2); cr.move_to(x - 7, y - 7); cr.line_to(x + 7, y + 7); cr.move_to(x + 7, y - 7); cr.line_to(x - 7, y + 7); cr.stroke()
+    for x, y in ((67, 13), (13, 67)): cr.set_source_rgb(.3, .85, .95); cr.arc(x, y, 8, 0, math.tau); cr.stroke()
+
 class Match:
     """The board and whose turn it is. The user is X, the friend is O; they take turns to start."""
     def __init__(self, name, mine="X", first="you"):
@@ -343,6 +362,89 @@ class Match:
         else: self.turn = "them" if who == "you" else "you"
         if self.result: self.score[self.result] += 1
         return True
+
+    kind = "xo"; code = None
+    @property
+    def fresh(self): return not any(self.board) and not any(self.score.values())
+
+class FriendTiles(domino.Game):
+    """Two players. Both Cubes shuffle with the same number, so both know the same table; seat 0 is always this user."""
+    def __init__(self, seed, mirrored): self.mirrored = mirrored; super().__init__(2, 101, random.Random(seed))
+    def new_round(self):
+        deal = self.rng.shuffle
+        if not self.mirrored: super().new_round(); return
+        def swapped(tiles): deal(tiles); tiles[:14] = tiles[7:14] + tiles[:7]
+        self.rng.shuffle = swapped
+        try: super().new_round()
+        finally: del self.rng.shuffle
+
+class DominoMatch:
+    """A move travels as one number: how many came before it (so a lost or repeated one is noticed) and what was done."""
+    kind = "domino"; DRAW, PASS, NEXT, AGAIN = 56, 57, 58, 59
+    def __init__(self, name, code=None, host=True):
+        self.asked_at = None; self.name = name; self.mine = "X" if host else "O"; self.playing = False
+        self.code = code if code is not None else secrets.randbelow(1 << 24) * 4 + 1
+        self.game = FriendTiles(self.code // 4, not host); self.sent = self.seen = 0
+    @property
+    def fresh(self): return not self.sent and not self.seen
+    @property
+    def turn(self): return "you" if self.game.turn == 0 else "them"
+    @property
+    def result(self): return self.game.over
+    @staticmethod
+    def number(tile, side): return domino.SET.index(tuple(sorted(tile))) * 2 + (side == "R")
+    def do(self, who, code):
+        """Carry out a move; False when the rules do not allow it."""
+        g = self.game; p = 0 if who == "you" else 1
+        if not self.playing: return False
+        if code in (self.NEXT, self.AGAIN):
+            if not g.over or (code == self.AGAIN) != (g.champion() is not None): return False
+            if code == self.AGAIN: g.scores = [0, 0]; g.starter = None; g.round = 0
+            g.new_round(); return True
+        if g.over or g.turn != p: return False
+        if code == self.DRAW:
+            if not g.can_draw(p): return False
+            g.draw(p); return True
+        if code == self.PASS:
+            if not g.can_pass(p): return False
+            g.pass_turn(p); return True
+        if not 0 <= code < 56: return False
+        move = (domino.SET[code // 2], "R" if code % 2 else "L")
+        if move not in g.legal(p): return False
+        g.play(p, *move); return True
+    def mine_out(self, code):
+        """Our own move: the number to send, or None when it is not allowed."""
+        if not self.do("you", code): return None
+        self.sent += 1; return (self.sent - 1) * 64 + code
+    def theirs_in(self, value):
+        """"done", "old" (came twice, or both pressed for the next round) or "broken" (the two tables no longer match)."""
+        if not isinstance(value, int) or value < 0: return "broken"
+        n, code = divmod(value, 64)
+        if n < self.seen: return "old"
+        if n > self.seen: return "broken"
+        self.seen += 1
+        if self.do("them", code): return "done"
+        return "old" if code in (self.NEXT, self.AGAIN) else "broken"
+
+class FriendDomino(domino.DominoWindow):
+    """Cube's own domino table, with a friend across it."""
+    def __init__(self, match, style, user_name, on_move, on_closed):
+        self.match, self.on_move = match, on_move; games2.css()
+        self.friend = dict(key="friend", name=match.name, picture=lambda: portrait(style), level=0, asleep=False)
+        super().__init__([self.friend], user_name)
+        self.set_title("دومينو مع " + match.name); self.connect("destroy", lambda *_: on_closed(self))
+    def setup(self):
+        if self.game: self.on_move(DominoMatch.AGAIN); return             # the button for another match
+        self.players = self.seats; self.game = self.match.game; self.speech = ["", ""]; self.table(); self.advance()
+    def advance(self): self.stop_timer(); self.refresh()                  # nobody here plays for the friend
+    def show_match(self, code=None):
+        self.selected = None
+        if code is not None: self.speech[1] = {DominoMatch.DRAW: "سحب حجر", DominoMatch.PASS: "عدّى"}.get(code, "")
+        self.refresh()
+    def user_play(self, tile, side): self.on_move(DominoMatch.number(tile, side))
+    def user_draw(self): self.on_move(DominoMatch.DRAW)
+    def user_pass(self): self.on_move(DominoMatch.PASS)
+    def next_round(self): self.on_move(DominoMatch.NEXT)
 
 class FriendXO(games2.XO):
     """Cube's own X-O board, with a friend on the other side."""
@@ -416,18 +518,21 @@ class Guests:
         """make_cube(style) gives a new Cube dressed that way (it is not one of the brothers)."""
         self.app, self.source, self.make_cube, self.clock = app, source, make_cube, clock
         self.visits = Visits(source); self.cube = None; self.window = None; self.kind = None; self.env_rect = None
-        self.trip = False; self.hello_at = None; self.ask_win = None
+        self.trip = False; self.hello_at = None; self.ask_win = self.games_win = None
         self.codes = Codes(os.path.join(os.path.dirname(source.friends.path), "codes.json")); self.requests = []; self.news = []
         self.friends_win = self.invite_win = self.code_win = None
-        self.match = self.game_win = None; self.challenge = None; self.sent_at = 0.0
+        self.match = self.game_win = None; self.challenge = self.challenge_code = None; self.sent_at = 0.0
     @property
     def main(self): return self.app.world.cube
     @property
     def lines(self): return self.app.world.lines
     def say(self, cube, text, secs=5, **kw): cube.say(self.lines.render(text), secs, mood="w", **kw)
     def held(self):
+        """Nobody walks on now. Someone who set their status to online wants visitors, whatever Cube notices by himself
+        (a microphone in use, asleep, hidden); a meeting, focus time and a shared or filled screen still count."""
         b = self.app.world.brain; c = self.main
-        return bool(b.in_meeting() or b.in_focus() or b.call or b.screen or c.mode == "sleep" or (c.away and not self.trip))
+        if b.in_meeting() or b.in_focus() or b.screen: return True
+        return self.source.mode != "online" and bool(b.call or c.mode == "sleep" or (c.away and not self.trip))
     def busy_why(self):
         b = self.app.world.brain; c = self.main
         found = dict(meeting=b.in_meeting(), focus=b.in_focus(), call=b.call, screen=b.screen, sleep=c.mode == "sleep", hidden=c.away and not self.trip)
@@ -662,7 +767,7 @@ class Guests:
                 line.pack_start(who, True, True, 0)
                 send = button("ابعت", lambda n=name: (win.destroy(), self.compose(n)))
                 gone = button("شيله", lambda n=name: (self.remove_friend(n), fill()))
-                play = button("إكس أو", lambda n=name: (win.destroy(), self.play_with(n)))
+                play = button("يلا نلعب", lambda n=name: (win.destroy(), self.choose_game(n)))
                 for b in (send, play, gone): mini(b).set_valign(Gtk.Align.CENTER); line.pack_start(b, False, False, 0)
                 if not here:
                     for b in (send, play): b.set_sensitive(False); b.set_opacity(.35)
@@ -828,7 +933,21 @@ class Guests:
             if self.requests: self.main.say(text, 3600, mood="w", buttons=(("guest:requests", "شوف الطلب"),))
             else: self.main.say(text, 6, mood="w")
     # -- X-O with a friend
-    def play_with(self, name):
+    def choose_game(self, name):
+        """Which game to play with this friend."""
+        if self.challenge == name or (self.match and self.match.name == name and self.match.playing): return self.play_with(name)      # they asked already, or it is on
+        if self.games_win: self.games_win.destroy()
+        games2.css()
+        win = self.games_win = ui.PopWindow(self.center(), "نلعب إيه مع %s؟" % name, "هنبعتله دعوة، وأول ما يوافق اللعبة تفتح عندكم انتوا الاتنين.", close_on_blur=False)
+        row = Gtk.Box(spacing=14); row.set_homogeneous(True); win.box.pack_start(row, False, False, 4); win.games = {}
+        for kind, sub in (("xo", "تلاتة في صف واحد"), ("domino", "٧ حجارة لكل واحد، لحد ١٠١")):
+            b = win.games[kind] = Gtk.Button(); b.get_style_context().add_class("g-ghost"); v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6); v.set_border_width(8)
+            pic = Gtk.DrawingArea(); pic.set_size_request(150, 96); pic.set_halign(Gtk.Align.CENTER); pic.connect("draw", lambda _w, cr, k=kind: game_picture(cr, k)); v.pack_start(pic, False, False, 0)
+            for text, cls in ((GAMES[kind], "home-title"), (sub, "home-sub")): l = Gtk.Label(label=text); l.get_style_context().add_class(cls); v.pack_start(l, False, False, 0)
+            b.add(v); b.connect("clicked", lambda _b, k=kind: (win.destroy(), self.play_with(name, k))); row.pack_start(b, True, True, 0)
+        win.connect("destroy", lambda *_: setattr(self, "games_win", None) if self.games_win is win else None)
+        win.finish()
+    def play_with(self, name, kind="xo"):
         """Ask a friend for a game; with one already on, bring its board back."""
         if self.challenge == name: return self.accept_game()             # they had asked first: that is a yes
         if self.match and self.match.name == name and self.match.playing:
@@ -836,28 +955,29 @@ class Guests:
             return
         if self.source.status(name) != "online": return self.tell("%s مش متاح دلوقتي." % name)
         if self.no_games(): return self.tell("إنت في ميتنج أو تركيز.. نلعب لما تخلص.")
-        if not (self.match and self.match.name == name): self.end_game(); self.match = Match(name)
-        self.match.asked_at = self.clock(); self.source.game_invite(name, self.clock())      # asked again: sent again
+        if not (self.match and self.match.name == name and self.match.kind == kind):
+            self.end_game(tell=bool(self.match and self.match.name != name)); self.match = Match(name) if kind == "xo" else DominoMatch(name)
+        self.match.asked_at = self.clock(); self.source.game_invite(name, self.clock(), self.match.code)      # asked again: sent again
         self.tell("بعتّ لـ %s.. مستنيين يقبل." % name)
     def tell(self, text):
         """An answer to something the user pressed: never silence, even when Cube is hidden or has something else to say."""
         if self.can_interrupt(): self.say(self.main, text, 4)
         else: self.news.append(text)
         if self.held():
-            win = ui.PopWindow(self.center(), "إكس أو", text, close_on_blur=False); win.finish()
+            win = ui.PopWindow(self.center(), "لعب مع الأصحاب", text, close_on_blur=False); win.finish()
             GLib.timeout_add(4000, lambda: (win.destroy(), False)[1])
             if text in self.news: self.news.remove(text)
     def no_games(self):
         """Times when nothing may come up by itself. A microphone in use is not one: friends talk while they play."""
-        b = self.app.world.brain; return bool(b.screen or b.in_meeting() or b.in_focus() or self.main.mode == "sleep")
+        b = self.app.world.brain; return bool(b.screen or b.in_meeting() or b.in_focus() or (self.main.mode == "sleep" and self.source.mode != "online"))
     def asking(self): return bool(self.main.bubble and any(x[0] == "guest:play" for x in self.main.bubble.get("buttons") or ()))
     def ask_to_play(self):
         """Cube asks when he can; hidden or busy with something else, a small window does."""
         if self.no_games(): self.close_ask(); return
         if self.asking() or self.ask_win: return
         if self.can_interrupt() and not self.held():
-            self.main.say("%s عايز يلعب إكس أو!" % self.challenge, 3600, mood="w", buttons=(("guest:play", "يلا"), ("guest:noplay", "مش دلوقتي"))); return
-        win = self.ask_win = ui.PopWindow(self.center(), "إكس أو", "%s عايز يلعب إكس أو!" % self.challenge, close_on_blur=False)
+            self.main.say("%s عايز يلعب %s!" % (self.challenge, GAMES[invitation(self.challenge_code)]), 3600, mood="w", buttons=(("guest:play", "يلا"), ("guest:noplay", "مش دلوقتي"))); return
+        win = self.ask_win = ui.PopWindow(self.center(), GAMES[invitation(self.challenge_code)], "%s عايز يلعب %s!" % (self.challenge, GAMES[invitation(self.challenge_code)]), close_on_blur=False)
         row = Gtk.Box(spacing=8); row.set_homogeneous(True)
         for key, label, press in (("yes", "يلا", "guest:play"), ("no", "مش دلوقتي", "guest:noplay")):
             b = Gtk.Button(label=label); b.get_style_context().add_class("cmd-go"); b.connect("clicked", lambda _b, p=press: self.press(p)); row.pack_start(b, True, True, 0); setattr(win, key, b)
@@ -872,32 +992,45 @@ class Guests:
     def accept_game(self):
         name, self.challenge = self.challenge, None; self.close_ask()
         if not name or not self.source.friends.has(name): return
-        self.end_game(); self.match = Match(name, mine="O", first="them"); self.match.playing = True; self.source.game_accept(name)
+        self.end_game(); self.match = self.guest_match(name, self.challenge_code); self.match.playing = True; self.source.game_accept(name, self.accept_code(self.match))
+    @staticmethod
+    def guest_match(name, code): return DominoMatch(name, code, host=False) if invitation(code) == "domino" else Match(name, mine="O", first="them")
+    @staticmethod
+    def accept_code(match): return 1 if match.kind == "domino" else None          # an older Cube says a plain yes to anything, meaning X-O
     def update_game(self, now, held):
         for kind, name, value in self.source.poll_game(now):
             m = self.match
             if kind == "invite":                                  # the friend asks us
                 if m and m.name == name and not m.playing:        # we asked each other: a yes from both, and both sides pick the same X
-                    self.match = m = Match(name) if self.source.goes_first(name) else Match(name, mine="O", first="them")
+                    if not self.source.goes_first(name): self.match = m = self.guest_match(name, value)      # asked for two different games: the first one's
                     m.playing = True
-                elif m and m.name == name and m.mine == "O" and not any(m.board) and not any(m.score.values()):
-                    self.source.game_accept(name)                 # asked twice: our yes was still on its way
+                elif m and m.name == name and m.mine == "O" and m.fresh and m.code == (value if m.kind == "domino" else None) and invitation(value) == m.kind:
+                    self.source.game_accept(name, self.accept_code(m))      # asked twice: our yes was still on its way
                 elif m and m.playing and m.name != name: self.source.game_end(name)       # in the middle of a game with someone else
                 else:
                     if m: self.end_game(tell=m.name != name)      # they started afresh: the old board is dead
-                    self.challenge = name
+                    if self.challenge: self.close_ask()           # asked for another game, or someone else asks now
+                    self.challenge = name; self.challenge_code = value
                 continue
             if kind == "end" and self.challenge == name: self.challenge = None; self.close_ask()
             if not m or name != m.name:
-                if kind == "accept" and not (m and m.playing) and self.source.friends.has(name):      # a late yes is still a yes
+                if kind == "accept" and value is None and not (m and m.playing) and self.source.friends.has(name):      # a late yes is still a yes
                     self.end_game(); self.match = Match(name); self.match.playing = True
                 elif kind in ("accept", "move", "again"): self.source.game_end(name)      # there is no such game here any more
                 continue
             if kind in ("start", "accept"):
-                if not any(m.board) and not any(m.score.values()) and m.mine != "X": self.match = m = Match(name)     # whoever is told yes is X
+                if kind == "accept" and value != self.accept_code(m):      # the friend's Cube does not know this game
+                    self.end_game(); self.news.append("%s لازم يحدّث الكيوب عنده عشان تلعبوا %s." % (name, GAMES[m.kind])); continue
+                if m.kind == "xo" and m.fresh and m.mine != "X": self.match = m = Match(name)     # whoever is told yes is X
                 m.playing = True; self.their_go()
+            elif kind == "move" and m.kind == "domino":
+                came = m.theirs_in(value) if m.playing else "broken"
+                if came == "broken": self.end_game(); self.news.append("اللعبة مع %s اتلخبطت.. ابدأوا من جديد." % name)
+                elif came == "done":
+                    if self.game_win: self.game_win.show_match(value % 64)
+                    self.their_go()
             elif kind == "move" and m.play("them", value) and self.game_win: self.game_win.show_match()
-            elif kind == "again" and m.playing and m.result:      # both may press it: once is enough
+            elif kind == "again" and m.kind == "xo" and m.playing and m.result:      # both may press it: once is enough
                 m.new_round()
                 if self.game_win: self.game_win.show_match()
             elif kind == "end":
@@ -910,11 +1043,17 @@ class Guests:
         if self.no_games():                                        # a meeting or a shared screen: the board waits
             if self.game_win: self.game_win.hide()
         elif not self.game_win:
-            self.game_win = FriendXO(m, self.source.friends.style(m.name), self.move, self.again, self.game_closed)
+            style = self.source.friends.style(m.name)
+            if m.kind == "domino": self.game_win = FriendDomino(m, style, self.app.cfg["name"] or "إنت", self.domino_move, self.game_closed)
+            else: self.game_win = FriendXO(m, style, self.move, self.again, self.game_closed)
         elif not self.game_win.get_visible(): self.game_win.show(); self.game_win.show_match()
     def their_go(self):
         m = self.match
-        if m and m.turn == "them" and not m.result: self.source.game_turn(m.name, m.board, self.clock())
+        if m and m.turn == "them" and not m.result: self.source.game_turn(m.name, m.board if m.kind == "xo" else m, self.clock())
+    def domino_move(self, code):
+        m = self.match; value = m.mine_out(code) if m else None
+        if value is None: return
+        self.source.game_move(m.name, value); self.game_win.show_match(); self.their_go()
     def move(self, cell):
         if self.match and self.match.play("you", cell):
             self.source.game_move(self.match.name, cell); self.game_win.show_match(); self.their_go()
