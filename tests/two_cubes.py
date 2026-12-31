@@ -11,6 +11,7 @@ except OSError: sys.exit("no relay at " + URL)
 D.sound.stop = lambda: None; D.sound.play = lambda *a: False; G.ui.PopWindow.finish = lambda self: None
 G.FriendXO.begin = lambda self: None; G.FriendXO.get_visible = lambda self: True
 G.FriendDomino.show_all = lambda self: None; G.FriendDomino.get_visible = lambda self: True
+G.chess.FriendChess.begin = lambda self: None; G.chess.FriendChess.get_visible = lambda self: True
 boxes = []
 class Win:
     def __init__(self, center, title, message, on_answer, on_typing, on_closed, **k): self.message, self.answer, self.closed = message, on_answer, on_closed; boxes.append(self)

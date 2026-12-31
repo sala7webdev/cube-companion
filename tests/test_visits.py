@@ -260,7 +260,7 @@ G.FriendXO.begin = lambda self: None; G.FriendXO.get_visible = lambda self: True
 calm(); c.mode = "roam"; frames(1); calm(); guests.open_friends()
 line = [l for l in guests.friends_win.rows.get_children() if getattr(l, "name", None) == "ماجد"][0]
 ok(line.play.get_label() == "يلا نلعب" and line.play.get_sensitive(), "a friend who is there can be asked to play")
-line.play.clicked(); ok(set(guests.games_win.games) == {"xo", "domino"} and not guests.match, "the play button asks which game"); guests.games_win.games["xo"].clicked(); ok(guests.games_win is None and guests.match and guests.game_win is None, "asking waits for a yes")
+line.play.clicked(); ok(set(guests.games_win.games) == {"xo", "domino", "chess"} and not guests.match, "the play button asks which game"); guests.games_win.games["xo"].clicked(); ok(guests.games_win is None and guests.match and guests.game_win is None, "asking waits for a yes")
 frames(4); w = guests.game_win; ok(w and guests.match.playing, "accepted: the board opens")
 import types
 def tap(cell): w.click(None, types.SimpleNamespace(x=(cell % 3 + .5) * w.S / 3, y=(cell // 3 + .5) * w.S / 3))
