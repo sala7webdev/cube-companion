@@ -133,7 +133,8 @@ section{padding:96px 0}
 .shot img{border-radius:10px;width:100%;height:auto}
 .shot.bare{background:none;padding:0;box-shadow:none}
 .shot.bare::before{display:none}
-.shot.bare img{filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
+.pair.wide2{grid-template-columns:.75fr 1.25fr;align-items:center}@media(max-width:600px){.pair.wide2{grid-template-columns:1fr}}.pair.col{grid-template-columns:1fr}.pair.col .bare{max-width:420px;margin-inline:auto}.solo.tall{max-width:430px;width:100%;margin-inline:auto}#friends .card a,.features p a,#games .head a,.priv a{color:var(--cyan)}
+.shot.bare img{background:none;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .tag{font-family:var(--kufi);position:absolute;top:-14px;inset-inline-end:18px;background:var(--sun);color:#3a2800;font-weight:800;font-size:14px;padding:3px 14px;border-radius:99px;transform:rotate(3deg);box-shadow:0 4px 0 #b87a00}
 
@@ -274,7 +275,7 @@ section,footer{overflow-x:clip}
 <nav>
   <div class="wrap">
     <a class="logo" href="#top"><img src="img/logo.svg" alt="" width="42" height="42">كيوب</a>
-    <div class="links"><a href="#day">يوم مع كيوب</a><a href="#features">المميزات</a><a href="#moves">الحركات</a><a href="#games">الألعاب</a><a href="#privacy">الخصوصية</a><a href="#faq">أسئلة</a></div>
+    <div class="links"><a href="#day">يوم مع كيوب</a><a href="#features">المميزات</a><a href="#friends">الأصحاب</a><a href="#moves">الحركات</a><a href="#games">الألعاب</a><a href="#privacy">الخصوصية</a><a href="#faq">أسئلة</a></div>
     <a class="btn btn-sun" href="#install">حمّله</a>
   </div>
 </nav>
@@ -333,13 +334,15 @@ section,footer{overflow-x:clip}
       <h2>صغير، بس شاغل نفسه</h2>
     </div>
     <div class="grid">
-      <div class="card"><span class="new">جديد</span><div class="ic c4">☺</div><h3>الأصحاب</h3><p>ضيف صاحبك باسمه، وابعتله رسالة يوصّلها كيوب بتاعك لحد شاشته بشكله، أو العبوا إكس أو. مقفولة لحد ما تفعّلها بنفسك.</p></div>
-      <div class="card"><span class="new">جديد</span><div class="ic c2">▤</div><h3>مهام بتاريخ وتقويم</h3><p>اختار اليوم من نافذة المهام اللي بقى شكلها أحلى، وأول ما تفتحها تشوف مهام النهاردة. ولو المهمة اجتماع، يفتحهولك جاهز في تقويم جوجل.</p></div>
-      <div class="card"><span class="new">جديد</span><div class="ic c4">☪</div><h3>«صلّيت؟»</h3><p>بعد الأذان بعشر دقايق يسألك صلّيت ولا لسه، ولو لسه يرجع يفكّرك.</p></div>
-      <div class="card"><span class="new">جديد</span><div class="ic c5">☾</div><h3>رمضان والعيد</h3><p>في رمضان يمسك فانوس، ويعدّ معاك للمغرب، ويصحّيك للسحور، ومايقولكش «اشرب مية» وإنت صايم. وفي العيد يلبس طرطور ويمسك في إيده فول سوداني وبسكوت.</p></div>
-      <div class="card"><span class="new">جديد</span><div class="ic c1">⚡</div><h3>واخد باله من جهازك</h3><p>البطارية قربت تخلص؟ يقولك. النت قطع؟ يبلّغك، ويقولك لما يرجع.</p></div>
-      <div class="card"><span class="new">جديد</span><div class="ic c6">◔</div><h3>يعرف إنك مشغول</h3><p>طول ما المايك أو الكاميرا شغالين يسكت، ولو بتشارك شاشتك أو فاتح حاجة بملء الشاشة يستخبّى.</p></div>
-      <div class="card"><span class="new">جديد</span><div class="ic c3">♫</div><h3>سمّاعات وقت القرآن</h3><p>لما تشغّل قرآن على جهازك يلبس السمّاعات ويسمع معاك في هدوء. (على لينكس)</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c4">☺</div><h3>الأصحاب</h3><p>ضيف صاحبك باسمه، وابعتله رسالة يوصّلها كيوب بتاعك لحد شاشته بشكله. مقفولة لحد ما تفعّلها بنفسك. <a href="#friends">شوفها</a></p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c3">♞</div><h3>شطرنج ودومينو مع صاحبك</h3><p>دوس «يلا نلعب» واختار: شطرنج، دومينو، أو إكس أو. وكل واحد على جهازه.</p></div>
+      <div class="card"><span class="new">جديد</span><div class="ic c5">☂</div><h3>طقس اليوم كله</h3><p>الـ ٢٤ ساعة الجاية، كل ساعتين: الحرارة ونسبة المطر. عشان تعرف تاخد الشمسية ولا لأ.</p></div>
+      <div class="card"><div class="ic c2">▤</div><h3>مهام بتاريخ وتقويم</h3><p>اختار اليوم من نافذة المهام اللي بقى شكلها أحلى، وأول ما تفتحها تشوف مهام النهاردة. ولو المهمة اجتماع، يفتحهولك جاهز في تقويم جوجل.</p></div>
+      <div class="card"><div class="ic c4">☪</div><h3>«صلّيت؟»</h3><p>بعد الأذان بعشر دقايق يسألك صلّيت ولا لسه، ولو لسه يرجع يفكّرك.</p></div>
+      <div class="card"><div class="ic c5">☾</div><h3>رمضان والعيد</h3><p>في رمضان يمسك فانوس، ويعدّ معاك للمغرب، ويصحّيك للسحور، ومايقولكش «اشرب مية» وإنت صايم. وفي العيد يلبس طرطور ويمسك في إيده فول سوداني وبسكوت.</p></div>
+      <div class="card"><div class="ic c1">⚡</div><h3>واخد باله من جهازك</h3><p>البطارية قربت تخلص؟ يقولك. النت قطع؟ يبلّغك، ويقولك لما يرجع.</p></div>
+      <div class="card"><div class="ic c6">◔</div><h3>يعرف إنك مشغول</h3><p>طول ما المايك أو الكاميرا شغالين يسكت، ولو بتشارك شاشتك أو فاتح حاجة بملء الشاشة يستخبّى.</p></div>
+      <div class="card"><div class="ic c3">♫</div><h3>سمّاعات وقت القرآن</h3><p>لما تشغّل قرآن على جهازك يلبس السمّاعات ويسمع معاك في هدوء. (على لينكس)</p></div>
       <div class="card"><div class="ic c4">↻</div><h3>روتينك اليومي</h3><p>احفظ مهامك المتكررة مرة واحدة، وكيوب يضيفها لوحده كل يوم شغل بميعادها.</p></div>
       <div class="card"><div class="ic c2">☼</div><h3>عارف إجازتك</h3><p>اختار أيام إجازتك (الجمعة والسبت من الأول): مفيش روتين، ولو تحب مفيش «قوم» و«ريّح عينك».</p></div>
       <div class="card"><div class="ic c3">✎</div><h3>سمّيهم على مزاجك</h3><p>هو Cube وإخواته Cube-1 وCube-2، وتقدر تغيّر أي اسم من الإعدادات.</p></div>
@@ -362,10 +365,10 @@ section,footer{overflow-x:clip}
       <div class="txt">
         <span class="eyebrow">القايمة</span>
         <h3>كل حاجة بضغطة على كيوب</h3>
-        <p>دوس عليه تفتح لك قايمة كبيرة في نص الشاشة، وفوقها سما بتتغيّر حسب الطقس: شمس، نجوم، مطر.</p>
+        <p>دوس عليه تفتح لك قايمة كبيرة في نص الشاشة، متقسّمة: يومي وشغل، وقت فراغ، وكيوب نفسه. وفوقها سما بتتغيّر حسب الطقس: شمس، نجوم، مطر.</p>
         <ul><li>مواقيت الصلاة والتاريخ الهجري جنب بعض</li><li>حقل «اطلب من كيوب» بدون ما تفتح حاجة تانية</li><li>اختصار كيبورد يفتحه من أي مكان: Ctrl+Alt+C</li><li>حط الماوس على أي كيوب يقف مكانه، واسحبه عشان تشيله وتنقله</li><li>قول له «استخبّى» يفضل مستخبّي لحد ما تنادي عليه، ومهامك بميعادها لسه بتنبّهك</li></ul>
       </div>
-      <div class="shot"><img loading="lazy" src="img/home-rain.webp" alt="قايمة كيوب الرئيسية والجو ممطر" width="1600" height="1336"></div>
+      <div class="shot"><img loading="lazy" src="img/home-rain.webp" alt="قايمة كيوب الرئيسية والجو ممطر" width="1600" height="1294"></div>
     </div>
 
     <div class="show flip">
@@ -392,9 +395,9 @@ section,footer{overflow-x:clip}
     </div>
 
     <div class="show flip">
-      <div class="pair">
+      <div class="pair col">
         <div class="shot bare"><img loading="lazy" src="img/prayer-popup.webp" alt="تنبيه وقت الأذان وكيوب بيشاور تحت الهلال" width="620" height="520"></div>
-        <div class="shot"><img loading="lazy" src="img/settings-day.webp" alt="إعدادات مواقيت الصلاة والأذان" width="1040" height="1440"></div>
+        <div class="shot"><img loading="lazy" src="img/settings-day.webp" alt="إعدادات مواقيت الصلاة والأذان" width="1460" height="926"></div>
       </div>
       <div class="txt">
         <span class="eyebrow">الصلاة</span>
@@ -413,6 +416,56 @@ section,footer{overflow-x:clip}
       </div>
       <div class="solo">
         <div class="shot"><img loading="lazy" src="img/command.webp" alt="شباك اطلب من كيوب" width="1352" height="618"></div>
+      </div>
+    </div>
+
+    <div class="show flip">
+      <div class="shot"><span class="tag">جديد</span><img loading="lazy" src="img/settings-weather.webp" alt="صفحة الطقس في الإعدادات: الجو دلوقتي والأربعة وعشرين ساعة الجاية كل ساعتين" width="1460" height="1066"></div>
+      <div class="txt">
+        <span class="eyebrow">الطقس والإعدادات</span>
+        <h3>هتمطّر على المرواح؟</h3>
+        <p>صفحة الطقس بتوريك الـ ٢٤ ساعة الجاية، كل ساعتين: الحرارة ونسبة المطر. والإعدادات كلها بقت شباك واسع، كل حاجة فيه في صفحتها.</p>
+        <ul><li>صفحة للصلاة وصفحة للطقس وصفحة لعيلة كيوب</li><li>شكل واسم لكل أخ لوحده</li><li>كل تغيير بيتحفظ لوحده</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="friends" class="features">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">جديد · الأصحاب</span>
+      <h2>كيوب بتاعك يزور صاحبك</h2>
+      <p>صاحبك عنده كيوب هو كمان؟ ضيفه باسمه، وابعتله كلمتين. كيوب بتاعك هيروح لحد شاشته، بنفس لبسه وشكله، ويسلّمه الرسالة بنفسه.</p>
+    </div>
+    <div class="show">
+      <div class="txt">
+        <span class="eyebrow">رسايل</span>
+        <h3>«هنشرب شاي الساعة ٤؟»</h3>
+        <p>الرسالة بتفتح فوق راس الضيف، وصاحبك يرد من نفس المكان: يكتب، أو يدوس على رد جاهز.</p>
+        <ul><li>لو مشغول أو في اجتماع، الرسالة تستناه في ظرف صغير على الشاشة</li><li>حالتك بإيدك: متاح، مشغول، أو مش متصل</li><li>محدش يقدر يبعتلك غير لما توافق عليه، وتقدر تشيل أي حد في أي وقت</li><li>الرسالة بتتمسح بعد ما تتقري، ومابتتحفظش في ملفات</li></ul>
+      </div>
+      <div class="shot bare"><img loading="lazy" src="img/friend-visit.webp" alt="كيوب صاحبك واقف جنب كيوب بتاعك ومعاه رسالة: هنشرب شاي الساعة ٤؟" width="1412" height="982"></div>
+    </div>
+    <div class="show flip">
+      <div class="solo tall"><div class="shot"><span class="tag">جديد</span><img loading="lazy" src="img/friend-chess.webp" alt="رقعة شطرنج خشب مع صاحبك، والقطع روبوتات" width="988" height="1330"></div></div>
+      <div class="txt">
+        <span class="eyebrow">شطرنج</span>
+        <h3>كش ملك.. في البريك</h3>
+        <p>شطرنج بكل قواعده الأصلية، على رقعة خشب وقطع شبه كيوب. دوس على أي قطعة يوريك تقدر تروح فين.</p>
+        <ul><li>البريك خلص؟ اقفل، واللعبة تتحفظ وتكمّلوها وقت ما تحبوا</li><li>اعرض تعادل أو استسلم، وفي الجولة الجاية بتبدّلوا الألوان</li><li>لو النت قطع ونقلة ضاعت، بترجع لوحدها لما تكمّلوا</li></ul>
+      </div>
+    </div>
+    <div class="show">
+      <div class="txt">
+        <span class="eyebrow">يلا نلعب</span>
+        <h3>تلات ألعاب، اختار</h3>
+        <p>من قايمة الأصحاب دوس «يلا نلعب» جنب اسم صاحبك، واختار اللعبة. أول ما يوافق تفتح عندكم انتوا الاتنين.</p>
+        <ul><li>دومينو لحد ١٠١</li><li>إكس أو، للمستعجل</li><li>شطرنج، للي عنده اجتماع ممكن يتلغي</li></ul>
+      </div>
+      <div class="pair wide2">
+        <div class="shot bare"><img loading="lazy" src="img/friends-list.webp" alt="قايمة الأصحاب وحالة كل واحد فيهم" width="784" height="1190"></div>
+        <div class="shot bare"><img loading="lazy" src="img/friend-games.webp" alt="اختيار اللعبة: إكس أو، دومينو، أو شطرنج" width="1400" height="660"></div>
       </div>
     </div>
   </div>
@@ -479,7 +532,7 @@ section,footer{overflow-x:clip}
       <span class="eyebrow">استراحة</span>
       <h2>٨ ألعاب لدقيقتين بريك</h2>
       <p><b>دوس على أي لعبة وجرّبها هنا على الموقع.</b></p>
-      <p>كروت الذاكرة بتلعبها ضد كيوب نفسه، وهو بيفتكر ٦٢٪ بس من الكروت.. علشان تقدر تكسبه. والدومينو لحد أربعة، كل واحد على ناحية من الترابيزة. وأي لعبة تقدر تكبّرها على الشاشة كلها.</p>
+      <p>كروت الذاكرة بتلعبها ضد كيوب نفسه، وهو بيفتكر ٦٢٪ بس من الكروت.. علشان تقدر تكسبه. والدومينو لحد أربعة، كل واحد على ناحية من الترابيزة. وأي لعبة تقدر تكبّرها على الشاشة كلها. وعايز تلعب ضد بني آدم؟ <a href="#friends">العب مع صاحبك</a>.</p>
     </div>
     <div class="games">
       <div class="g"><img loading="lazy" src="img/game-memory.webp" alt="كروت الذاكرة" width="1112" height="1554"><b>كروت الذاكرة</b></div>
@@ -534,11 +587,11 @@ section,footer{overflow-x:clip}
     <div class="head">
       <span class="eyebrow">الخصوصية</span>
       <h2>بياناتك بتفضل على جهازك</h2>
-      <p>مفيش حساب ولا تسجيل. المهام والإعدادات ملفات عادية في فولدر الإعدادات.</p>
+      <p>كيوب بيشتغل من غير حساب ولا تسجيل. المهام والإعدادات ملفات عادية في فولدر الإعدادات. الأصحاب بس محتاجين اسم مستخدم، ومقفولين لحد ما تفعّلهم.</p>
     </div>
     <div class="priv">
       <div class="box local"><h3>بيفضل عندك</h3><ul><li>المهام والمواعيد والإعدادات والنتايج</li><li>اسمك وطريقة مناداتك</li><li>مواقيت الصلاة (بتتحسب على جهازك)</li><li>ملفات الأذان اللي بتختارها</li><li>المايك والكاميرا: كيوب بيعرف بس إنهم شغالين، مابيسمعش ولا بيشوف ولا بيسجّل حاجة</li></ul></div>
-      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>سؤالك والكلام اللي مفهمهوش بيتبعتوا لمحرك بحث (DuckDuckGo أو Bing)، وللتلخيص بيتبعت السؤال ومقاطع من الصفحات لخدمة Pollinations المجانية. متكتبش أسرار شغل</li><li>أسعار العملات والإصدارات و«مين هو» بيسأل عنها المصدر نفسه، زي ويكيبيديا</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li><li>مهمة الاجتماع لتقويم جوجل (اسمها وميعادها)</li><li>عشان يعرف لو النت قطع، بيفتح اتصال بعنوانين عامين ويقفله على طول، وتقدر تقفلها</li><li>مرة في اليوم بيسأل GitHub عن رقم آخر نسخة، من غير أي بيانات عنك، وتقدر تقفلها</li></ul></div>
+      <div class="box out"><h3>بيخرج بس لو إنت طلبت</h3><ul><li>إحداثيات مدينتك (مش اسمك) لخدمة الطقس المجانية، وتقدر تقفلها</li><li>سؤالك والكلام اللي مفهمهوش بيتبعتوا لمحرك بحث (DuckDuckGo أو Bing)، وللتلخيص بيتبعت السؤال ومقاطع من الصفحات لخدمة Pollinations المجانية. متكتبش أسرار شغل</li><li>أسعار العملات والإصدارات و«مين هو» بيسأل عنها المصدر نفسه، زي ويكيبيديا</li><li>أي موقع تقوله يفتحه، في متصفحك إنت</li><li>لو فعّلت الأصحاب: اسم المستخدم وشكل كيوب وقايمة أصحابك بيتحفظوا على سيرفر صغير بتاعنا (على Cloudflare). الرسايل والنقلات بتعدّي عليه من غير ما تتحفظ في ملفات، بس مش متشفّرة من الطرف للطرف، فمتبعتش كلمات سر. <a href="privacy.html">التفاصيل</a></li><li>مهمة الاجتماع لتقويم جوجل (اسمها وميعادها)</li><li>عشان يعرف لو النت قطع، بيفتح اتصال بعنوانين عامين ويقفله على طول، وتقدر تقفلها</li><li>مرة في اليوم بيسأل GitHub عن رقم آخر نسخة، من غير أي بيانات عنك، وتقدر تقفلها</li></ul></div>
     </div>
   </div>
 </section>
@@ -605,7 +658,8 @@ GDK_BACKEND=x11 python3 cube_demo.py</pre>
   <div class="wrap" style="max-width:860px">
     <div class="head"><h2>أسئلة بتتسأل</h2></div>
     <details><summary>هو مجاني فعلاً؟</summary><p>أيوه، مجاني ومفتوح المصدر. مفيش اشتراك ولا إعلانات.</p></details>
-    <details><summary>بيبعت بياناتي لأي حد؟</summary><p>مفيش حساب ولا سيرفر بتاعنا، وحاجتك محفوظة على جهازك. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله. ولما تسأل سؤال أو تكتب حاجة مش مفهومة، كلامك بيروح لمحرك البحث ولخدمة Pollinations اللي بتلخّص الإجابة، فمتكتبش أسرار شغل.</p></details>
+    <details><summary>بيبعت بياناتي لأي حد؟</summary><p>مهامك وإعداداتك محفوظة على جهازك، ومن غير حساب. لو فعّلت الأصحاب بس، اسم المستخدم وقايمة أصحابك بيتحفظوا على سيرفر صغير بتاعنا بيوصّل الرسايل والألعاب. الطقس بيبعت إحداثيات مدينتك لخدمة مجانية وتقدر تقفله. ولما تسأل سؤال أو تكتب حاجة مش مفهومة، كلامك بيروح لمحرك البحث ولخدمة Pollinations اللي بتلخّص الإجابة، فمتكتبش أسرار شغل.</p></details>
+    <details><summary>إزاي ألعب مع صاحبي؟</summary><p>انتوا الاتنين محتاجين آخر نسخة من كيوب. افتح «قايمة الأصحاب» وفعّلها، ضيف صاحبك باسمه، ولما يوافق دوس «يلا نلعب» جنب اسمه واختار اللعبة.</p></details>
     <details><summary>هو ذكاء اصطناعي؟</summary><p>أوامرك بيفهمها من كلمات وجمل معروفة من غير ذكاء اصطناعي. أما الأسئلة فبيلخّص إجابتها ذكاء اصطناعي مجاني (Pollinations) من صفحات النت، من غير مفاتيح أو حسابات، وممكن يغلط.</p></details>
     <details><summary>هل أقدر أغيّر كلامه؟</summary><p>كل جمل كيوب في ملف واحد (lines.json). المطوّر بيحدّثه مع الإصدارات، ومفيش شاشة تعديل للمستخدم.</p></details>
     <details><summary>فيه نسخة ويندوز أو ماك؟</summary><p>نسخة ويندوز موجودة بس لسه تجريبية. ماك لسه قيد الشغل.</p></details>
