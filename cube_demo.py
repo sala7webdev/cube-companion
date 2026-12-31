@@ -1432,10 +1432,17 @@ class App:
         def gone(win):
             if self.alarm is win: self.alarm = None; c.suspended = False
         self.alarm.connect("destroy", gone); sound.play()
+    @staticmethod
+    def own_full_screen():
+        """One of our own games fills the screen: no reason to hide."""
+        return any(w.get_visible() and w.get_window() and w.get_window().get_state() & Gdk.WindowState.FULLSCREEN for w in Gtk.Window.list_toplevels())
     def screen_tick(self):
         """Headphones while the Quran plays; out of sight while the screen is shared or filled by something."""
         w = self.watch; brain = self.world.brain; c = self.world.cube; cfg = self.cfg
-        auto = bool((w.shared and cfg["hide_share_on"]) or (w.full and cfg["hide_full_on"]))
+        now = time.monotonic()
+        if self.own_full_screen(): self.own_full_at = now
+        ours = now - getattr(self, "own_full_at", -1e9) < 8         # the watcher notices a few seconds late that our window is small again
+        auto = bool((w.shared and cfg["hide_share_on"]) or (w.full and not ours and cfg["hide_full_on"]))
         if not auto: self.show_anyway = False
         hide = auto and not self.show_anyway
         if hide != brain.screen:

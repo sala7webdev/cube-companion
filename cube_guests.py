@@ -1056,9 +1056,8 @@ class Guests:
         if m and not m.playing and m.asked_at and now - m.asked_at > ASK_SECONDS:
             self.end_game(); self.news.append("%s ماردّش على اللعبة." % m.name); return
         if not m or not m.playing: return
-        if self.no_games():                                        # a meeting or a shared screen: the board waits
-            if self.game_win: self.game_win.hide()
-        elif not self.game_win:
+        if not self.game_win:                                      # an open board stays: the two are playing, and only they close it
+            if self.no_games(): return                             # a meeting or a shared screen: it opens afterwards
             style = self.source.friends.style(m.name)
             if m.kind == "domino": self.game_win = FriendDomino(m, style, self.app.cfg["name"] or "إنت", self.numbered_move, self.game_closed)
             elif m.kind == "chess": self.game_win = chess.FriendChess(m, portrait(style, 56, 68), self.numbered_move, self.game_closed)

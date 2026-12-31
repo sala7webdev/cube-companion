@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Chess with a friend: the rules, a match whose moves travel as numbers, unfinished games kept on this computer, and the board."""
-import os, json, math, random, secrets
+import os, json, math, secrets
 import cairo
 import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0")
@@ -233,116 +233,131 @@ class ChessMatch(Numbered):
         elif self.moves: self.shelf.put(self.key_, dict(id=self.id, white=self.white, moves=self.moves))
     def fits(self, code): return code in self.BOTH or bool(self.over)
 
-# ------------------------------------------------------------------ the pieces: polished robots, each with the crown of his rank
-GOLD = ((1, .93, .62), (.98, .74, .20), (.70, .43, .06))
-IVORY = dict(shades=((1, 1, 1), (.98, .94, .85), (.74, .66, .55)), edge=(.27, .22, .20), shine=.85)
-NAVY = dict(shades=((.42, .53, .80), (.16, .21, .42), (.05, .07, .19)), edge=(.02, .03, .10), shine=.40)
+# ------------------------------------------------------------------ the pieces: turned and polished, ivory white and jet black
+GOLD = ((1, .95, .70), (.95, .74, .26), (.62, .40, .08))
+WHITE = dict(side=((0, (.62, .64, .70)), (.07, (.86, .87, .91)), (.17, (.97, .97, .98)), (.20, (1, 1, 1)), (.33, (1, 1, 1)), (.37, (.95, .95, .97)), (.62, (.86, .87, .91)), (.84, (.58, .60, .67)), (.93, (.70, .72, .78)), (1, (.84, .86, .90))), edge=(.10, .11, .16), line=(.33, .35, .43), rim=None, bevel=(1, 1, 1, .95), low=(.40, .42, .50, .55))
+BLACK = dict(side=((0, (.05, .05, .07)), (.08, (.17, .18, .21)), (.18, (.27, .28, .32)), (.21, (.74, .76, .83)), (.29, (.60, .62, .69)), (.33, (.20, .21, .24)), (.60, (.07, .07, .09)), (.86, (.01, .01, .02)), (.92, (.24, .25, .30)), (1, (.10, .10, .13))), edge=(0, 0, .01), line=(.62, .65, .73), rim=(.93, .95, 1, .62), bevel=(.80, .83, .92, .60), low=(0, 0, 0, .6))
 def star(cr, x, y, r):
     for i in range(10): a = -math.pi / 2 + i * math.pi / 5; k = r if i % 2 == 0 else r * .46; cr.line_to(x + k * math.cos(a), y + k * math.sin(a))
     cr.close_path()
 def piece(cr, kind, is_white, x, y, size):
-    """Drawn around the middle of a square of this size: lit from the upper left, with a shadow under him."""
-    look = IVORY if is_white else NAVY
-    cr.save(); cr.translate(x, y + size * .01); cr.scale(size / 60, size / 60); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.set_line_cap(cairo.LINE_CAP_ROUND)
-    def paint(shades=look["shades"], line=1.3, shine=look["shine"]):
-        """The path as a round, polished body: bright on the left, dark on the right, with a soft streak of light."""
-        x0, y0, x1, y1 = cr.path_extents(); w = x1 - x0; path = cr.copy_path()
-        g = cairo.LinearGradient(x0, 0, x1, 0)
-        for at, c in ((0, shades[1]), (.24, shades[0]), (.55, shades[1]), (1, shades[2])): g.add_color_stop_rgb(at, *c)
-        cr.set_source(g); cr.fill_preserve()
-        g = cairo.LinearGradient(0, y0, 0, y1); g.add_color_stop_rgba(0, 1, 1, 1, .20); g.add_color_stop_rgba(.45, 1, 1, 1, 0); g.add_color_stop_rgba(1, 0, 0, 0, .20); cr.set_source(g); cr.fill_preserve()
-        if shine:
-            cr.save(); cr.clip(); g = cairo.RadialGradient(0, 0, 0, 0, 0, 1); g.add_color_stop_rgba(0, 1, 1, 1, shine); g.add_color_stop_rgba(1, 1, 1, 1, 0)
-            cr.translate(x0 + w * .27, y0 + (y1 - y0) * .34); cr.scale(max(1, w * .13), max(1, (y1 - y0) * .30)); cr.set_source(g); cr.arc(0, 0, 1, 0, math.tau); cr.fill(); cr.restore()
-        cr.new_path(); cr.append_path(path)
-        if not is_white: cr.set_source_rgba(.62, .82, 1, .95); cr.set_line_width(line + 1.3); cr.stroke_preserve()       # a light rim: dark on a dark square stays clear
-        cr.set_source_rgb(*look["edge"]); cr.set_line_width(line); cr.stroke()
+    """Drawn around the middle of a square of this size: lit from the upper left, with a soft shadow under him."""
+    look = WHITE if is_white else BLACK
+    cr.save(); cr.translate(x, y + size * .022); cr.scale(size / 57, size / 57); cr.set_line_join(cairo.LINE_JOIN_ROUND); cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_antialias(cairo.ANTIALIAS_BEST)
+    parts = []                                                    # collected first: the light rim goes behind all of them, as one outline
+    def oval(cx, cy, rx, ry): cr.save(); cr.translate(cx, cy); cr.scale(rx, ry); cr.new_sub_path(); cr.arc(0, 0, 1, 0, math.tau); cr.restore()
     def box(x0, y0, w, h, r):
         cr.new_sub_path(); cr.arc(x0 + w - r, y0 + r, r, -math.pi / 2, 0); cr.arc(x0 + w - r, y0 + h - r, r, 0, math.pi / 2); cr.arc(x0 + r, y0 + h - r, r, math.pi / 2, math.pi); cr.arc(x0 + r, y0 + r, r, math.pi, 1.5 * math.pi); cr.close_path()
-    def oval(cx, cy, rx, ry): cr.save(); cr.translate(cx, cy); cr.scale(rx, ry); cr.new_sub_path(); cr.arc(0, 0, 1, 0, math.tau); cr.restore()
-    def gold(line=.8):
-        x0, y0, x1, y1 = cr.path_extents(); g = cairo.LinearGradient(x0, y0, x1, y1)
-        for at, c in zip((0, .5, 1), GOLD): g.add_color_stop_rgb(at, *c)
-        cr.set_source(g); cr.fill_preserve(); cr.set_source_rgb(.36, .20, .03); cr.set_line_width(line); cr.stroke()
-    def stem(top, neck, wide=12):
-        cr.move_to(-wide, 15); cr.curve_to(-wide + 1, 9, -neck, 8, -neck, top); cr.line_to(neck, top); cr.curve_to(neck, 8, wide - 1, 9, wide, 15); cr.close_path(); paint()
-    def collar(y0, w): box(-w, y0 - 1.7, 2 * w, 3.4, 1.7); gold()
-    def visor(cx, cy, w, h=8.4):
-        """Cube's own face: dark glass, two bright eyes and a glint."""
-        box(cx - w / 2, cy - h / 2, w, h, h / 2); g = cairo.LinearGradient(0, cy - h / 2, 0, cy + h / 2); g.add_color_stop_rgb(0, .16, .22, .38); g.add_color_stop_rgb(1, .02, .04, .10); cr.set_source(g); cr.fill_preserve()
-        cr.set_source_rgb(*((.27, .22, .20) if is_white else (.55, .75, .95))); cr.set_line_width(.8); cr.stroke()
-        for sx in (-1, 1):
-            ex = cx + sx * w * .22; g = cairo.RadialGradient(ex, cy, .3, ex, cy, 4); g.add_color_stop_rgba(0, .3, .95, 1, .7); g.add_color_stop_rgba(1, .3, .95, 1, 0); cr.set_source(g); cr.arc(ex, cy, 4, 0, math.tau); cr.fill()
-            oval(ex, cy, 1.5, 1.9); cr.set_source_rgb(.55, .98, 1); cr.fill()
-        cr.move_to(cx - w * .30, cy - h * .30); cr.line_to(cx + w * .12, cy - h * .30); cr.set_source_rgba(1, 1, 1, .35); cr.set_line_width(.9); cr.stroke()
-    g = cairo.RadialGradient(0, 0, .2, 0, 0, 1); g.add_color_stop_rgba(0, 0, 0, 0, .45); g.add_color_stop_rgba(1, 0, 0, 0, 0)
-    cr.save(); cr.translate(2, 24); cr.scale(23, 5); cr.set_source(g); cr.arc(0, 0, 1, 0, math.tau); cr.fill(); cr.restore()
-    foot = 15 if kind == "p" else 17.5
+    def add(fill="body"): parts.append((cr.copy_path(), fill)); cr.new_path()
+    def both(points):
+        """An outline given for the right side only, from the bottom up: (x, y) or a curve of six numbers. The left mirrors it."""
+        cr.move_to(*points[0]); at = points[0]; back = []
+        for q in points[1:]:
+            if len(q) == 2: cr.line_to(*q); back.append((at,)); at = q
+            else: cr.curve_to(*q); back.append(((q[2], q[3]), (q[0], q[1]), at)); at = q[4:]
+        cr.line_to(-at[0], at[1])
+        for q in reversed(back):
+            if len(q) == 1: cr.line_to(-q[0][0], q[0][1])
+            else: cr.curve_to(-q[0][0], q[0][1], -q[1][0], q[1][1], -q[2][0], q[2][1])
+        cr.close_path()
+    def stem(top, neck, wide=11.5): both([(wide, 14.5), (wide - 1.5, 8, neck + .4, 6, neck, top)]); add()
+    def ring(y0, w, h=3.2): box(-w, y0 - h / 2, 2 * w, h, h / 2); add()
+    def foot(w):
+        both([(w - 2.6, 14.6), (w - 2, 12.2, w - 5, 11, w - 5.6, 10)]); add(); box(-w + 1.8, 13.6, 2 * w - 3.6, 4.6, 2.2); add(); box(-w, 17.6, 2 * w, 7, 2.8); add()
+    g = cairo.RadialGradient(0, 0, .1, 0, 0, 1); g.add_color_stop_rgba(0, 0, 0, 0, .50); g.add_color_stop_rgba(1, 0, 0, 0, 0)
+    cr.save(); cr.translate(2.4, 24); cr.scale(23, 5.2); cr.set_source(g); cr.arc(0, 0, 1, 0, math.tau); cr.fill(); cr.restore()
+    marks = []
     if kind == "p":
-        stem(1, 4.6, 10); collar(3, 7.6); oval(0, -7, 10.6, 10.4); paint(); visor(0, -6.5, 15)
+        stem(-3, 3.6, 9.5); foot(14); ring(-3.4, 7.6); oval(0, -11.4, 8.4, 8.4); add("ball")
     elif kind == "r":
-        stem(-6, 8.4, 13); collar(3, 10.6)
-        cr.move_to(-12, 0); cr.curve_to(-12, -5, -15, -5, -15, -9)
-        for a, b in ((-15, -23), (-8.6, -23), (-8.6, -18.4), (-3.4, -18.4), (-3.4, -23), (3.4, -23), (3.4, -18.4), (8.6, -18.4), (8.6, -23), (15, -23), (15, -9)): cr.line_to(a, b)
-        cr.curve_to(15, -5, 12, -5, 12, 0); cr.close_path(); paint(); visor(0, -9.5, 19)
+        stem(-8, 7.4, 12.5); foot(16.5); ring(-7.6, 10.6)
+        both([(9.6, -9), (10, -13, 12.6, -13, 12.6, -16), (12.6, -24.5), (7.6, -24.5), (7.6, -20.6), (3.1, -20.6), (3.1, -24.5)]); add()
+        marks.append(((-12, -16.6), (12, -16.6)))
     elif kind == "b":
-        stem(1, 5.2, 12); collar(5, 8.8); cr.move_to(0, -23.5); cr.curve_to(8, -18, 12.6, -10, 11.4, -4); cr.curve_to(10.4, 1.4, 5, 3.4, 0, 3.4); cr.curve_to(-5, 3.4, -10.4, 1.4, -11.4, -4); cr.curve_to(-12.6, -10, -8, -18, 0, -23.5); cr.close_path(); paint()
-        cr.move_to(2.2, -11.4); cr.line_to(5.6, -15.8); cr.set_source_rgb(*look["edge"]); cr.set_line_width(2.6); cr.stroke(); oval(0, -25.4, 3, 3); gold(); visor(0, -4.6, 16.5)
+        stem(-5, 3.8, 11); foot(15.5); ring(-4.6, 8.4); ring(-7.9, 6.2, 2.8)
+        both([(4.4, -9), (12.4, -12, 8.6, -20.6, 0, -25.6)]); add("ball"); oval(0, -26.6, 2.5, 2.5); add(); marks.append(((1.8, -14.6), (5.4, -19.4)))
     elif kind == "n":
-        cr.move_to(12.5, 15); cr.curve_to(17.5, 3, 17, -15, 4.5, -21); cr.curve_to(4.2, -24, 2.8, -26.5, .6, -28); cr.curve_to(-1.4, -26, -2.6, -23.6, -3, -21); cr.curve_to(-8, -18.6, -11, -14, -14, -9.6)
-        cr.curve_to(-16.4, -6.4, -19.4, -4.6, -19, -.6); cr.curve_to(-18.6, 3, -14.8, 4.6, -12, 3); cr.curve_to(-9.4, 1.6, -6.4, 1.4, -2.6, -.6); cr.curve_to(-3, 5.4, -11, 8, -11.5, 15); cr.close_path(); paint(shine=look["shine"] * .6)
-        cr.set_source_rgba(*look["edge"], .75 if is_white else 1); cr.set_line_width(1.3)                       # the mane, the nostril and the mouth
-        for y0, y1, bend in ((-17, -11, 5), (-11, -4, 5.6), (-4, 3.6, 5.4), (3.4, 10, 4)): cr.move_to(12.6 if y0 > -14 else 8.6, y0); cr.curve_to(12 - bend, y0 + 1, 11 - bend, y1 - 2, 14.4 - bend * .5, y1); cr.stroke()
-        cr.move_to(-17.4, 1.2); cr.curve_to(-15, 1.4, -13.6, .6, -12.4, -.8); cr.stroke(); oval(-15.8, -4.2, 1, 1.3); cr.set_source_rgb(*look["edge"]); cr.fill()
-        box(-10.6, -15.4, 11.6, 7.6, 3.8); cr.set_source_rgb(.04, .07, .15); cr.fill_preserve(); cr.set_source_rgb(*((.27, .22, .20) if is_white else (.55, .75, .95))); cr.set_line_width(.8); cr.stroke()
-        g = cairo.RadialGradient(-5.4, -11.6, .3, -5.4, -11.6, 4); g.add_color_stop_rgba(0, .3, .95, 1, .7); g.add_color_stop_rgba(1, .3, .95, 1, 0); cr.set_source(g); cr.arc(-5.4, -11.6, 3.8, 0, math.tau); cr.fill(); oval(-5.4, -11.6, 1.7, 2); cr.set_source_rgb(.55, .98, 1); cr.fill()
+        foot(16)
+        cr.move_to(12, 11.5); cr.curve_to(18, -1, 16.5, -17, 4.8, -22); cr.curve_to(4.6, -24.4, 3.4, -27, 1.4, -28.6); cr.curve_to(-.8, -26.8, -2.2, -24.6, -2.8, -22.2); cr.curve_to(-7.4, -20.6, -10.6, -16.8, -13, -12.4)
+        cr.curve_to(-15, -9.2, -18.6, -7, -18.8, -3.4); cr.curve_to(-18.8, .6, -15.4, 2.6, -12.4, 1); cr.curve_to(-9.4, -.6, -6.6, -1, -2.4, -3); cr.curve_to(-2.6, 3, -10.6, 5.4, -11, 11.5); cr.close_path(); add("horse")
     elif kind == "q":
-        stem(0, 6.4, 13); collar(4.4, 10.4); cr.move_to(-10.6, 2)
-        for a, b, c, d in ((-13.5, -8, -18.4, -17.4), (-12, -13, -9.8, -10.4), (-9.6, -16, -8, -21.4), (-5, -16, -3.2, -11.6), (-1.4, -17, 0, -22.6), (1.4, -17, 3.2, -11.6), (5, -16, 8, -21.4), (9.6, -16, 9.8, -10.4), (12, -13, 18.4, -17.4), (13.5, -8, 10.6, 2)): cr.curve_to(a, b, a, b, c, d)
-        cr.close_path(); paint()
-        for a, b in ((-18.4, -18.4), (-8, -22.6), (0, -24), (8, -22.6), (18.4, -18.4)): oval(a, b, 2.3, 2.3); gold(.7)
-        visor(0, -4.2, 17)
+        stem(-8, 4.4, 12); foot(17); ring(-6.6, 9.4); ring(-10, 7, 2.8)
+        both([(5.4, -11.2), (7, -15, 9.4, -19, 12.4, -23), (9.8, -21.4, 8.6, -20.4, 7.4, -19.4), (6.8, -21.6, 6.2, -23.4, 5.2, -25.2), (3.6, -23.2, 2.4, -21.6, 1.6, -19.8)]); add()
+        for a, b in ((-12.8, -23.6), (-5.3, -26), (5.3, -26), (12.8, -23.6)): oval(a, b, 1.7, 1.7); add("gold")
+        oval(0, -22.6, 2.9, 2.9); add("gold")
     else:
-        stem(0, 6.4, 13); collar(4.4, 10.4)
-        cr.move_to(-10.4, 2); cr.curve_to(-14, -3, -20, -8.6, -15.4, -14.6); cr.curve_to(-11.4, -19, -4.6, -17.4, 0, -12.6); cr.curve_to(4.6, -17.4, 11.4, -19, 15.4, -14.6); cr.curve_to(20, -8.6, 14, -3, 10.4, 2); cr.close_path(); paint()
-        star(cr, 0, -20.6, 8.2); gold(1); visor(0, -5, 17.5)
-    box(-foot + 2.6, 13, 2 * foot - 5.2, 5, 2.4); paint(shine=0); box(-foot, 17.4, 2 * foot, 7, 3); paint(shine=look["shine"] * .5)
-    cr.move_to(-foot + 3.4, 18.2); cr.line_to(foot - 3.4, 18.2); cr.set_source_rgb(*GOLD[1]); cr.set_line_width(1.1); cr.stroke(); cr.restore()
+        stem(-8, 4.6, 12); foot(17); ring(-6.6, 9.6); ring(-10, 7.2, 2.8)
+        both([(5.6, -11.2), (7, -14.6, 9.6, -16.6, 10.4, -20), (7, -22.6, 3, -23, 0, -23)]); add(); marks.append(((-9, -18.4), (9, -18.4))); star(cr, 0, -24.4, 5.7); add("gold")
+    if look["rim"]:
+        cr.set_source_rgba(*look["rim"]); cr.set_line_width(2.7)
+        cr.push_group(); cr.set_source_rgb(*look["rim"][:3])
+        for path, _ in parts: cr.append_path(path); cr.stroke()
+        cr.pop_group_to_source(); cr.paint_with_alpha(look["rim"][3])
+    for path, fill in parts:
+        cr.append_path(path); x0, y0, x1, y1 = cr.path_extents(); w, h = x1 - x0, y1 - y0
+        if fill == "gold":
+            g = cairo.LinearGradient(x0, y0, x1, y1)
+            for at, c in zip((0, .5, 1), GOLD): g.add_color_stop_rgb(at, *c)
+            cr.set_source(g); cr.fill_preserve(); cr.set_source_rgb(.32, .19, .03); cr.set_line_width(.8); cr.stroke(); continue
+        if fill == "ball":
+            g = cairo.RadialGradient(x0 + w * .34, y0 + h * .30, .5, x0 + w * .46, y0 + h * .46, max(w, h) * .62); st = look["side"]
+            for at, c in (((0, (1, 1, 1)), (.45, (.95, .96, .97)), (.80, (.74, .76, .81)), (1, (.62, .64, .70))) if is_white else ((0, (.62, .64, .70)), (.28, (.28, .29, .33)), (.72, (.06, .06, .08)), (1, (.14, .15, .18)))): g.add_color_stop_rgb(at, *c)
+        elif fill == "horse":                                         # not turned but carved: the light falls across him
+            g = cairo.LinearGradient(x0 + w * .15, y0, x1, y1 - h * .1)
+            for at, c in (((0, (1, 1, 1)), (.45, (.97, .97, .98)), (.75, (.80, .81, .86)), (1, (.62, .64, .71))) if is_white else ((0, (.50, .52, .59)), (.30, (.26, .27, .31)), (.55, (.10, .10, .12)), (1, (.02, .02, .03)))): g.add_color_stop_rgb(at, *c)
+        else:
+            g = cairo.LinearGradient(x0, 0, x1, 0)
+            for at, c in look["side"]: g.add_color_stop_rgb(at, *c)
+        cr.set_source(g); cr.fill_preserve()
+        g = cairo.LinearGradient(0, y0, 0, y1); g.add_color_stop_rgba(0, 1, 1, 1, .22 if is_white else .12); g.add_color_stop_rgba(.4, 1, 1, 1, 0); g.add_color_stop_rgba(1, 0, 0, 0, .16 if is_white else .35); cr.set_source(g); cr.fill_preserve()
+        if fill == "body" and h < 8 and w > 9:                       # a turned ring: a crisp line of light on top, a dark one below
+            for yy, c in ((y0 + 1.25, look["bevel"]), (y1 - 1.1, look["low"])): cr.save(); cr.clip_preserve(); keep = cr.copy_path(); cr.new_path(); cr.move_to(x0 + w * .10, yy); cr.line_to(x1 - w * (.30 if c is look["bevel"] else .06), yy); cr.set_source_rgba(*c); cr.set_line_width(.95); cr.stroke(); cr.append_path(keep); cr.restore()
+        cr.new_path(); cr.append_path(path); cr.set_source_rgb(*look["edge"]); cr.set_line_width(1.3); cr.stroke()
+    if kind in "pb":                                              # the light of a window on the polished head, and the glow back from below
+        cx, cy = (-3.1, -14.8) if kind == "p" else (-3.2, -15.6)
+        cr.save(); cr.translate(cx, cy); cr.rotate(-.65); cr.scale(2.9, 1.5); cr.arc(0, 0, 1, 0, math.tau); cr.restore(); cr.set_source_rgba(1, 1, 1, 1 if is_white else .88); cr.fill()
+        if kind == "p": cr.new_sub_path(); cr.arc(0, -11.4, 6.7, .35, 1.25); cr.set_source_rgba(1, 1, 1, .75 if is_white else .28); cr.set_line_width(1); cr.stroke()
+    cr.set_source_rgb(*(look["edge"] if is_white else look["line"])); cr.set_line_width(1.1 if kind != "b" else 1.7)
+    for p0, p1 in marks: cr.move_to(*p0); cr.line_to(*p1); cr.stroke()
+    if kind == "n":
+        cr.set_source_rgb(*look["line"]); cr.set_line_width(1.1)
+        for y0, x0, x1 in ((-17.4, 9.6, 4.6), (-11.6, 12.6, 6.8), (-5.4, 13.8, 7.6), (.8, 13.4, 7), (6.6, 12.2, 6)): cr.move_to(x0, y0); cr.curve_to(x0 - 2, y0 + .4, x1 + 1, y0 + 2, x1, y0 + 4.6); cr.stroke()       # the mane
+        cr.move_to(-17.4, -.6); cr.curve_to(-15.2, -.4, -13.8, -1.2, -12.8, -2.6); cr.stroke(); cr.move_to(-2.4, -3); cr.curve_to(.6, -5, 1.6, -7.4, 1.4, -10); cr.stroke()       # the mouth and the jaw
+        oval(-16.2, -5.4, .9, 1.1); cr.fill(); cr.set_source_rgb(*(look["edge"] if is_white else (.92, .94, 1))); oval(-6.6, -14.6, 1.7, 1.3); cr.fill()
+        cr.set_source_rgb(*((1, 1, 1) if is_white else (0, 0, 0))); oval(-6.9, -14.8, .55, .55); cr.fill()
+    cr.restore()
 
 _drawn = {}
 def stamp(cr, kind, is_white, x, y, size):
-    """The same piece, painted once for each size on the screen and then reused: a whole board at once stays quick."""
-    k = abs(cr.get_matrix().xx) or 1; k *= cr.get_target().get_device_scale()[0]; n = max(8, round(size * 1.2 * k)); key = kind, is_white, n
+    """The same piece, painted once for each size and then reused. It lands exactly on the pixels of the screen, so its edges stay sharp."""
+    d = cr.get_target().get_device_scale()[0]; k = (abs(cr.get_matrix().xx) or 1) * d; n = math.ceil(size * 1.2 * k); n += n % 2; key = kind, is_white, n, round(size * k, 2)
     if key not in _drawn:
         if len(_drawn) > 60: _drawn.clear()                          # another zoom: the old sizes are not needed
-        f = cairo.ImageSurface(cairo.FORMAT_ARGB32, n, n); piece(cairo.Context(f), kind, is_white, n / 2, n / 2, n / 1.2); _drawn[key] = f
-    cr.save(); cr.translate(x - size * .6, y - size * .6); cr.scale(size * 1.2 / n, size * 1.2 / n); cr.set_source_surface(_drawn[key], 0, 0); cr.paint(); cr.restore()
+        f = cairo.ImageSurface(cairo.FORMAT_ARGB32, n, n); piece(cairo.Context(f), kind, is_white, n / 2, n / 2, size * k); f.set_device_scale(d, d); _drawn[key] = f
+    px, py = cr.user_to_device(x, y)
+    cr.save(); cr.identity_matrix(); cr.set_source_surface(_drawn[key], round(px * d - n / 2) / d, round(py * d - n / 2) / d); cr.paint(); cr.restore()
 
 def picture(cr, w=150, h=96):
     """For the button that starts a game."""
     n = 34; x0, y0 = w / 2 - 2 * n, h / 2 - n
-    for i in range(8): wood(cr, x0 + i % 4 * n, y0 + i // 4 * n, n, (i % 4 + i // 4) % 2 == 0, i)
+    for i in range(8): square(cr, x0 + i % 4 * n, y0 + i // 4 * n, n, (i % 4 + i // 4) % 2 == 0)
     piece(cr, "n", True, x0 + n * .9, h / 2, 62); piece(cr, "k", False, x0 + n * 3.05, h / 2, 62)
 
 # ------------------------------------------------------------------ the board
 def boards(cr, x, y, side):
-    """All 64 squares of wood, painted once for each size on the screen and then reused."""
+    """All 64 squares, painted once for each size on the screen and then reused."""
     n = max(64, round(side * abs(cr.get_matrix().xx) * cr.get_target().get_device_scale()[0]))
     if ("board", n) not in _drawn:
         f = cairo.ImageSurface(cairo.FORMAT_RGB24, n, n); c = cairo.Context(f); c.scale(n / side, n / side); q = side / 8
         c.set_source_rgb(*DARK); c.paint()
-        for i in range(64): wood(c, i % 8 * q, i // 8 * q, q, sum(divmod(i, 8)) % 2 == 0, i)
+        for i in range(64): square(c, i % 8 * q, i // 8 * q, q, sum(divmod(i, 8)) % 2 == 0)
         _drawn["board", n] = f
     cr.save(); cr.translate(x, y); cr.scale(side / n, side / n); cr.set_source_surface(_drawn["board", n], 0, 0); cr.paint(); cr.restore()
-LIGHT, DARK = (.78, .663, .456), (.51, .358, .216)              # maple and walnut
-def wood(cr, x, y, size, light, seed):
-    """One square of the board, with the grain running up and down; the seed keeps each square's grain its own, and still."""
-    rnd = random.Random(seed); cr.save(); cr.rectangle(x, y, size, size); cr.set_source_rgb(*(LIGHT if light else DARK)); cr.fill_preserve(); cr.clip()
-    for _ in range(9):
-        gx = x + rnd.random() * size; a, b = rnd.uniform(-3, 3), rnd.uniform(-3, 3); up = rnd.random() < .4
-        cr.move_to(gx, y); cr.curve_to(gx + a, y + size / 3, gx + b, y + size * 2 / 3, gx + rnd.uniform(-2, 2), y + size)
-        cr.set_source_rgba(*((1, .90, .70) if up else (.25, .13, .04)), rnd.uniform(.05, .15)); cr.set_line_width(rnd.uniform(.7, 3)); cr.stroke()
-    cr.restore()
+LIGHT, DARK = (.905, .925, .945), (.455, .545, .655)            # pale stone and slate blue
+def square(cr, x, y, size, light):
+    """One square of the board: a flat colour with the faintest light from above."""
+    c = LIGHT if light else DARK; g = cairo.LinearGradient(x, y, x + size, y + size)
+    g.add_color_stop_rgb(0, *(min(1, v + .025) for v in c)); g.add_color_stop_rgb(1, *(v - .025 for v in c)); cr.rectangle(x, y, size, size); cr.set_source(g); cr.fill()
 CELL, EDGE = 52, 20
 WHY = dict(mate="كش مات!", stalemate="مفيش نقلة قانونية", pieces="القطع اللي فاضلة ماتكفيش تكسب", repeat="نفس الوضع اتكرر ٣ مرات", fifty="٥٠ نقلة من غير أكل ولا عسكري", agreed="اتفقتوا على التعادل", resign="استسلام")
 class FriendChess(games2.Shell):
@@ -417,10 +432,10 @@ class FriendChess(games2.Shell):
     # -- painting
     def draw(self, w, cr):
         m = self.match; b = m.board; side = CELL * 8
-        cr.rectangle(EDGE - 3, EDGE - 3, side + 6, side + 6); cr.set_source_rgb(.24, .15, .08); cr.fill(); boards(cr, EDGE, EDGE, side)
+        cr.rectangle(EDGE - 3, EDGE - 3, side + 6, side + 6); cr.set_source_rgb(.09, .12, .20); cr.fill(); boards(cr, EDGE, EDGE, side)
         for s in range(64):
             x, y = self.place(s); cr.rectangle(x - CELL / 2, y - CELL / 2, CELL, CELL)
-            if b.last and s in b.last: cr.set_source_rgba(.74, .84, .12, .52); cr.fill_preserve()
+            if b.last and s in b.last: cr.set_source_rgba(.98, .80, .22, .55); cr.fill_preserve()
             if s == self.selected: cr.set_source_rgba(.15, .85, .95, .60); cr.fill_preserve()
             cr.new_path()
         if b.check():
