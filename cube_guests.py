@@ -236,7 +236,8 @@ class Visits:
         self.left = READ_SECONDS; self.opened = False; self.greet_left = 0; self.typed_at = -1e9; self.last = None; self.held = False
     # -- the visit
     def tick(self, now, held=False):
-        dt = 0 if self.last is None else max(0, now - self.last); self.last = now; self.held = held
+        dt = 0 if self.last is None else max(0, now - self.last); self.last = now
+        starting = held and not self.held; self.held = held     # only the start of it shuts what is open: a click during it may open again
         for kind, m in self.source.poll(now):
             if not self.source.friends.has(m.name): m.wipe(); continue          # not on the list: it never arrives
             if kind == "reply" and self.sent_away and m.name == self.sent_to and self.reply is None:
@@ -252,9 +253,8 @@ class Visits:
             if now - self.typed_at >= TYPING_PAUSE: self.left -= dt
             if self.left <= 0: return self.drop("expired")
         if held:
-            if self.state == "waiting" and self.source.real and not getattr(m, "noted", False): m.noted = True; self.source.log("a message from %s is waiting: this Cube is busy or hidden" % m.name)
             if self.state == "greeting": self.state = "envelope"; self.events.append("leave")
-            elif self.state == "open": self.state = "closed"; self.events.append("shut")
+            elif self.state == "open" and starting: self.state = "closed"; self.events.append("shut")
             return
         if self.state == "waiting" and self.source.real: self.source.log("showing the message from %s" % m.name)
         if self.state == "waiting": self.state = "greeting"; self.greet_left = GREET_SECONDS; self.events.append("arrive")
@@ -266,7 +266,7 @@ class Visits:
         self.msg = None; self.state = None; self.opened = False; self.events.append(why)
     def open(self, now):
         """The click that shows the words. Returns them, or None."""
-        if self.held or self.state not in ("greeting", "envelope", "closed"): return None
+        if not self.has_envelope and self.state != "greeting": return None
         self.state = "open"; self.opened = True; return self.msg.text
     def close(self):
         if self.state == "open": self.state = "closed"; self.typed_at = -1e9; self.events.append("leave")
@@ -280,7 +280,9 @@ class Visits:
         if self.state != "open" or not text: return False
         self.source.reply_to(text, now, self.msg.name); self.drop("answered"); return True
     @property
-    def has_envelope(self): return self.msg is not None and self.state in ("envelope", "closed")
+    def has_envelope(self):
+        """While busy or hidden nobody walks on, but the envelope is there to click: a message is never invisible."""
+        return self.msg is not None and (self.state in ("envelope", "closed") or (self.held and self.state == "waiting"))
     def take_events(self):
         out, self.events = self.events, []
         return out
@@ -297,7 +299,7 @@ class Visits:
         if self.reply and self.reply.name == name: self.end_reply()
         if self.sent_away and self.sent_to == name: self.sent_away = False
     def open_reply(self):
-        if self.held or self.reply is None: return None
+        if self.reply is None: return None
         self.reply_state = "open"; return self.reply.text
     def end_reply(self, answer=None, now=0):
         """Closed or answered: either way it is gone."""
@@ -402,6 +404,10 @@ class Guests:
     def held(self):
         b = self.app.world.brain; c = self.main
         return bool(b.in_meeting() or b.in_focus() or b.call or b.screen or c.mode == "sleep" or (c.away and not self.trip))
+    def busy_why(self):
+        b = self.app.world.brain; c = self.main
+        found = dict(meeting=b.in_meeting(), focus=b.in_focus(), call=b.call, screen=b.screen, sleep=c.mode == "sleep", hidden=c.away and not self.trip)
+        return ", ".join(k for k, on in found.items() if on)
     def can_interrupt(self):
         """The main Cube is free to say something without covering a reminder."""
         c = self.main
@@ -409,8 +415,11 @@ class Guests:
     def msg_open(self): return self.visits.msg is not None
     # -- per frame
     def update(self, dt):
-        now = self.clock(); v = self.visits; held = self.held()
+        now = self.clock(); v = self.visits; held = self.held(); starting = held and not v.held
         v.tick(now, held)
+        waiting = v.reply if v.reply is not None and v.reply_state == "waiting" else v.msg if v.state == "waiting" else None
+        if held and waiting is not None and self.source.real and not getattr(waiting, "noted", False):
+            waiting.noted = True; self.source.log("from %s, envelope only: this Cube is %s" % (waiting.name, self.busy_why()))
         for event in v.take_events(): self.on_event(event)
         g = self.cube
         if g:
@@ -423,7 +432,7 @@ class Guests:
         if self.cube and self.main.mode == "roam" and not self.app.world.brain.active and v.state in ("greeting", "open"):
             self.main.action, self.main.action_t = "idle", max(self.main.action_t, .5)      # he stands still for his guest
         if self.window:
-            if held: self.close_window()
+            if starting: self.close_window()
             elif self.kind == "visit" and v.opened: self.window.set_left(v.left)
         self.update_friends(now, held)
         self.update_game(now, held)
@@ -486,7 +495,7 @@ class Guests:
         self.window = MessageWindow(self.center(), "رسالة من " + m.name, text, answer, typing, closed, **where)
     def open_message(self):
         """A click on the visitor or the envelope."""
-        if self.visits.held or self.visits.state not in ("greeting", "envelope", "closed"): return
+        if not self.visits.has_envelope and self.visits.state != "greeting": return
         self.close_window()
         text = self.visits.open(self.clock())
         if text is None: return
@@ -908,7 +917,7 @@ class Guests:
     def envelope(self):
         """Where the envelope sits and what is written under it, or None."""
         v = self.visits; now = self.clock()
-        if v.held: return None
+        if self.app.world.brain.screen: return None          # shared or filled screen: Cube is off it altogether
         if v.has_envelope: seconds = v.left if v.opened else LIFE_SECONDS - (now - v.msg.sent)
         elif v.reply is not None and v.reply_state != "open": seconds = None
         else: return None
