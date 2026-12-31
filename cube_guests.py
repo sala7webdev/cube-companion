@@ -24,6 +24,7 @@ MAX_TEXT = 80                   # letters in a message or an answer
 MAX_NAME = 20
 GREET_SECONDS = 30              # not opened: the visitor leaves after this
 LIFE_SECONDS = 30 * 60          # not opened: gone this long after it was sent
+ASK_SECONDS = 3 * 60            # an invitation to play that nobody answered
 READ_SECONDS = 5 * 60           # opened, not answered: gone after this much reading time
 TYPING_PAUSE = 8                # the countdown stands still this long after a key
 SHORT_ANSWERS = ("يلا بينا", "اديني ١٠ دقايق", "خلينا بعدين")
@@ -219,6 +220,7 @@ class FakeFriend:
     def answer(self, name, yes): pass
     def remove(self, name): pass
     def game_accept(self, name): pass
+    def goes_first(self, name): return True
     def game_move(self, name, cell): pass
     def game_again(self, name): pass
     def poll(self, now):
@@ -240,8 +242,10 @@ class Visits:
         starting = held and not self.held; self.held = held     # only the start of it shuts what is open: a click during it may open again
         for kind, m in self.source.poll(now):
             if not self.source.friends.has(m.name): m.wipe(); continue          # not on the list: it never arrives
-            if kind == "reply" and self.sent_away and m.name == self.sent_to and self.reply is None:
-                self.reply = m; self.reply_state = "waiting"; self.sent_away = False; self.events.append("reply")
+            answer = kind == "reply" and self.sent_away and m.name == self.sent_to
+            if answer: self.sent_away = False
+            if self.join(m): continue
+            if answer and self.reply is None: self.reply = m; self.reply_state = "waiting"; self.events.append("reply")
             else: self.queue.append(m)                    # a visit, or an answer that arrives as one
         for m in [m for m in self.queue if now - m.sent >= LIFE_SECONDS]: m.wipe(); self.queue.remove(m)
         if self.msg is None and self.queue:
@@ -261,6 +265,20 @@ class Visits:
         elif self.state == "greeting":
             self.greet_left -= dt
             if self.greet_left <= 0: self.state = "envelope"; self.events.append("leave")
+    def join(self, m):
+        """More words from a friend whose words are already here go under them, at once. Waiting for the first to be
+        answered would show them minutes late, and the answers would then seem to come before the messages."""
+        old = self.msg if self.msg and self.msg.name == m.name else self.reply if self.reply and self.reply.name == m.name else None
+        if old is None or old.text is None: return False
+        old.text += "\n" + m.text; old.sent = m.sent; m.wipe()
+        if old is self.reply:
+            if self.reply_state == "open": self.events.append("more")
+            else: self.reply_state = "waiting"               # announced again
+            return True
+        self.left = READ_SECONDS
+        if self.state == "envelope" and not self.opened: self.state = "waiting"       # he comes back with both
+        elif self.state == "greeting": self.greet_left = GREET_SECONDS
+        self.events.append("more"); return True
     def drop(self, why):
         if self.msg: self.msg.wipe()
         self.msg = None; self.state = None; self.opened = False; self.events.append(why)
@@ -270,9 +288,9 @@ class Visits:
         self.state = "open"; self.opened = True; return self.msg.text
     def close(self):
         if self.state == "open": self.state = "closed"; self.typed_at = -1e9; self.events.append("leave")
-    def dismiss(self):
-        """The box that came up by itself was shut before it was used: the message waits in the envelope."""
-        if self.state == "greeting": self.state = "envelope"; self.events.append("leave")
+    def done_reading(self):
+        """The user shut the box: they have seen the words, so the message and its envelope go."""
+        if self.msg: self.drop("answered")
     def typing(self, now): self.typed_at = now
     def answer(self, text, now):
         """Send an answer and forget the original at once."""
@@ -312,7 +330,7 @@ class Visits:
 class Match:
     """The board and whose turn it is. The user is X, the friend is O; they take turns to start."""
     def __init__(self, name, mine="X", first="you"):
-        self.name = name; self.mine = mine; self.theirs = "O" if mine == "X" else "X"; self.playing = False; self.first = first; self.score = dict(you=0, them=0, draw=0); self.new_round()
+        self.asked_at = None; self.name = name; self.mine = mine; self.theirs = "O" if mine == "X" else "X"; self.playing = False; self.first = first; self.score = dict(you=0, them=0, draw=0); self.new_round()
     def new_round(self):
         self.board = [""] * 9; self.turn = self.first; self.first = "them" if self.first == "you" else "you"; self.result = None; self.line = None
     def play(self, who, cell):
@@ -335,7 +353,8 @@ class FriendXO(games2.XO):
         self.da = Gtk.DrawingArea(); games2.zoom.canvas(self.da, self.S, self.S, self.draw, click=self.click)
         self.da.add_events(Gdk.EventMask.BUTTON_PRESS_MASK); self.area.pack_start(self.da, False, False, 0)
         self.connect("destroy", lambda *_: on_closed(self)); self.show_match(); self.begin()
-    def restart(self): self.on_again()
+    def restart(self):
+        if self.on_again() is False: self.hint.set_text("نخلّص الجولة دي الأول.")
     def click(self, w, e):
         x, y = int(e.x // (self.S / 3)), int(e.y // (self.S / 3))
         if 0 <= x < 3 and 0 <= y < 3: self.on_move(y * 3 + x)
@@ -371,7 +390,12 @@ class MessageWindow(ui.PopWindow):
         # it came up by itself: shown over the visitor, without taking the keyboard from whatever the user is typing
         self.left.set_text("اكتب ردّك أو دوس على رد جاهز")
         for w in (self, e): w.connect("button-press-event", lambda *_: (on_touch and on_touch(), False)[1])
-        self.set_focus_on_map(False); self.show_all(); self.put_above(*above)
+        self.above = above; self.set_focus_on_map(False); self.show_all(); self.put_above(*above)
+    above = None
+    def show_text(self, text):
+        """The friend wrote again while this is open. What is being typed stays."""
+        self.text.set_text(text)
+        if self.above: self.put_above(*self.above)
     def put_above(self, x, bottom, left, top, right):
         """Centred on x, ending at bottom, kept inside the work area."""
         w = self.get_preferred_size()[1]
@@ -392,7 +416,7 @@ class Guests:
         """make_cube(style) gives a new Cube dressed that way (it is not one of the brothers)."""
         self.app, self.source, self.make_cube, self.clock = app, source, make_cube, clock
         self.visits = Visits(source); self.cube = None; self.window = None; self.kind = None; self.env_rect = None
-        self.trip = False; self.hello_at = None
+        self.trip = False; self.hello_at = None; self.ask_win = None
         self.codes = Codes(os.path.join(os.path.dirname(source.friends.path), "codes.json")); self.requests = []; self.news = []
         self.friends_win = self.invite_win = self.code_win = None
         self.match = self.game_win = None; self.challenge = None; self.sent_at = 0.0
@@ -446,6 +470,10 @@ class Guests:
         if c.ride and c.mode == "roam": c.ride = None; c.lift = 0.0; c.props = None; c.anchor = c.home_anchor; c.action_t = 0.5
     def on_event(self, event):
         if event == "arrive": self.arrive()
+        elif event == "more":                                  # under the words already on the screen
+            v = self.visits; m = v.reply if self.kind == "reply" else v.msg
+            if self.window and m and m.text: self.window.show_text(m.text)
+            elif self.cube and self.cube.bubble and self.cube.bubble.get("buttons") and v.state == "greeting": self.show_message()
         elif event in ("leave", "shut", "expired", "answered"):
             if event in ("shut", "expired", "leave") and self.kind == "visit": self.close_window()
             self.leave()
@@ -491,7 +519,8 @@ class Guests:
                 for event in self.visits.take_events(): self.on_event(event)
         def typing(): self.touch(); self.visits.typing(self.clock())
         def closed():
-            self.window = None; self.visits.close(); self.visits.dismiss()
+            self.window = None; self.visits.done_reading()
+            for event in self.visits.take_events(): self.on_event(event)
         self.window = MessageWindow(self.center(), "رسالة من " + m.name, text, answer, typing, closed, **where)
     def open_message(self):
         """A click on the visitor or the envelope."""
@@ -801,42 +830,84 @@ class Guests:
     # -- X-O with a friend
     def play_with(self, name):
         """Ask a friend for a game; with one already on, bring its board back."""
-        if self.match and self.match.name == name:
+        if self.challenge == name: return self.accept_game()             # they had asked first: that is a yes
+        if self.match and self.match.name == name and self.match.playing:
             if self.game_win: self.game_win.present()
             return
-        if self.source.status(name) != "online" or self.held(): return
-        self.end_game(); self.match = Match(name); self.source.game_invite(name, self.clock())
-        if self.can_interrupt(): self.say(self.main, "بعتّ لـ %s.. مستنيين يقبل." % name, 3)
+        if self.source.status(name) != "online": return self.tell("%s مش متاح دلوقتي." % name)
+        if self.no_games(): return self.tell("إنت في ميتنج أو تركيز.. نلعب لما تخلص.")
+        if not (self.match and self.match.name == name): self.end_game(); self.match = Match(name)
+        self.match.asked_at = self.clock(); self.source.game_invite(name, self.clock())      # asked again: sent again
+        self.tell("بعتّ لـ %s.. مستنيين يقبل." % name)
+    def tell(self, text):
+        """An answer to something the user pressed: never silence, even when Cube is hidden or has something else to say."""
+        if self.can_interrupt(): self.say(self.main, text, 4)
+        else: self.news.append(text)
+        if self.held():
+            win = ui.PopWindow(self.center(), "إكس أو", text, close_on_blur=False); win.finish()
+            GLib.timeout_add(4000, lambda: (win.destroy(), False)[1])
+            if text in self.news: self.news.remove(text)
+    def no_games(self):
+        """Times when nothing may come up by itself. A microphone in use is not one: friends talk while they play."""
+        b = self.app.world.brain; return bool(b.screen or b.in_meeting() or b.in_focus() or self.main.mode == "sleep")
+    def asking(self): return bool(self.main.bubble and any(x[0] == "guest:play" for x in self.main.bubble.get("buttons") or ()))
+    def ask_to_play(self):
+        """Cube asks when he can; hidden or busy with something else, a small window does."""
+        if self.no_games(): self.close_ask(); return
+        if self.asking() or self.ask_win: return
+        if self.can_interrupt() and not self.held():
+            self.main.say("%s عايز يلعب إكس أو!" % self.challenge, 3600, mood="w", buttons=(("guest:play", "يلا"), ("guest:noplay", "مش دلوقتي"))); return
+        win = self.ask_win = ui.PopWindow(self.center(), "إكس أو", "%s عايز يلعب إكس أو!" % self.challenge, close_on_blur=False)
+        row = Gtk.Box(spacing=8); row.set_homogeneous(True)
+        for key, label, press in (("yes", "يلا", "guest:play"), ("no", "مش دلوقتي", "guest:noplay")):
+            b = Gtk.Button(label=label); b.get_style_context().add_class("cmd-go"); b.connect("clicked", lambda _b, p=press: self.press(p)); row.pack_start(b, True, True, 0); setattr(win, key, b)
+        win.box.pack_start(row, False, False, 0)
+        def closed(*_):                                       # shut with the x: a no
+            if self.ask_win is win: self.ask_win = None; self.press("guest:noplay")
+        win.connect("destroy", closed); win.finish()
+    def close_ask(self):
+        w, self.ask_win = self.ask_win, None
+        if w: w.destroy()
+        if self.asking(): self.main.bubble = None
     def accept_game(self):
-        name, self.challenge = self.challenge, None; self.main.bubble = None
+        name, self.challenge = self.challenge, None; self.close_ask()
         if not name or not self.source.friends.has(name): return
         self.end_game(); self.match = Match(name, mine="O", first="them"); self.match.playing = True; self.source.game_accept(name)
     def update_game(self, now, held):
         for kind, name, value in self.source.poll_game(now):
             m = self.match
             if kind == "invite":                                  # the friend asks us
-                if not (m and m.playing):
-                    if m and m.name == name:                      # we asked each other: the one asked second accepts
-                        self.match = None
+                if m and m.name == name and not m.playing:        # we asked each other: a yes from both, and both sides pick the same X
+                    self.match = m = Match(name) if self.source.goes_first(name) else Match(name, mine="O", first="them")
+                    m.playing = True
+                elif m and m.name == name and m.mine == "O" and not any(m.board) and not any(m.score.values()):
+                    self.source.game_accept(name)                 # asked twice: our yes was still on its way
+                elif m and m.playing and m.name != name: self.source.game_end(name)       # in the middle of a game with someone else
+                else:
+                    if m: self.end_game(tell=m.name != name)      # they started afresh: the old board is dead
                     self.challenge = name
                 continue
-            if kind == "end" and self.challenge == name:
-                self.challenge = None
-                if self.main.bubble and any(x[0] == "guest:play" for x in self.main.bubble.get("buttons") or ()): self.main.bubble = None
-            if not m or name != m.name: continue
-            if kind in ("start", "accept"): m.playing = True; self.their_go()
+            if kind == "end" and self.challenge == name: self.challenge = None; self.close_ask()
+            if not m or name != m.name:
+                if kind == "accept" and not (m and m.playing) and self.source.friends.has(name):      # a late yes is still a yes
+                    self.end_game(); self.match = Match(name); self.match.playing = True
+                elif kind in ("accept", "move", "again"): self.source.game_end(name)      # there is no such game here any more
+                continue
+            if kind in ("start", "accept"):
+                if not any(m.board) and not any(m.score.values()) and m.mine != "X": self.match = m = Match(name)     # whoever is told yes is X
+                m.playing = True; self.their_go()
             elif kind == "move" and m.play("them", value) and self.game_win: self.game_win.show_match()
-            elif kind == "again" and m.playing:
+            elif kind == "again" and m.playing and m.result:      # both may press it: once is enough
                 m.new_round()
                 if self.game_win: self.game_win.show_match()
             elif kind == "end":
-                self.end_game(tell=False); self.news.append("%s قفل اللعبة." % name)
-        if self.challenge and not held and self.can_interrupt():
-            if not (self.main.bubble and any(x[0] == "guest:play" for x in self.main.bubble.get("buttons") or ())):
-                self.main.say("%s عايز يلعب إكس أو!" % self.challenge, 3600, mood="w", buttons=(("guest:play", "يلا"), ("guest:noplay", "مش دلوقتي")))
+                self.end_game(tell=False); self.news.append(("%s قفل اللعبة." if m.playing else "%s مش هيلعب دلوقتي.") % name)
+        if self.challenge: self.ask_to_play()
         m = self.match
+        if m and not m.playing and m.asked_at and now - m.asked_at > ASK_SECONDS:
+            self.end_game(); self.news.append("%s ماردّش على اللعبة." % m.name); return
         if not m or not m.playing: return
-        if held:                                                   # a meeting or a shared screen: the board waits
+        if self.no_games():                                        # a meeting or a shared screen: the board waits
             if self.game_win: self.game_win.hide()
         elif not self.game_win:
             self.game_win = FriendXO(m, self.source.friends.style(m.name), self.move, self.again, self.game_closed)
@@ -848,7 +919,7 @@ class Guests:
         if self.match and self.match.play("you", cell):
             self.source.game_move(self.match.name, cell); self.game_win.show_match(); self.their_go()
     def again(self):
-        if not self.match or (self.source.real and not self.match.result): return        # not in the middle of a round
+        if not self.match or (self.source.real and not self.match.result): return False        # not in the middle of a round
         self.source.game_end(self.match.name) if not self.source.real else self.source.game_again(self.match.name)
         self.match.new_round(); self.game_win.show_match(); self.their_go()
     def game_closed(self, win):
@@ -881,6 +952,7 @@ class Guests:
         v = self.visits
         if self.trip and self.reminder_due() and not held:
             self.come_home(lambda: None)                       # a reminder matters more than the errand
+        if self.trip and self.source.real and not v.sent_away and v.reply is None: self.come_home(lambda: None)      # the answer is already on the screen
         if self.trip and self.source.real and (v.reply is None or v.reply_state != "waiting") and self.clock() - self.sent_at > 25:     # no standing outside for half an hour
             text = "لسه ماوصلتش لـ %s.. هقولك أول ما توصل." % v.sent_to if self.source.receipts else "بعتّها! لما يرد هقولك."
             self.come_home(lambda: self.say(self.main, text, 6))
@@ -897,7 +969,7 @@ class Guests:
         elif button == "guest:play": self.accept_game()
         elif button == "guest:noplay":
             if self.challenge: self.source.game_end(self.challenge)
-            self.challenge = None; self.main.bubble = None
+            self.challenge = None; self.close_ask()
     def click(self, x, y):
         """True when the click was for the visitor or the envelope."""
         g = self.cube

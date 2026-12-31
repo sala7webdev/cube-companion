@@ -1897,7 +1897,10 @@ class App:
     def clip_window(self, gw):
         """Windows: cut the full screen window down to what is being drawn, so every other click reaches your programs."""
         c = self.world.cube
-        if c.mode == "out" or c.scale < .05 or c.suspended: x0, y0, x1, y1 = 0, 0, 1, 1
+        others = self.world.family.rects() + (self.world.guests.rects() if self.world.guests else [])
+        if c.suspended: x0, y0, x1, y1 = 0, 0, 1, 1
+        elif c.mode == "out" or c.scale < .05:                  # he is away (with a message, or hidden): a visitor or an envelope still shows
+            x0, y0, x1, y1 = (min(r[0] for r in others) - 20, min(r[1] for r in others) - 20, max(r[2] for r in others) + 20, max(r[3] for r in others) + 20) if others else (0, 0, 1, 1)
         elif self.prev_dirty: x0, y0, x1, y1 = self.prev_dirty
         else: x0, y0, x1, y1 = [int(v) for v in c.bbox(full=True)]
         x, y = max(0, int(x0)), max(0, int(y0)); rect = (x, y, max(1, min(int(x1), self.W) - x), max(1, min(int(y1), self.H) - y))

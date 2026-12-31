@@ -13,6 +13,7 @@ URL = "https://cube-friends.mohamed-salah-webdev.workers.dev"
 IDLE_SECONDS = 15       # how often the relay is asked for news (it calls a Cube offline after 40)
 ALONE_SECONDS = 30      # with no friends yet there is little to hear
 BUSY_SECONDS = 1.5      # while a game or an answer is being waited for
+TALK_SECONDS = 120      # after a message or a move either way, the next one is probably coming
 CONFIG = os.path.dirname(ui.PATH)
 
 def allowed_url(url):
@@ -47,7 +48,7 @@ class Relay:
         self.friends = RelayFriends(os.path.join(os.path.dirname(account.path), "friends_online.json"))
         self.ids = {}; self.states = {}; self.asking = {}; self.connected = False; self.synced = False
         self.jobs = queue.Queue(); self.results = queue.Queue(); self.fast = False; self.stopped = False; self.wake = threading.Event()
-        self.visits = []; self.news = []; self.games = []; self.message_ids = {}
+        self.visits = []; self.news = []; self.games = []; self.message_ids = {}; self.talked = -1e9
         if threaded: threading.Thread(target=self.run, daemon=True).start()
 
     # -- the background thread
@@ -86,7 +87,10 @@ class Relay:
         while job:
             path, body, done = job
             code, data = self.request(path, body)
-            if path == "/send": self.log("send %s -> %s %s" % (body.get("kind"), code, data.get("error", "")))
+            for wait in (1, 2):                                      # a lost move would leave two different boards; the same one twice does no harm
+                if body.get("kind") != "game" or code not in (0, 500, 502, 503, 504): break
+                time.sleep(wait); code, data = self.request(path, body)
+            if path == "/send": self.log("send %s -> %s %s" % (" ".join(x for x in (body.get("kind"), body.get("op")) if x), code, data.get("error", "")))
             if done: self.results.put(("done", done, (code, data)))
             try: job = self.jobs.get_nowait()
             except queue.Empty: job = None
@@ -108,7 +112,7 @@ class Relay:
     def run(self):
         while not self.stopped:                                         # the first news at once
             self.wake.clear(); self.step()
-            wait = BUSY_SECONDS if self.fast else IDLE_SECONDS if self.ids else ALONE_SECONDS
+            wait = BUSY_SECONDS if self.fast or time.monotonic() - self.talked < TALK_SECONDS else IDLE_SECONDS if self.ids else ALONE_SECONDS
             time.sleep(.5); self.wake.wait(wait)                        # something to send wakes it
 
     def post(self, path, done=None, **body): self.jobs.put((path, body, done)); self.wake.set()
@@ -152,7 +156,9 @@ class Relay:
             name = by_id.get(e.get("from"))
             if not name:
                 self.log("dropped %s: sender is not on the list" % e.get("kind")); continue
-            if e.get("kind") != "game": self.log("received %s about/from %s, %ss old" % (e.get("kind"), name, e.get("age", "-")))
+            what = " ".join(str(x) for x in (e.get("kind"), e.get("op"), "(their Cube is busy)" if e.get("held") else None) if x)
+            self.log("received %s about/from %s, %ss old" % (what, name, e.get("age", "-")))
+            if e.get("kind") != "got": self.talked = time.monotonic()
             if e.get("kind") in ("visit", "reply"):
                 self.visits.append((e["kind"], G.Message(name, e.get("text", ""), now - max(0, e.get("age", 0)), self.friends.style(name))))
             elif e.get("kind") == "got": self.news.append(("got_held" if e.get("held") else "got", name))
@@ -179,6 +185,7 @@ class Relay:
     def deliver(self, name, **body):
         ident = self.ids.get(name)
         if not ident: return
+        self.talked = time.monotonic()
         def done(code, data):
             if code != 200: self.news.append(("failed", name))
         self.post("/send", done, id=ident, **body)
@@ -211,6 +218,9 @@ class Relay:
         if ident: self.post("/remove", id=ident)
 
     def game_invite(self, name, now): self.deliver(name, kind="game", op="invite")
+    def goes_first(self, name):
+        """When two ask each other at the same moment, both must agree on who is X."""
+        return str(self.account.data.get("id")) < str(self.ids.get(name))
     def game_accept(self, name): self.deliver(name, kind="game", op="accept")
     def game_move(self, name, cell): self.deliver(name, kind="game", op="move", cell=cell)
     def game_again(self, name): self.deliver(name, kind="game", op="again")
